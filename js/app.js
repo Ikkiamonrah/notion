@@ -9,9 +9,12 @@
 /* v1.1.1 : icônes au gabarit de la famille : fond radial sombre plein cadre
    (standard Collection Vinyles), tableau de bord blanc conservé, script et
    workflow de génération mis au standard avec déclenchement manuel. */
+/* v1.0.2 : renumérotation : la construction se poursuit en série 1.0.x,
+   le passage en 1.1.0 marquera la version terminée ; aucun changement
+   fonctionnel. */
 
 const APP = "Notion";
-const APPV = "1.1.1";
+const APPV = "1.0.2";
 const DATA_KEY = "notion-v1";
 const THEME_KEY = "notion-theme";
 const GH_KEY = "notion-gh";

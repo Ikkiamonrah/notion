@@ -1,5 +1,5 @@
-const CACHE = "notion-1.1.1";
-const NOTES = "Icônes : le tableau de bord blanc passe sur le fond radial sombre plein cadre au gabarit de la famille, carré arrondi standard Collection Vinyles ; les icônes vectorielle et PNG sont régénérées.";
+const CACHE = "notion-1.0.2";
+const NOTES = "Renumérotation : la construction se poursuit en série 1.0.x, la version 1.1.0 marquera l'application terminée ; aucun changement fonctionnel.";
 const ASSETS = ["./", "./index.html", "./css/style.css", "./js/app.js", "./sw.js", "./manifest.webmanifest", "./icon.svg"];
 const CDN = /(^|\.)(cdn\.jsdelivr\.net|unpkg\.com|tessdata\.projectnaptha\.com)$/;
 
