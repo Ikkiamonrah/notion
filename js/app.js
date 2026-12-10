@@ -6,9 +6,12 @@
    plans d'action filtrables, comptes rendus de réunion, indicateurs avec
    historique daté, revue hebdomadaire guidée, assistant IA (Mistral AI ou
    Gemini), synchronisation GitHub, export et import, carte de mise à jour. */
+/* v1.1.1 : icônes au gabarit de la famille : fond radial sombre plein cadre
+   (standard Collection Vinyles), tableau de bord blanc conservé, script et
+   workflow de génération mis au standard avec déclenchement manuel. */
 
 const APP = "Notion";
-const APPV = "1.1.0";
+const APPV = "1.1.1";
 const DATA_KEY = "notion-v1";
 const THEME_KEY = "notion-theme";
 const GH_KEY = "notion-gh";

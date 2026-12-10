@@ -19,6 +19,7 @@ Application web progressive (PWA) de pilotage du quotidien professionnel : prior
 
 Seules les deux dernières mises à jour sont conservées ici pour simplifier la lecture.
 
+- 1.1.1 : icônes au gabarit de la famille : fond radial sombre plein cadre (standard Collection Vinyles), tableau de bord blanc conservé, workflow de génération complété du déclenchement manuel
 - 1.1.0 : première version : vue Aujourd'hui, plans d'action filtrables, comptes rendus de réunion, indicateurs avec objectifs et tendances, revue hebdomadaire guidée, assistant IA, synchronisation GitHub
 
 ## Installation

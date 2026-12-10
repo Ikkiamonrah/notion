@@ -1,8 +1,8 @@
 #!/usr/bin/env node
 /* Notion — génération des icônes PNG de l'application.
-   Rasterise le dessin d'icon.svg (carré arrondi en dégradé violet, tableau
-   de bord blanc à deux lignes et coche) en icon-192.png et icon-512.png,
-   sans aucune dépendance : Node seul (module zlib). Exécuté par GitHub
+   Rasterise le dessin d'icon.svg (fond radial sombre au gabarit de la
+   famille, tableau de bord blanc à deux lignes et coche) en icon-192.png
+   et icon-512.png, sans aucune dépendance : Node seul (module zlib). Exécuté par GitHub
    Actions (.github/workflows/icones.yml) pour que le dépôt contienne les
    icônes requises par le manifeste (installation en application). */
 
@@ -113,21 +113,22 @@ function tracer() {
 /* ---------- Rendu ---------- */
 
 function dansRect(x, y) {
-  /* Carré arrondi (2, 2, 60, 60, r 14) : négatif = intérieur. */
-  const qx = Math.max(Math.abs(x - 32) - 16, 0);
-  const qy = Math.max(Math.abs(y - 32) - 16, 0);
+  /* Carré arrondi plein cadre (0, 0, 64, 64, r 14) : négatif = intérieur. */
+  const qx = Math.max(Math.abs(x - 32) - 18, 0);
+  const qy = Math.max(Math.abs(y - 32) - 18, 0);
   return Math.sqrt(qx * qx + qy * qy) - 14;
 }
 
-const G1 = [139, 92, 246]; /* #8b5cf6 */
-const G2 = [109, 90, 224]; /* #6d5ae0 */
+const FOND1 = [35, 41, 65];  /* #232941 */
+const FOND2 = [11, 13, 20];  /* #0b0d14 */
 
 function couleurCase(x, y) {
-  const t = Math.min(1, Math.max(0, (x - 2 + (y - 2)) / 120));
+  /* Dégradé radial du gabarit de la famille : centre 35 %, 28 %, rayon 110 %. */
+  const t = Math.min(1, Math.max(0, Math.hypot(x - 22.4, y - 17.92) / 70.4));
   return [
-    Math.round(G1[0] + (G2[0] - G1[0]) * t),
-    Math.round(G1[1] + (G2[1] - G1[1]) * t),
-    Math.round(G1[2] + (G2[2] - G1[2]) * t),
+    Math.round(FOND1[0] + (FOND2[0] - FOND1[0]) * t),
+    Math.round(FOND1[1] + (FOND2[1] - FOND1[1]) * t),
+    Math.round(FOND1[2] + (FOND2[2] - FOND1[2]) * t),
   ];
 }
 
@@ -164,7 +165,7 @@ function rendre(taille, traits) {
     }
   }
 
-  /* Composition : trait blanc, sinon carré en dégradé, sinon transparent. */
+  /* Composition : trait blanc, sinon fond radial du gabarit, sinon transparent. */
   const rgba = Buffer.alloc(taille * taille * 4);
   for (let py = 0; py < taille; py++) {
     for (let px = 0; px < taille; px++) {

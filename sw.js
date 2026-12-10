@@ -1,5 +1,5 @@
-const CACHE = "notion-1.1.0";
-const NOTES = "Première version : cockpit quotidien avec priorités du jour, plans d'action filtrables, comptes rendus de réunion, indicateurs datés avec objectifs, revue hebdomadaire guidée et assistant IA ; charte, réglages et service worker au standard de la famille.";
+const CACHE = "notion-1.1.1";
+const NOTES = "Icônes : le tableau de bord blanc passe sur le fond radial sombre plein cadre au gabarit de la famille, carré arrondi standard Collection Vinyles ; les icônes vectorielle et PNG sont régénérées.";
 const ASSETS = ["./", "./index.html", "./css/style.css", "./js/app.js", "./sw.js", "./manifest.webmanifest", "./icon.svg"];
 const CDN = /(^|\.)(cdn\.jsdelivr\.net|unpkg\.com|tessdata\.projectnaptha\.com)$/;
 
