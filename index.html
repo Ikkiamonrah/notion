@@ -1,0 +1,360 @@
+<!DOCTYPE html>
+<html lang="fr" data-theme="dark">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>Notion</title>
+  <meta name="description" content="Cockpit quotidien : priorités du jour, plans d'action, comptes rendus de réunion, indicateurs et revue hebdomadaire." />
+  <meta name="theme-color" content="#0b0d14" />
+  <link rel="icon" type="image/svg+xml" href="icon.svg" />
+  <link rel="apple-touch-icon" href="icon-192.png" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="Notion" />
+  <link rel="manifest" href="manifest.webmanifest" />
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+  <header class="entete">
+    <div class="entete-interieur">
+      <div class="marque">
+        <img src="icon.svg" alt="" width="22" height="22" />
+        <h1>Notion</h1>
+      </div>
+      <button id="btn-reglages" class="btn-reglages-haut" aria-label="Réglages" title="Réglages"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 00.34 1.87l.06.06a2 2 0 11-2.83 2.83l-.06-.06a1.7 1.7 0 00-1.87-.34 1.7 1.7 0 00-1 1.55V21a2 2 0 11-4 0v-.09a1.7 1.7 0 00-1-1.55 1.7 1.7 0 00-1.87.34l-.06.06a2 2 0 11-2.83-2.83l.06-.06a1.7 1.7 0 00.34-1.87 1.7 1.7 0 00-1.55-1H3a2 2 0 110-4h.09a1.7 1.7 0 001.55-1 1.7 1.7 0 00-.34-1.87l-.06-.06a2 2 0 112.83-2.83l.06.06a1.7 1.7 0 001.87.34h.09a1.7 1.7 0 001-1.55V3a2 2 0 114 0v.09a1.7 1.7 0 001 1.55h.09a1.7 1.7 0 001.87-.34l.06-.06a2 2 0 112.83 2.83l-.06.06a1.7 1.7 0 00-.34 1.87v.09a1.7 1.7 0 001.55 1H21a2 2 0 110 4h-.09a1.7 1.7 0 00-1.55 1z"/></svg></button>
+    </div>
+  </header>
+
+  <main>
+    <!-- Vue Aujourd'hui -->
+    <section class="vue" id="vue-accueil">
+      <h2 id="acc-date">Aujourd'hui</h2>
+      <div class="stats-mini">
+        <div><b id="mini-ouvertes">0</b><span>Actions ouvertes</span></div>
+        <div><b id="mini-retard">0</b><span>En retard</span></div>
+        <div><b id="mini-prios">0</b><span>Priorités</span></div>
+      </div>
+      <div id="acc-revue" class="cachee"></div>
+      <p class="section-titre">Priorités du jour</p>
+      <div id="acc-prios"></div>
+      <p class="section-titre">Échéances</p>
+      <div id="acc-echs"></div>
+      <div class="ligne-boutons" style="margin-top:14px">
+        <button id="acc-ajout" class="btn-primaire btn-plein">+ Ajouter une action</button>
+      </div>
+    </section>
+
+    <!-- Vue Actions -->
+    <section class="vue cachee" id="vue-actions">
+      <h2>Plans d'action</h2>
+      <div class="filtres">
+        <select id="act-f-statut">
+          <option value="tous">Tous les statuts</option>
+          <option value="ouvertes">Ouvertes</option>
+          <option value="a-faire">À faire</option>
+          <option value="encours">En cours</option>
+          <option value="attente">En attente</option>
+          <option value="fait">Fait</option>
+        </select>
+        <select id="act-f-site"><option value="">Tous les sites</option></select>
+        <select id="act-f-resp"><option value="">Tous les responsables</option></select>
+        <input type="text" id="act-f-texte" placeholder="Rechercher…" spellcheck="false" autocomplete="off" />
+      </div>
+      <div id="act-liste"></div>
+      <div class="ligne-boutons" style="margin-top:14px">
+        <button id="act-ajout" class="btn-sec btn-plein">+ Ajouter une action</button>
+      </div>
+    </section>
+
+    <!-- Vue Réunions -->
+    <section class="vue cachee" id="vue-reunions">
+      <h2>Comptes rendus de réunion</h2>
+      <div id="reu-liste"></div>
+      <div class="ligne-boutons" style="margin-top:14px">
+        <button id="reu-ajout" class="btn-sec btn-plein">+ Ajouter un compte rendu</button>
+      </div>
+    </section>
+
+    <!-- Vue Indicateurs -->
+    <section class="vue cachee" id="vue-kpis">
+      <h2>Indicateurs</h2>
+      <div id="kpi-liste"></div>
+      <div class="ligne-boutons" style="margin-top:14px">
+        <button id="kpi-ajout" class="btn-sec btn-plein">+ Ajouter un indicateur</button>
+      </div>
+    </section>
+
+    <!-- Vue Revue -->
+    <section class="vue cachee" id="vue-revues">
+      <h2>Revue hebdomadaire</h2>
+      <p class="aide" style="margin:0 0 12px">Trente minutes chaque fin de semaine : cocher les points de contrôle, noter les points clés, planifier la semaine suivante. La revue maintient le système en état de marche.</p>
+      <div class="ligne-boutons" style="margin:0 0 14px">
+        <button id="rev-ajout" class="btn-primaire btn-plein">Nouvelle revue</button>
+      </div>
+      <div id="rev-liste"></div>
+    </section>
+
+    <!-- Vue Assistant IA -->
+    <section class="vue cachee" id="vue-ia">
+      <h2>Assistant IA</h2>
+      <p class="aide" id="ia-msg"></p>
+      <div id="ia-chat"></div>
+      <div class="choix-theme" id="ia-sugg" style="margin-top:10px"></div>
+      <div class="ligne-boutons" style="margin-top:10px">
+        <input type="text" id="ia-input" placeholder="Question sur vos actions, vos KPI…" style="flex:1;width:auto" />
+        <button id="ia-envoyer" class="btn-primaire">Envoyer</button>
+      </div>
+      <p class="aide">Réponses générées à partir de vos données locales uniquement. Le fournisseur et la clé API se règlent dans les Réglages ; la clé reste stockée sur cet appareil.</p>
+    </section>
+  </main>
+
+  <footer id="pied">Notion · version 1.1.0<span id="pied-connexion"> · hors ligne</span></footer>
+  <nav>
+    <button class="act" data-vue="accueil" aria-label="Aujourd'hui"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg><span>Aujourd'hui</span></button>
+    <button data-vue="actions" aria-label="Actions"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="9 11 12 14 22 4"/><path d="M21 12v7a2 2 0 01-2 2H5a2 2 0 01-2-2V5a2 2 0 012-2h11"/></svg><span>Actions</span></button>
+    <button data-vue="reunions" aria-label="Réunions"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 00-3-3.87"/><path d="M16 3.13a4 4 0 010 7.75"/></svg><span>Réunions</span></button>
+    <button data-vue="kpis" aria-label="Indicateurs"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M4 20h16"/><path d="M6 16v-5"/><path d="M12 16V7"/><path d="M18 16v-8"/></svg><span>KPI</span></button>
+    <button data-vue="revues" aria-label="Revue"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 4h2a2 2 0 012 2v14a2 2 0 01-2 2H6a2 2 0 01-2-2V6a2 2 0 012-2h2"/><rect x="8" y="2" width="8" height="4" rx="1"/></svg><span>Revue</span></button>
+    <button data-vue="ia" aria-label="Assistant IA" style="display:none"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 8V4H8"/><rect x="4" y="8" width="16" height="12" rx="2"/><path d="M2 14h2M20 14h2M15 13v2M9 13v2"/></svg><span>IA</span></button>
+  </nav>
+
+  <!-- Fenêtre Réglages (standard commun) -->
+  <div class="modale" id="modal-reglages" role="dialog" aria-modal="true" aria-labelledby="titre-reglages">
+    <div class="modale-contenu">
+      <h3 id="titre-reglages">Réglages</h3>
+      <label for="choix-theme">Thème de l'interface</label>
+      <div class="choix-theme" id="choix-theme">
+        <button data-theme-pref="dark">Sombre</button>
+        <button data-theme-pref="light">Clair</button>
+        <button data-theme-pref="system">Système</button>
+      </div>
+      <label style="margin-top:14px">Assistant IA</label>
+      <div class="grille-reglages">
+        <label for="ia-fournisseur">Fournisseur</label>
+        <select id="ia-fournisseur">
+          <option value="mistral">Mistral AI</option>
+          <option value="gemini">Gemini (Google)</option>
+        </select>
+        <label for="ia-cle">Clé API</label>
+        <input type="password" id="ia-cle" placeholder="Clé API" spellcheck="false" autocomplete="off" />
+      </div>
+      <div class="ligne-boutons"><button id="btn-ia-tester" class="btn-sec" style="width:100%">Tester la connexion</button></div>
+      <div id="ia-statut" class="aide cachee"></div>
+      <label style="margin-top:14px">Export et import</label>
+      <div class="setlist">
+        <button id="btn-export" class="setrow"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m-4-4 4 4 4-4M4 17v2h16v-2"/></svg><span class="sr-t"><b>Exporter la sauvegarde</b><span>JSON complet des données</span></span></button>
+        <button id="btn-import-btn" class="setrow"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21V9m-4 4 4-4 4 4M4 7V5h16v2"/></svg><span class="sr-t"><b>Importer une sauvegarde</b><span>Restaurer un fichier JSON</span></span></button>
+        <input type="file" id="btn-import" class="fichier-cache" accept=".json,application/json" />
+      </div>
+      <p class="aide">L'export contient l'application, la version, la date et les données. L'import remplace les données actuelles après confirmation.</p>
+      <label style="margin-top:14px">Synchronisation GitHub</label>
+      <div class="grille-reglages">
+        <label for="gh-proprio">Propriétaire</label>
+        <input type="text" id="gh-proprio" placeholder="Ikkiamonrah" spellcheck="false" autocomplete="off" />
+        <label for="gh-depot">Dépôt des données</label>
+        <input type="text" id="gh-depot" placeholder="donnees-notion" spellcheck="false" autocomplete="off" />
+        <label for="gh-fichier">Fichier</label>
+        <input type="text" id="gh-fichier" placeholder="notion.json" spellcheck="false" autocomplete="off" />
+        <label for="gh-jeton">Jeton d'accès</label>
+        <input type="password" id="gh-jeton" placeholder="Jeton d'accès" spellcheck="false" autocomplete="off" />
+      </div>
+      <div class="ligne-boutons coche-auto">
+        <input type="checkbox" id="gh-auto" />
+        <label for="gh-auto">Récupérer à l'ouverture</label>
+      </div>
+      <div class="ligne-boutons coche-auto">
+        <input type="checkbox" id="gh-sauvegarde-auto" />
+        <label for="gh-sauvegarde-auto">Sauvegarde auto (5 min)</label>
+      </div>
+      <div class="ligne-boutons">
+        <button id="btn-gh-envoyer" class="btn-primaire">📤 Envoyer</button>
+        <button id="btn-gh-recuperer" class="btn-sec">↓ Récupérer</button>
+      </div>
+      <div id="gh-statut" class="aide cachee"></div>
+      <p class="aide">Jeton fine-grained (Contents : Read and write) stocké sur cet appareil.</p>
+      <label style="margin-top:14px">Réinitialiser</label>
+      <button id="btn-raz" class="btn-danger-plein">Effacer toutes les données</button>
+      <p class="aide">Supprime définitivement toutes les données et réglages de cet appareil. Opération irréversible.</p>
+      <label style="margin-top:14px">À propos</label>
+      <p class="aide" id="apropos"></p>
+      <div class="ligne-boutons"><button id="btn-fermer-reglages" class="btn-sec" style="width:100%">Fermer</button></div>
+    </div>
+  </div>
+
+  <!-- Fenêtre de confirmation interne (standard commun) -->
+  <div class="modale" id="modal-confirm" role="dialog" aria-modal="true" aria-labelledby="confirm-titre">
+    <div class="modale-contenu">
+      <h3 id="confirm-titre"></h3>
+      <p class="aide" id="confirm-texte"></p>
+      <div class="ligne-boutons" style="margin-top:14px">
+        <button id="confirm-annuler" class="btn-sec" style="flex:1">Annuler</button>
+        <button id="confirm-ok" class="btn-primaire" style="flex:1">Confirmer</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Fenêtre Action -->
+  <div class="modale" id="modal-action" role="dialog" aria-modal="true" aria-labelledby="f-a-titre-fen">
+    <div class="modale-contenu">
+      <h3 id="f-a-titre-fen">Nouvelle action</h3>
+      <div class="grille-form">
+        <div class="plein">
+          <label for="f-a-titre">Titre</label>
+          <input type="text" id="f-a-titre" placeholder="Action à réaliser" spellcheck="false" autocomplete="off" />
+        </div>
+        <div>
+          <label for="f-a-site">Site</label>
+          <input type="text" id="f-a-site" list="dl-sites" placeholder="Site" spellcheck="false" autocomplete="off" />
+        </div>
+        <div>
+          <label for="f-a-secteur">Secteur</label>
+          <input type="text" id="f-a-secteur" list="dl-secteurs" placeholder="Secteur" spellcheck="false" autocomplete="off" />
+        </div>
+        <div>
+          <label for="f-a-resp">Responsable</label>
+          <input type="text" id="f-a-resp" list="dl-resps" placeholder="Responsable" spellcheck="false" autocomplete="off" />
+        </div>
+        <div>
+          <label for="f-a-ech">Échéance</label>
+          <input type="date" id="f-a-ech" />
+        </div>
+        <div>
+          <label for="f-a-statut">Statut</label>
+          <select id="f-a-statut">
+            <option value="a-faire">À faire</option>
+            <option value="encours">En cours</option>
+            <option value="attente">En attente</option>
+            <option value="fait">Fait</option>
+          </select>
+        </div>
+        <div class="plein">
+          <label for="f-a-notes">Notes (facultatif)</label>
+          <textarea id="f-a-notes" placeholder="Contexte, avancement…"></textarea>
+        </div>
+      </div>
+      <div class="ligne-boutons coche-auto">
+        <input type="checkbox" id="f-a-prio" />
+        <label for="f-a-prio">Priorité du jour</label>
+      </div>
+      <div class="ligne-boutons" style="margin-top:14px">
+        <button id="f-a-enregistrer" class="btn-primaire" style="flex:1">Enregistrer</button>
+        <button id="f-a-annuler" class="btn-sec" style="flex:1">Annuler</button>
+        <button id="f-a-supprimer" class="btn-danger-plein cachee" style="width:auto">Supprimer</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Fenêtre Réunion -->
+  <div class="modale" id="modal-reunion" role="dialog" aria-modal="true" aria-labelledby="f-r-titre-fen">
+    <div class="modale-contenu">
+      <h3 id="f-r-titre-fen">Nouveau compte rendu</h3>
+      <div class="grille-form">
+        <div>
+          <label for="f-r-date">Date</label>
+          <input type="date" id="f-r-date" />
+        </div>
+        <div>
+          <label for="f-r-site">Site</label>
+          <input type="text" id="f-r-site" list="dl-sites" placeholder="Site" spellcheck="false" autocomplete="off" />
+        </div>
+        <div class="plein">
+          <label for="f-r-titre">Titre</label>
+          <input type="text" id="f-r-titre" placeholder="Coordination, bilan, revue…" spellcheck="false" autocomplete="off" />
+        </div>
+        <div class="plein">
+          <label for="f-r-notes">Compte rendu</label>
+          <textarea id="f-r-notes" placeholder="Points abordés, informations utiles…"></textarea>
+        </div>
+        <div class="plein">
+          <label for="f-r-decisions">Décisions</label>
+          <textarea id="f-r-decisions" placeholder="Décisions prises, une par ligne…"></textarea>
+        </div>
+      </div>
+      <div class="ligne-boutons" style="margin-top:14px">
+        <button id="f-r-enregistrer" class="btn-primaire" style="flex:1">Enregistrer</button>
+        <button id="f-r-annuler" class="btn-sec" style="flex:1">Annuler</button>
+        <button id="f-r-supprimer" class="btn-danger-plein cachee" style="width:auto">Supprimer</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Fenêtre Indicateur -->
+  <div class="modale" id="modal-kpi" role="dialog" aria-modal="true" aria-labelledby="f-k-titre-fen">
+    <div class="modale-contenu">
+      <h3 id="f-k-titre-fen">Nouvel indicateur</h3>
+      <div class="grille-form">
+        <div>
+          <label for="f-k-nom">Nom</label>
+          <input type="text" id="f-k-nom" placeholder="EBITDA, TRS, taux de rebut…" spellcheck="false" autocomplete="off" />
+        </div>
+        <div>
+          <label for="f-k-unite">Unité</label>
+          <input type="text" id="f-k-unite" placeholder="k€, %, pièces…" spellcheck="false" autocomplete="off" />
+        </div>
+        <div>
+          <label for="f-k-objectif">Objectif</label>
+          <input type="number" id="f-k-objectif" step="any" inputmode="decimal" placeholder="0" />
+        </div>
+        <div>
+          <label for="f-k-sens">Sens de l'objectif</label>
+          <select id="f-k-sens">
+            <option value="haut">Plus haut est mieux</option>
+            <option value="bas">Plus bas est mieux</option>
+          </select>
+        </div>
+        <div>
+          <label for="f-k-date">Nouveau point de mesure (date)</label>
+          <input type="date" id="f-k-date" />
+        </div>
+        <div>
+          <label for="f-k-valeur">Valeur mesurée</label>
+          <input type="number" id="f-k-valeur" step="any" inputmode="decimal" placeholder="Laisser vide pour ne pas ajouter" />
+        </div>
+      </div>
+      <p class="aide">Chaque enregistrement avec une valeur mesurée ajoute un point daté à l'historique de l'indicateur.</p>
+      <div class="ligne-boutons" style="margin-top:14px">
+        <button id="f-k-enregistrer" class="btn-primaire" style="flex:1">Enregistrer</button>
+        <button id="f-k-annuler" class="btn-sec" style="flex:1">Annuler</button>
+        <button id="f-k-supprimer" class="btn-danger-plein cachee" style="width:auto">Supprimer</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Fenêtre Revue -->
+  <div class="modale" id="modal-revue" role="dialog" aria-modal="true" aria-labelledby="f-rev-titre-fen">
+    <div class="modale-contenu">
+      <h3 id="f-rev-titre-fen">Nouvelle revue hebdomadaire</h3>
+      <div class="grille-form">
+        <div>
+          <label for="f-rev-date">Date</label>
+          <input type="date" id="f-rev-date" />
+        </div>
+      </div>
+      <label style="margin-top:14px">Points de contrôle</label>
+      <div class="revue-liste" id="f-rev-checks"></div>
+      <label for="f-rev-notes" style="margin-top:14px">Notes de la semaine</label>
+      <textarea id="f-rev-notes" placeholder="Points clés, réussites, difficultés, priorités de la semaine suivante…"></textarea>
+      <div class="ligne-boutons" style="margin-top:14px">
+        <button id="f-rev-enregistrer" class="btn-primaire" style="flex:1">Enregistrer</button>
+        <button id="f-rev-annuler" class="btn-sec" style="flex:1">Annuler</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Carte « Mise à jour effectuée » (standard commun) -->
+  <div class="upCard" id="upCard" role="status" aria-live="polite">
+    <div class="upHead"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="var(--mod)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg><strong>Mise à jour effectuée</strong></div>
+    <div class="upJump"><span class="upOld" id="upFrom">1.1.0</span><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg><span class="upNew" id="upTo">1.1.0</span></div>
+    <p class="upNotes">Nouveautés : <span id="upNotes"></span></p>
+    <div class="upBtns"><button class="btn sec" id="upLater">Plus tard</button><button class="btn main" id="upBtn">Recharger</button></div>
+  </div>
+
+  <datalist id="dl-sites"></datalist>
+  <datalist id="dl-secteurs"></datalist>
+  <datalist id="dl-resps"></datalist>
+
+  <div id="toast"></div>
+
+  <script src="js/app.js"></script>
+</body>
+</html>
