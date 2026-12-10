@@ -9,6 +9,7 @@ on:
     paths:
       - "scripts/icones.js"
       - ".github/workflows/icones.yml"
+  workflow_dispatch:
 
 permissions:
   contents: write
