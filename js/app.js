@@ -16,9 +16,15 @@
    la fenêtre d'action s'ouvre préremplie depuis la première décision (titre,
    borné à 120 caractères), le site est reporté, l'origine est citée dans les
    notes et les décisions suivantes y sont recopiées. */
+/* v1.0.4 : icônes : la trame couleur de la famille s'applique au symbole :
+   le tableau de bord prend le fond sombre #14161f et un bandeau d'accent
+   au dégradé violet (#a78bfa → #6d5ae0, standard Collection Vinyles),
+   contour, lignes et coche blancs conservés ; le contour supérieur de la
+   carte est corrigé dans les icônes PNG (arête erronée à mi-hauteur du
+   bandeau) et les icônes sont régénérées par le workflow. */
 
 const APP = "Notion";
-const APPV = "1.0.3";
+const APPV = "1.0.4";
 const DATA_KEY = "notion-v1";
 const THEME_KEY = "notion-theme";
 const GH_KEY = "notion-gh";
