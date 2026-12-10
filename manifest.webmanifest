@@ -1,0 +1,20 @@
+{
+  "name": "Notion",
+  "short_name": "Notion",
+  "description": "Cockpit quotidien : priorités du jour, plans d'action, comptes rendus, indicateurs et revue hebdomadaire.",
+  "lang": "fr",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#0b0d14",
+  "theme_color": "#0b0d14",
+  "icons": [
+    { "src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any maskable" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable" }
+  ],
+  "shortcuts": [
+    {"name": "Actions", "short_name": "Actions", "url": "./?vue=actions", "icons": [{ "src": "icon-192.png", "sizes": "192x192", "type": "image/png" }]},
+    {"name": "Indicateurs", "short_name": "KPI", "url": "./?vue=kpis", "icons": [{ "src": "icon-192.png", "sizes": "192x192", "type": "image/png" }]},
+    {"name": "Revue hebdomadaire", "short_name": "Revue", "url": "./?vue=revues", "icons": [{ "src": "icon-192.png", "sizes": "192x192", "type": "image/png" }]}
+  ]
+}

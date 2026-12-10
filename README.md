@@ -1,1 +1,49 @@
 # Notion
+
+Application web progressive (PWA) de pilotage du quotidien professionnel : priorités du jour, plans d'action par site et responsable, comptes rendus de réunion, indicateurs datés avec objectifs, revue hebdomadaire guidée et assistant IA. Sans serveur ni dépendance : toutes les données restent sur votre appareil.
+
+**Accès à l'application : [ikkiamonrah.github.io/notion](https://ikkiamonrah.github.io/notion/)**
+
+## Fonctionnalités
+
+- Vue Aujourd'hui : date du jour, compteurs (actions ouvertes, en retard, priorités), encart de rappel de la revue hebdomadaire dès sept jours sans revue, priorités du jour et échéances immédiates avec mise en avant des retards
+- Plans d'action : fiche complète (titre, site, secteur, responsable, échéance, statut, priorité du jour, notes), filtres par statut, site, responsable et recherche libre, tri automatique (retards d'abord, puis priorités, puis échéances croissantes), soldation et réouverture en un geste
+- Comptes rendus de réunion : date, titre, site, points abordés et décisions prises, historique rangé du plus récent au plus ancien
+- Indicateurs : nom, unité, objectif et sens de l'objectif (plus haut ou plus bas est mieux), points de mesure datés, tendance depuis la mesure précédente, statut objectif atteint ou sous l'objectif
+- Revue hebdomadaire guidée : cinq points de contrôle (purger les actions terminées, mettre à jour les indicateurs, relire les comptes rendus, définir les priorités, nettoyer les échéances) et notes de la semaine, historique daté
+- Assistant IA (Mistral AI ou Google Gemini) : questions sur vos actions, vos retards, vos indicateurs et vos revues, réponses générées à partir de vos données locales, suggestions de questions rapides ; l'onglet IA n'apparaît dans le bandeau que si une clé API est renseignée dans les Réglages
+- Réglages : thème (sombre par défaut au premier lancement), assistant IA (fournisseur, clé API, test de connexion), export et import JSON, synchronisation GitHub, réinitialisation
+- Application installable, fonctionne hors connexion, interface adaptative smartphone, tablette et ordinateur, notifications et confirmations internes, carte de mise à jour avec bouton Recharger, fermeture des fenêtres par la touche Échap, raccourcis d'application (Actions, Indicateurs, Revue)
+
+## Historique des mises à jour
+
+Seules les deux dernières mises à jour sont conservées ici pour simplifier la lecture.
+
+- 1.1.0 : première version : vue Aujourd'hui, plans d'action filtrables, comptes rendus de réunion, indicateurs avec objectifs et tendances, revue hebdomadaire guidée, assistant IA, synchronisation GitHub
+
+## Installation
+
+1. Ouvrez l'adresse de l'application dans votre navigateur.
+2. Ajoutez-la à votre écran d'accueil : elle s'installe comme une application et fonctionne hors connexion.
+
+## Sauvegarde des données
+
+- Les données sont enregistrées dans le stockage local du navigateur, par appareil ; l'application fonctionne intégralement hors ligne.
+- Export et import JSON depuis les Réglages ; le fichier exporté (`sauvegarde-notion.json`) peut être déposé sur Google Drive ou tout autre stockage via l'app Fichiers.
+- Synchronisation GitHub : envoi et récupération manuels, récupération automatique à l'ouverture, sauvegarde automatique toutes les 5 minutes, jeton stocké uniquement sur l'appareil.
+- Pensez à exporter régulièrement une sauvegarde JSON depuis les Réglages.
+
+## Structure du dépôt
+
+- `index.html` : page unique de l'application (vues, fenêtres d'édition, réglages, carte de mise à jour)
+- `css/style.css` : charte graphique commune
+- `js/app.js` : logique de l'application (données, rendu, assistant IA, GitHub, export/import)
+- `sw.js` : service worker assurant le cache et le fonctionnement hors connexion
+- `manifest.webmanifest` : manifeste PWA (installation, icônes, raccourcis)
+- `icon.svg`, `icon-192.png`, `icon-512.png` : icônes de l'application
+- `scripts/icones.js` et `.github/workflows/icones.yml` : génération et publication automatiques des icônes PNG
+
+## Confidentialité
+
+- Vos données (actions, réunions, indicateurs, revues, réglages) sont enregistrées dans le stockage local de votre navigateur et ne quittent jamais votre appareil.
+- Aucune donnée n'est envoyée à un serveur tiers, sauf aux services que vous configurez : API Mistral AI ou Gemini (assistant), et GitHub (synchronisation des sauvegardes).
