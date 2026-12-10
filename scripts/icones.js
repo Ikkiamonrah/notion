@@ -1,7 +1,8 @@
 #!/usr/bin/env node
 /* Notion — génération des icônes PNG de l'application.
    Rasterise le dessin d'icon.svg (fond radial sombre au gabarit de la
-   famille, tableau de bord blanc à deux lignes et coche) en icon-192.png
+   famille, tableau de bord au fond sombre et bandeau d'accent au dégradé
+   de la famille, contour, deux lignes et coche blancs) en icon-192.png
    et icon-512.png, sans aucune dépendance : Node seul (module zlib). Exécuté par GitHub
    Actions (.github/workflows/icones.yml) pour que le dépôt contienne les
    icônes requises par le manifeste (installation en application). */
@@ -89,20 +90,27 @@ function trait(pts64, epaisseur) {
   return { pts: pts64.map(([x, y]) => p(x, y)), w: epaisseur };
 }
 
+/* Contour du tableau de bord et bandeau d'accent — cf. icon.svg. */
+const contourBrut = [
+  [20, 14], [44, 14],
+  ...arcVersPoints(44, 14, 4, 1, 48, 18, 8),
+  [48, 46],
+  ...arcVersPoints(48, 46, 4, 1, 44, 50, 8),
+  [20, 50],
+  ...arcVersPoints(20, 50, 4, 1, 16, 46, 8),
+  [16, 18],
+  ...arcVersPoints(16, 18, 4, 1, 20, 14, 8),
+];
+const bandeBrut = [
+  [16, 24], [16, 18],
+  ...arcVersPoints(16, 18, 4, 1, 20, 14, 8),
+  [44, 14],
+  ...arcVersPoints(44, 14, 4, 1, 48, 18, 8),
+  [48, 24],
+];
+
 function tracer() {
   /* Tableau de bord : contour arrondi, deux lignes et coche — cf. icon.svg. */
-  const contourBrut = [
-    [20, 14],
-    ...arcVersPoints(20, 14, 4, 1, 24, 18, 8),
-    [44, 18],
-    ...arcVersPoints(44, 18, 4, 1, 48, 22, 8),
-    [48, 46],
-    ...arcVersPoints(48, 46, 4, 1, 44, 50, 8),
-    [20, 50],
-    ...arcVersPoints(20, 50, 4, 1, 16, 46, 8),
-    [16, 18],
-    ...arcVersPoints(16, 18, 4, 1, 20, 14, 8),
-  ];
   const contour = trait(contourBrut, 3.5);
   const ligne1 = trait([[23, 27], [37, 27]], 3.5);
   const ligne2 = trait([[23, 35], [32, 35]], 3.5);
@@ -122,6 +130,10 @@ function dansRect(x, y) {
 const FOND1 = [35, 41, 65];  /* #232941 */
 const FOND2 = [11, 13, 20];  /* #0b0d14 */
 
+const CARTE = [20, 22, 31];        /* #14161f : fond de la carte du tableau de bord */
+const ACCENT1 = [167, 139, 250];  /* #a78bfa : dégradé d'accent de la famille */
+const ACCENT2 = [109, 90, 224];   /* #6d5ae0 */
+
 function couleurCase(x, y) {
   /* Dégradé radial du gabarit de la famille : centre 35 %, 28 %, rayon 110 %. */
   const t = Math.min(1, Math.max(0, Math.hypot(x - 22.4, y - 17.92) / 70.4));
@@ -132,11 +144,54 @@ function couleurCase(x, y) {
   ];
 }
 
-function rendre(taille, traits) {
+function boite(s) {
+  let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity;
+  for (const [x, y] of s) {
+    if (x < x0) x0 = x;
+    if (y < y0) y0 = y;
+    if (x > x1) x1 = x;
+    if (y > y1) y1 = y;
+  }
+  return [x0, y0, x1, y1];
+}
+
+function couleurAccent(x, y, bbox) {
+  /* Dégradé linéaire d'accent du gabarit (diagonale de la boîte, cf. #lbl d'icon.svg). */
+  const t = Math.min(1, Math.max(0, ((x - bbox[0]) / (bbox[2] - bbox[0]) + (y - bbox[1]) / (bbox[3] - bbox[1])) / 2));
+  return [
+    Math.round(ACCENT1[0] + (ACCENT2[0] - ACCENT1[0]) * t),
+    Math.round(ACCENT1[1] + (ACCENT2[1] - ACCENT1[1]) * t),
+    Math.round(ACCENT1[2] + (ACCENT2[2] - ACCENT1[2]) * t),
+  ];
+}
+
+function remplirPolygone(s, masque, N) {
+  /* Remplissage pair-impair par lignes de balayage (échantillons aux centres). */
+  for (let gy = 0; gy < N; gy++) {
+    const y = gy + 0.5;
+    const xs = [];
+    for (let i = 0, j = s.length - 1; i < s.length; j = i++) {
+      const yi = s[i][1], yj = s[j][1];
+      if ((yi > y) !== (yj > y)) xs.push(s[i][0] + ((y - yi) * (s[j][0] - s[i][0])) / (yj - yi));
+    }
+    xs.sort((a, b) => a - b);
+    for (let k = 0; k + 1 < xs.length; k += 2) {
+      const x0 = Math.max(0, Math.ceil(xs[k] - 0.5));
+      const x1 = Math.min(N - 1, Math.floor(xs[k + 1] - 0.5));
+      for (let gx = x0; gx <= x1; gx++) masque[gy * N + gx] = 1;
+    }
+  }
+}
+
+function rendre(taille, traits, cartePol, bandePol, bandeBbox) {
   const SS = 4;
   const N = taille * SS;
   const f = N / 64;
   const masque = new Uint8Array(N * N);
+  const masqueCarte = new Uint8Array(N * N);
+  const masqueBande = new Uint8Array(N * N);
+  remplirPolygone(cartePol.map(([x, y]) => [x * f, y * f]), masqueCarte, N);
+  remplirPolygone(bandePol.map(([x, y]) => [x * f, y * f]), masqueBande, N);
 
   /* Tampon du pinceau blanc : cercles pleins le long de chaque tracé. */
   for (const t of traits) {
@@ -165,7 +220,7 @@ function rendre(taille, traits) {
     }
   }
 
-  /* Composition : trait blanc, sinon fond radial du gabarit, sinon transparent. */
+  /* Composition : trait blanc, bandeau d'accent, carte sombre, sinon fond radial, sinon transparent. */
   const rgba = Buffer.alloc(taille * taille * 4);
   for (let py = 0; py < taille; py++) {
     for (let px = 0; px < taille; px++) {
@@ -176,6 +231,11 @@ function rendre(taille, traits) {
           const dx64 = (gx + 0.5) / f, dy64 = (gy + 0.5) / f;
           let r = 0, g = 0, b = 0, a = 0;
           if (masque[gy * N + gx]) { r = 255; g = 255; b = 255; a = 255; }
+          else if (masqueBande[gy * N + gx]) {
+            const c = couleurAccent(dx64, dy64, bandeBbox);
+            r = c[0]; g = c[1]; b = c[2]; a = 255;
+          }
+          else if (masqueCarte[gy * N + gx]) { r = CARTE[0]; g = CARTE[1]; b = CARTE[2]; a = 255; }
           else if (dansRect(dx64, dy64) <= 0) {
             const c = couleurCase(dx64, dy64);
             r = c[0]; g = c[1]; b = c[2]; a = 255;
@@ -196,7 +256,10 @@ function rendre(taille, traits) {
 /* ---------- Programme ---------- */
 
 const traits = tracer();
+const cartePol = contourBrut.map(([x, y]) => p(x, y));
+const bandePol = bandeBrut.map(([x, y]) => p(x, y));
+const bandeBbox = boite(bandePol);
 const racine = path.join(__dirname, "..");
-fs.writeFileSync(path.join(racine, "icon-192.png"), rendre(192, traits));
-fs.writeFileSync(path.join(racine, "icon-512.png"), rendre(512, traits));
+fs.writeFileSync(path.join(racine, "icon-192.png"), rendre(192, traits, cartePol, bandePol, bandeBbox));
+fs.writeFileSync(path.join(racine, "icon-512.png"), rendre(512, traits, cartePol, bandePol, bandeBbox));
 console.log("icon-192.png et icon-512.png générés.");

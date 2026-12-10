@@ -1,5 +1,5 @@
-const CACHE = "notion-1.0.3";
-const NOTES = "Réunions : le bouton Créer une action ouvre la fenêtre d'action préremplie depuis la décision du compte rendu, le site est reporté et l'origine est citée dans les notes.";
+const CACHE = "notion-1.0.4";
+const NOTES = "Icônes : la trame couleur de la famille s'applique au symbole, le tableau de bord prend le fond sombre et un bandeau d'accent au dégradé violet du gabarit, contour, lignes et coche blancs conservés ; contour supérieur de la carte corrigé dans les PNG ; les icônes PNG sont régénérées.";
 const ASSETS = ["./", "./index.html", "./css/style.css", "./js/app.js", "./sw.js", "./manifest.webmanifest", "./icon.svg"];
 const CDN = /(^|\.)(cdn\.jsdelivr\.net|unpkg\.com|tessdata\.projectnaptha\.com)$/;
 

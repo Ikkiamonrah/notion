@@ -19,8 +19,8 @@ Application web progressive (PWA) de pilotage du quotidien professionnel : prior
 
 Seules les deux dernières mises à jour sont conservées ici pour simplifier la lecture.
 
+- 1.0.4 : icônes : le tableau de bord prend le fond sombre et un bandeau d'accent au dégradé violet de la trame couleur de la famille, contour supérieur de la carte corrigé dans les PNG
 - 1.0.3 : réunions : création d'une action en un geste depuis la décision d'un compte rendu, le site est reporté et l'origine citée dans les notes
-- 1.0.2 : renumérotation en série 1.0.x pendant la construction, la version 1.1.0 marquera l'application terminée
 
 ## Installation
 
