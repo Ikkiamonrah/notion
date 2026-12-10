@@ -8,7 +8,7 @@ Application web progressive (PWA) de pilotage du quotidien professionnel : prior
 
 - Vue Aujourd'hui : date du jour, compteurs (actions ouvertes, en retard, priorités), encart de rappel de la revue hebdomadaire dès sept jours sans revue, priorités du jour et échéances immédiates avec mise en avant des retards
 - Plans d'action : fiche complète (titre, site, secteur, responsable, échéance, statut, priorité du jour, notes), filtres par statut, site, responsable et recherche libre, tri automatique (retards d'abord, puis priorités, puis échéances croissantes), soldation et réouverture en un geste
-- Comptes rendus de réunion : date, titre, site, points abordés et décisions prises, historique rangé du plus récent au plus ancien
+- Comptes rendus de réunion : date, titre, site, points abordés et décisions prises, création d'action en un geste depuis une décision, historique rangé du plus récent au plus ancien
 - Indicateurs : nom, unité, objectif et sens de l'objectif (plus haut ou plus bas est mieux), points de mesure datés, tendance depuis la mesure précédente, statut objectif atteint ou sous l'objectif
 - Revue hebdomadaire guidée : cinq points de contrôle (purger les actions terminées, mettre à jour les indicateurs, relire les comptes rendus, définir les priorités, nettoyer les échéances) et notes de la semaine, historique daté
 - Assistant IA (Mistral AI ou Google Gemini) : questions sur vos actions, vos retards, vos indicateurs et vos revues, réponses générées à partir de vos données locales, suggestions de questions rapides ; l'onglet IA n'apparaît dans le bandeau que si une clé API est renseignée dans les Réglages
@@ -19,8 +19,8 @@ Application web progressive (PWA) de pilotage du quotidien professionnel : prior
 
 Seules les deux dernières mises à jour sont conservées ici pour simplifier la lecture.
 
+- 1.0.3 : réunions : création d'une action en un geste depuis la décision d'un compte rendu, le site est reporté et l'origine citée dans les notes
 - 1.0.2 : renumérotation en série 1.0.x pendant la construction, la version 1.1.0 marquera l'application terminée
-- 1.1.1 : icônes au gabarit de la famille : fond radial sombre plein cadre (standard Collection Vinyles), tableau de bord blanc conservé, workflow de génération complété du déclenchement manuel
 
 ## Installation
 

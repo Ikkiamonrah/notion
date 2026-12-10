@@ -1,5 +1,5 @@
-const CACHE = "notion-1.0.2";
-const NOTES = "Renumérotation : la construction se poursuit en série 1.0.x, la version 1.1.0 marquera l'application terminée ; aucun changement fonctionnel.";
+const CACHE = "notion-1.0.3";
+const NOTES = "Réunions : le bouton Créer une action ouvre la fenêtre d'action préremplie depuis la décision du compte rendu, le site est reporté et l'origine est citée dans les notes.";
 const ASSETS = ["./", "./index.html", "./css/style.css", "./js/app.js", "./sw.js", "./manifest.webmanifest", "./icon.svg"];
 const CDN = /(^|\.)(cdn\.jsdelivr\.net|unpkg\.com|tessdata\.projectnaptha\.com)$/;
 

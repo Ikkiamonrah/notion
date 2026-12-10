@@ -12,9 +12,13 @@
 /* v1.0.2 : renumérotation : la construction se poursuit en série 1.0.x,
    le passage en 1.1.0 marquera la version terminée ; aucun changement
    fonctionnel. */
+/* v1.0.3 : réunions : bouton « Créer une action » sur chaque compte rendu :
+   la fenêtre d'action s'ouvre préremplie depuis la première décision (titre,
+   borné à 120 caractères), le site est reporté, l'origine est citée dans les
+   notes et les décisions suivantes y sont recopiées. */
 
 const APP = "Notion";
-const APPV = "1.0.2";
+const APPV = "1.0.3";
 const DATA_KEY = "notion-v1";
 const THEME_KEY = "notion-theme";
 const GH_KEY = "notion-gh";
@@ -544,6 +548,7 @@ function renduReunions() {
     if (r.notes) h += '<div class="notes">' + esc(r.notes) + "</div>";
     if (r.decisions) h += '<div class="notes"><span class="prio">Décisions :</span> ' + esc(r.decisions) + "</div>";
     h += '<div class="actions-ligne">';
+    h += '<button class="btn-sec" data-op="action" data-id="' + esc(r.id) + '">Créer une action</button>';
     h += '<button class="btn-sec" data-op="edit" data-id="' + esc(r.id) + '">Modifier</button>';
     h += '<button class="btn-sec" data-op="suppr" data-id="' + esc(r.id) + '">Supprimer</button>';
     h += "</div></div>";
@@ -733,6 +738,17 @@ async function supprimerReunion(id) {
   sauvegarder();
   renduComplet();
   toast("Compte rendu supprimé.");
+}
+function actionDepuisReunion(id) {
+  const r = state.reunions.find(x => x.id === id);
+  if (!r) return;
+  const lignes = (r.decisions || "").split("\n").map(l => l.trim()).filter(Boolean);
+  if (!lignes.length) { toast("Le compte rendu ne porte aucune décision : consignez la décision puis créez l'action."); return; }
+  ouvrirAction(null);
+  $("f-a-titre").value = lignes[0].slice(0, 120);
+  $("f-a-site").value = r.site || "";
+  $("f-a-notes").value = "Issue du compte rendu du " + fmtDate(r.date) + (r.titre ? " (« " + r.titre + " »)" : "") + (lignes.length > 1 ? "\n" + lignes.slice(1).join("\n") : "");
+  toast("Action préremplie depuis la décision : complétez puis enregistrez.");
 }
 
 /* ---------- Fenêtres Indicateur ---------- */
@@ -961,7 +977,8 @@ function brancherEvenements() {
   $("reu-liste").addEventListener("click", async e => {
     const b = boutonListe(e);
     if (!b) return;
-    if (b.dataset.op === "edit") ouvrirReunion(b.dataset.id);
+    if (b.dataset.op === "action") actionDepuisReunion(b.dataset.id);
+    else if (b.dataset.op === "edit") ouvrirReunion(b.dataset.id);
     else if (b.dataset.op === "suppr") supprimerReunion(b.dataset.id);
   });
   $("kpi-liste").addEventListener("click", async e => {
