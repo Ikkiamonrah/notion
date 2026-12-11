@@ -87,9 +87,14 @@
    hebdomadaire à en-tête deux niveaux (mois, semaines) et barres
    colorées par statut ; fenêtre de saisie, semaine courante repérée,
    colonnes N° et Projets figées au défilement. */
+/* v1.0.17 : navigation smartphone : en paysage, la bande latérale ne coupe
+   plus les derniers menus (icônes seules compactées, défilement de
+   secours, pastille violette sur le menu actif) ; en portrait étroit,
+   le bandeau du bas se répartit sur deux rangées de libellés complets,
+   tous les menus restant visibles et atteignables. */
 
 const APP = "Notion";
-const APPV = "1.0.16";
+const APPV = "1.0.17";
 const DATA_KEY = "notion-v1";
 const THEME_KEY = "notion-theme";
 const GH_KEY = "notion-gh";
