@@ -92,9 +92,12 @@
    secours, pastille violette sur le menu actif) ; en portrait étroit,
    le bandeau du bas se répartit sur deux rangées de libellés complets,
    tous les menus restant visibles et atteignables. */
-
+/* v1.0.18 : au standard de Gestion des tâches, une action marquée
+   « Fait » est archivée : elle rejoint l'Archive (date du jour),
+   quitte les vues actives et s'y rouvre par « Rouvrir » ; les actions
+   soldées d'avant le chantier sont rattrapées au chargement. */
 const APP = "Notion";
-const APPV = "1.0.17";
+const APPV = "1.0.18";
 const DATA_KEY = "notion-v1";
 const THEME_KEY = "notion-theme";
 const GH_KEY = "notion-gh";
@@ -190,21 +193,29 @@ let state = { actions: [], reunions: [], kpis: [], masterplan: [], sites: [], fa
 function etatDepuis(donnees) {
   const d = donnees && typeof donnees === "object" ? donnees : {};
   state = {
-    actions: Array.isArray(d.actions) ? d.actions.filter(a => a && typeof a === "object").map(a =>
+    actions: Array.isArray(d.actions) ? d.actions.filter(a => a && typeof a === "object").map(a => {
       /* v1.0.9 : archivage au standard de Gestion des tâches : drapeau
          archivee toujours booléen, date d'archivage ISO valide ou vide ;
          les autres champs sont repris tels quels.
          v1.0.15 : sous-tâches au standard de Gestion des tâches : liste
          normalisée, textes trimés non vides, drapeau « faite » booléen ;
          vide pour les données anciennes. */
-      Object.assign({}, a, {
+      const b = Object.assign({}, a, {
         archivee: !!a.archivee,
         dateArchive: dateValide(a.dateArchive) ? a.dateArchive : "",
         sousTaches: (Array.isArray(a.sousTaches) ? a.sousTaches : []).map(s => ({
           t: String((s && s.t) || "").trim(), f: !!(s && s.f)
         })).filter(s => s.t)
-      })
-    ) : [],
+      });
+      /* v1.0.18 : au standard de Gestion des tâches, une action « fait »
+         est archivée : rattrapage des actions soldées d'avant le chantier,
+         la date d'archivage absente prend la date du jour. */
+      if (b.statut === "fait") {
+        b.archivee = true;
+        if (!b.dateArchive) b.dateArchive = todayISO();
+      }
+      return b;
+    }) : [],
     reunions: Array.isArray(d.reunions) ? d.reunions.filter(r => r && typeof r === "object") : [],
     kpis: Array.isArray(d.kpis) ? d.kpis.filter(k => k && typeof k === "object").map(k => {
       const c = Object.assign({}, k);
@@ -727,7 +738,11 @@ function carteAction(a, compacte, archive) {
   h += '<div class="actions-ligne">';
   if (archive) {
     h += '<button class="btn-sec" data-op="edit" data-id="' + esc(a.id) + '">Modifier</button>';
-    h += '<button class="btn-sec" data-op="restaurer" data-id="' + esc(a.id) + '">Restaurer</button>';
+    /* v1.0.18 : une action soldée se rouvre (elle quitte l'Archive et
+       repasse à faire) ; une action archivée sans être soldée se
+       restaure, statut conservé. */
+    if (a.statut === "fait") h += '<button class="btn-sec" data-op="fait" data-id="' + esc(a.id) + '">↩ Rouvrir</button>';
+    else h += '<button class="btn-sec" data-op="restaurer" data-id="' + esc(a.id) + '">Restaurer</button>';
     h += '<button class="btn-sec" data-op="suppr" data-id="' + esc(a.id) + '">Supprimer</button>';
   } else {
     /* v1.0.14 : sélecteur de statut en un geste sur la fiche active,
@@ -851,7 +866,7 @@ function renduArchives() {
   $("arch-liste").innerHTML = liste.length ? liste.map(a => carteAction(a, false, true)).join("") :
     (toutes.length
       ? '<div class="vue-vide"><b>Aucune action archivée ne correspond</b>Ajustez la recherche ou le filtre par site.</div>'
-      : '<div class="vue-vide"><b>Aucune action archivée</b>Archivez une action depuis sa fiche pour la retirer des vues actives tout en la conservant ici.</div>');
+      : '<div class="vue-vide"><b>Aucune action archivée</b>Une action marquée « Fait » ou archivée depuis sa fiche quitte les vues actives et se conserve ici.</div>');
 }
 
 /* ---------- Rendu : vue Gantt (v1.0.5) ---------- */
@@ -972,7 +987,9 @@ function actionDansEcheance(a, filtre) {
 }
 
 function statutsKanban() {
-  return Object.keys(STATUTS).map(id => ({ id: id, label: STATUTS[id] }));
+  /* v1.0.18 : au standard de Gestion des tâches, « Fait » n'est plus une
+     colonne de la planche : une action soldée rejoint l'Archive. */
+  return Object.keys(STATUTS).filter(s => s !== "fait").map(id => ({ id: id, label: STATUTS[id] }));
 }
 
 function statutKanbanDe(a) {
@@ -1033,6 +1050,12 @@ function deplacerKanban(id, statutCible) {
   const a = state.actions.find(x => x.id === id);
   if (!a || !STATUTS[statutCible] || a.statut === statutCible) return;
   a.statut = statutCible;
+  /* v1.0.18 : par sécurité, une fiche menée à « Fait » serait soldée et
+     archivée ; la colonne n'existe plus sur la planche. */
+  if (statutCible === "fait") {
+    a.archivee = true;
+    a.dateArchive = todayISO();
+  }
   sauvegarder();
   renduComplet();
   toast("Action déplacée vers « " + STATUTS[statutCible] + " ».");
@@ -1414,6 +1437,13 @@ function enregistrerAction() {
   a.ech = val("f-a-ech");
   a.debut = val("f-a-debut");
   a.statut = STATUTS[val("f-a-statut")] ? val("f-a-statut") : "a-faire";
+  /* v1.0.18 : une action enregistrée « Fait » est archivée, standard de
+     Gestion des tâches ; la date d'archivage absente prend la date du
+     jour, une action archivée reste archivée. */
+  if (a.statut === "fait") {
+    a.archivee = true;
+    if (!a.dateArchive) a.dateArchive = todayISO();
+  }
   a.prio = $("f-a-prio").checked;
   a.notes = val("f-a-notes");
   /* v1.0.15 : sous-tâches lues « une par ligne », standard de Gestion des
@@ -1436,10 +1466,24 @@ async function supprimerAction(id) {
 function basculerFait(id) {
   const a = state.actions.find(x => x.id === id);
   if (!a) return;
-  a.statut = a.statut === "fait" ? "a-faire" : "fait";
-  sauvegarder();
-  renduComplet();
-  toast(a.statut === "fait" ? "Action soldée." : "Action rouverte.");
+  /* v1.0.18 : au standard de Gestion des tâches, solder une action
+     l'archive avec la date du jour ; la rouvrir la désarchive et la
+     repasse à faire. */
+  if (a.statut === "fait") {
+    a.statut = "a-faire";
+    a.archivee = false;
+    a.dateArchive = "";
+    sauvegarder();
+    renduComplet();
+    toast("Action rouverte.");
+  } else {
+    a.statut = "fait";
+    a.archivee = true;
+    a.dateArchive = todayISO();
+    sauvegarder();
+    renduComplet();
+    toast("Action soldée et archivée.");
+  }
 }
 function basculerPrio(id) {
   const a = state.actions.find(x => x.id === id);
@@ -1455,9 +1499,15 @@ function changerStatut(id, statut) {
   const a = state.actions.find(x => x.id === id);
   if (!a || !STATUTS[statut] || a.statut === statut) return;
   a.statut = statut;
+  /* v1.0.18 : passer une action à « Fait » depuis le sélecteur la
+     solde et l'archive, standard de Gestion des tâches. */
+  if (statut === "fait") {
+    a.archivee = true;
+    a.dateArchive = todayISO();
+  }
   sauvegarder();
   renduComplet();
-  toast("Statut mis à jour : " + STATUTS[statut] + ".");
+  toast(statut === "fait" ? "Action soldée et archivée." : "Statut mis à jour : " + STATUTS[statut] + ".");
 }
 
 /* v1.0.9 : archivage au standard de Gestion des tâches : l'action quitte
@@ -2041,6 +2091,8 @@ function brancherEvenements() {
     const b = boutonListe(e);
     if (!b) return;
     if (b.dataset.op === "edit") ouvrirAction(b.dataset.id);
+    /* v1.0.18 : « Rouvrir » d'une action soldée archivée. */
+    else if (b.dataset.op === "fait") basculerFait(b.dataset.id);
     else if (b.dataset.op === "restaurer") restaurerAction(b.dataset.id);
     else if (b.dataset.op === "suppr") supprimerAction(b.dataset.id);
   });
