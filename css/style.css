@@ -2,7 +2,10 @@
    Thème sombre par défaut, thème clair par [data-theme="light"].
    v1.1.0 : première version : charte, composants, carte de mise à jour,
    assistant IA et navigation latérale alignés sur le standard des quatre
-   applications de la famille. */
+   applications de la famille.
+   v1.0.5 : vues Gantt et Kanban (au standard de Gestion des tâches) :
+   pistes graduées en semaines avec barres colorées par statut et planche
+   en colonnes par statut dont les fiches se glissent entre colonnes. */
 
 :root {
   color-scheme: dark;
@@ -333,4 +336,71 @@ input[type="date"], input[type="number"] { -webkit-appearance: none; appearance:
 }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; }
+}
+
+/* ---------- v1.0.5 : vue Gantt ---------- */
+
+/* Chaque ligne porte un en-tête (titre, dates en clair) au-dessus
+   d'une piste pleine largeur graduée en semaines ; trait vertical
+   discret à la date du jour (variables --auj et --semaines posées par
+   le rendu). Un appui sur une ligne ouvre la modification. */
+.gantt { margin-top: 4px; --semaines: 8; --auj: 50%; }
+.gantt .aide { margin-top: 10px; }
+.gantt-semaines { display: flex; margin-bottom: 4px; }
+.gantt-semaine { flex: 1 1 0; font-size: 12px; color: var(--muted); white-space: nowrap; }
+.gantt-ligne { padding: 9px 6px; border-top: 1px solid var(--line); border-radius: 10px; cursor: pointer; }
+.gantt-ligne:hover { background: var(--card); }
+.gantt-ligne:active { opacity: .85; }
+.gantt-entete { display: flex; align-items: center; gap: 8px; margin-bottom: 5px; min-width: 0; }
+.gantt-texte { flex: 1 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 14px; font-weight: 600; }
+.gantt-dates { flex: none; font-size: 12.5px; color: var(--muted); white-space: nowrap; }
+.gantt-piste { position: relative; height: 22px;
+  background: repeating-linear-gradient(90deg, var(--line) 0, var(--line) 1px, transparent 1px, transparent calc(100% / var(--semaines))); }
+.gantt-piste::after { content: ""; position: absolute; top: -5px; bottom: -5px; left: var(--auj);
+  width: 2px; background: #e5484d; opacity: .45; }
+.gantt-barre { position: absolute; top: 3px; height: 16px; border-radius: 8px; min-width: 8px; background: var(--muted2); }
+.gantt-barre.gantt-point { width: 14px; margin-left: -7px; border-radius: 50%; min-width: 0; }
+.gantt-barre.st-a-faire { background: #a78bfa; }
+.gantt-barre.st-encours { background: #facc15; }
+.gantt-barre.st-attente { background: #60a5fa; }
+
+/* ---------- v1.0.5 : vue Kanban ---------- */
+
+/* Planche en colonnes par statut (liseré et teinte de la couleur du
+   statut) ; en portrait étroit, les colonnes s'empilent et se lisent
+   d'un seul défilement vertical. Le glisser-déposer est inchangé :
+   la colonne visée reste celle située sous le doigt. */
+.kanban { display: flex; gap: 10px; overflow-x: auto; align-items: flex-start;
+  padding: 2px 0 14px; }
+.kanban-colonne { flex: 0 0 78%; max-width: 260px; background: var(--input);
+  border: var(--bl); border-radius: 12px; padding: 10px; }
+.kanban-colonne.cible { border-color: var(--accent); }
+.kanban-entete { display: flex; align-items: center; justify-content: space-between; margin-bottom: 6px; }
+.kanban-titre { font-size: 10.5px; text-transform: uppercase; letter-spacing: .7px;
+  font-weight: 700; }
+.kanban-nombre { font-size: 11px; background: var(--card); color: var(--muted);
+  border: 1px solid var(--line); border-radius: 999px; padding: 1px 7px; }
+.kanban-cartes { display: flex; flex-direction: column; gap: 8px; min-height: 64px; }
+.kanban-carte { background: var(--card); border: 1px solid var(--line); border-radius: 11px;
+  padding: 9px 10px; cursor: pointer; }
+.kanban-carte:active, .kanban-carte:hover { border-color: var(--accent); }
+.kanban-carte-titre { font-size: 13.5px; font-weight: 600; }
+.kanban-badges { margin-top: 5px; display: flex; flex-wrap: wrap; gap: 4px; }
+.kanban-meta { font-size: 11.5px; color: var(--muted); margin-top: 7px; }
+.kanban-carte.prise { opacity: 0.35; }
+.kanban-carte.fantome { position: fixed; z-index: 100; pointer-events: none; margin: 0;
+  box-shadow: 0 12px 30px rgba(0, 0, 0, .45); }
+.kanban-colonne[data-statut="a-faire"] { --col: #a78bfa; --colbg: rgba(167, 139, 250, 0.07); }
+.kanban-colonne[data-statut="encours"] { --col: #facc15; --colbg: rgba(250, 204, 20, 0.06); }
+.kanban-colonne[data-statut="attente"] { --col: #60a5fa; --colbg: rgba(96, 165, 250, 0.07); }
+.kanban-colonne[data-statut="fait"] { --col: #22c55e; --colbg: rgba(34, 197, 94, 0.07); }
+.kanban-colonne[data-statut] { border-top: 3px solid var(--col); background: var(--colbg); }
+.kanban-colonne[data-statut] .kanban-titre { color: var(--col); }
+.kanban-colonne[data-statut] .kanban-nombre { border-color: var(--col); color: var(--col); }
+@media (min-width: 640px) {
+  .kanban-colonne { flex: 1 1 0; }
+}
+@media (orientation: portrait) and (max-width: 1099px) {
+  .kanban { flex-direction: column; overflow: visible; align-items: stretch; padding: 2px 0 14px; }
+  .kanban-colonne { flex: none; max-width: none; width: 100%; }
 }

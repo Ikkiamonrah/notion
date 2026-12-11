@@ -1,5 +1,5 @@
-const CACHE = "notion-1.0.4";
-const NOTES = "Icônes : la trame couleur de la famille s'applique au symbole, le tableau de bord prend le fond sombre et un bandeau d'accent au dégradé violet du gabarit, contour, lignes et coche blancs conservés ; contour supérieur de la carte corrigé dans les PNG ; les icônes PNG sont régénérées.";
+const CACHE = "notion-1.0.5";
+const NOTES = "Vues : un Gantt trace les actions ouvertes de leur début (champ facultatif, à défaut la date de création) jusqu'à leur échéance, gradué par semaine avec trait du jour ; un Kanban les répartit par statut, les fiches se glissent d'une colonne à l'autre et un appui ouvre la fiche.";
 const ASSETS = ["./", "./index.html", "./css/style.css", "./js/app.js", "./sw.js", "./manifest.webmanifest", "./icon.svg"];
 const CDN = /(^|\.)(cdn\.jsdelivr\.net|unpkg\.com|tessdata\.projectnaptha\.com)$/;
 

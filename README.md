@@ -7,7 +7,9 @@ Application web progressive (PWA) de pilotage du quotidien professionnel : prior
 ## Fonctionnalités
 
 - Vue Aujourd'hui : date du jour, compteurs (actions ouvertes, en retard, priorités), encart de rappel de la revue hebdomadaire dès sept jours sans revue, priorités du jour et échéances immédiates avec mise en avant des retards
-- Plans d'action : fiche complète (titre, site, secteur, responsable, échéance, statut, priorité du jour, notes), filtres par statut, site, responsable et recherche libre, tri automatique (retards d'abord, puis priorités, puis échéances croissantes), soldation et réouverture en un geste
+- Plans d'action : fiche complète (titre, site, secteur, responsable, échéance, début du Gantt facultatif, statut, priorité du jour, notes), filtres par statut, site, responsable et recherche libre, tri automatique (retards d'abord, puis priorités, puis échéances croissantes), soldation et réouverture en un geste
+- Gantt : actions ouvertes tracées de leur date de début (à défaut, leur date de création) jusqu'à leur échéance, graduées par semaine avec trait du jour, titre et dates en clair au-dessus de chaque barre, un appui sur une ligne ouvre la fiche
+- Kanban : actions réparties en colonnes par statut, fiches déplaçables d'une colonne à l'autre en un appui long suivi d'un glissement (le statut est mis à jour), un appui sur une fiche ouvre la fiche
 - Comptes rendus de réunion : date, titre, site, points abordés et décisions prises, création d'action en un geste depuis une décision, historique rangé du plus récent au plus ancien
 - Indicateurs : nom, unité, objectif et sens de l'objectif (plus haut ou plus bas est mieux), points de mesure datés, tendance depuis la mesure précédente, statut objectif atteint ou sous l'objectif
 - Revue hebdomadaire guidée : cinq points de contrôle (purger les actions terminées, mettre à jour les indicateurs, relire les comptes rendus, définir les priorités, nettoyer les échéances) et notes de la semaine, historique daté
@@ -19,8 +21,8 @@ Application web progressive (PWA) de pilotage du quotidien professionnel : prior
 
 Seules les deux dernières mises à jour sont conservées ici pour simplifier la lecture.
 
+- 1.0.5 : vues Gantt et Kanban au standard de Gestion des tâches : champ de début facultatif, barres graduées par semaine avec trait du jour, planche par statut dont les fiches se glissent d'une colonne à l'autre
 - 1.0.4 : icônes : le tableau de bord prend le fond sombre et un bandeau d'accent au dégradé violet de la trame couleur de la famille, contour supérieur de la carte corrigé dans les PNG
-- 1.0.3 : réunions : création d'une action en un geste depuis la décision d'un compte rendu, le site est reporté et l'origine citée dans les notes
 
 ## Installation
 
