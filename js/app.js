@@ -72,9 +72,13 @@
 /* v1.0.13 : le menu « CI » s'appelle « Outils CI » (libellés du bandeau et
    de la vue) ; la vue, ses identifiants internes et son contenu sont
    inchangés, elle reste prête à accueillir les outils CI. */
+/* v1.0.14 : le statut d'une action se change en un geste depuis la fiche
+   (liste déroulante dans la ligne d'actions, standard de Gestion des
+   tâches) ; la fenêtre de modification reste disponible, les fiches
+   archivées ne portent pas le sélecteur. */
 
 const APP = "Notion";
-const APPV = "1.0.13";
+const APPV = "1.0.14";
 const DATA_KEY = "notion-v1";
 const THEME_KEY = "notion-theme";
 const GH_KEY = "notion-gh";
@@ -639,6 +643,10 @@ function carteAction(a, compacte, archive) {
     h += '<button class="btn-sec" data-op="restaurer" data-id="' + esc(a.id) + '">Restaurer</button>';
     h += '<button class="btn-sec" data-op="suppr" data-id="' + esc(a.id) + '">Supprimer</button>';
   } else {
+    /* v1.0.14 : sélecteur de statut en un geste sur la fiche active,
+       standard de Gestion des tâches ; la fiche archivée n'en porte pas. */
+    h += '<select class="carte-statut" data-op="statut" data-id="' + esc(a.id) + '" aria-label="Modifier le statut">' +
+      Object.keys(STATUTS).map(s => '<option value="' + s + '"' + ((a.statut && STATUTS[a.statut] ? a.statut : "a-faire") === s ? " selected" : "") + ">" + STATUTS[s] + "</option>").join("") + "</select>";
     h += '<button class="btn-sec' + (a.prio ? " actif" : "") + '" data-op="prio" data-id="' + esc(a.id) + '">' + (a.prio ? "★ Priorité" : "☆ Priorité") + "</button>";
     h += '<button class="btn-sec" data-op="fait" data-id="' + esc(a.id) + '">' + (a.statut === "fait" ? "↩ Rouvrir" : "✓ Fait") + "</button>";
     /* v1.0.9 : archivage au standard de Gestion des tâches. */
@@ -1286,6 +1294,16 @@ function basculerPrio(id) {
   renduComplet();
   toast(a.prio ? "Priorité du jour définie." : "Priorité retirée.");
 }
+/* v1.0.14 : changement direct du statut depuis la fiche (sélecteur de
+   la ligne d'actions), standard de Gestion des tâches. */
+function changerStatut(id, statut) {
+  const a = state.actions.find(x => x.id === id);
+  if (!a || !STATUTS[statut] || a.statut === statut) return;
+  a.statut = statut;
+  sauvegarder();
+  renduComplet();
+  toast("Statut mis à jour : " + STATUTS[statut] + ".");
+}
 
 /* v1.0.9 : archivage au standard de Gestion des tâches : l'action quitte
    les vues actives, les compteurs, le contexte de l'assistant et le
@@ -1813,6 +1831,14 @@ function brancherEvenements() {
     else if (b.dataset.op === "archiver") archiverAction(b.dataset.id);
     else if (b.dataset.op === "suppr") supprimerAction(b.dataset.id);
   });
+  /* v1.0.14 : le sélecteur de statut des fiches actives est délégué aux
+     trois conteneurs qui les rendent (priorités, échéances, actions). */
+  for (const id of ["acc-prios", "acc-echs", "act-liste"]) {
+    $(id).addEventListener("change", e => {
+      if (!e.target.matches || !e.target.matches('select[data-op="statut"]')) return;
+      changerStatut(e.target.dataset.id, e.target.value);
+    });
+  }
   /* v1.0.9 : vue Archive : fiche consultable, modifiable, restaurable ou
      supprimable ; recherche, tri et filtre par site en direct. */
   $("arch-liste").addEventListener("click", async e => {
