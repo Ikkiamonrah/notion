@@ -55,9 +55,13 @@
    portée par la fiche, chaque action archivée reste modifiable,
    restaurable (elle retrouve son statut d'origine) ou supprimable
    définitivement. */
+/* v1.0.10 : filtres rapides du Kanban au standard de Gestion des tâches :
+   priorité (toutes, priorité du jour, hors priorité) et échéance (toutes,
+   dépassée, aujourd'hui, sous 7 jours, sans échéance), appliqués à toutes
+   les colonnes, les compteurs suivent le filtrage. */
 
 const APP = "Notion";
-const APPV = "1.0.9";
+const APPV = "1.0.10";
 const DATA_KEY = "notion-v1";
 const THEME_KEY = "notion-theme";
 const GH_KEY = "notion-gh";
@@ -844,6 +848,31 @@ function rendreGantt() {
 let kanbanGlisse = null;
 let kanbanBlocageClic = false;
 
+/* v1.0.10 : filtres rapides du Kanban, calqués sur Gestion des tâches :
+   priorité (la priorité du jour est un booléen dans Notion) et échéance ;
+   ils survivent aux rendus et s'appliquent à toutes les colonnes. */
+let kanbanFiltrePrio = "toutes";
+let kanbanFiltreEch = "toutes";
+
+/* Filtre d'échéance du Kanban : toutes, dépassée (avant aujourd'hui),
+   aujourd'hui, sous 7 jours (aujourd'hui inclus), ou sans échéance
+   valide ; une date invalide n'est vue ni dépassée ni à venir. */
+function actionDansEcheance(a, filtre) {
+  if (filtre === "toutes") return true;
+  const e = a.ech || "";
+  if (filtre === "aucune") return !dateValide(e);
+  if (!dateValide(e)) return false;
+  const auj = todayISO();
+  if (filtre === "jour") return e === auj;
+  if (filtre === "depassee") return e < auj;
+  if (filtre === "semaine") {
+    const fin = new Date();
+    fin.setDate(fin.getDate() + 6);
+    return e >= auj && e <= isoDe(fin);
+  }
+  return true;
+}
+
 function statutsKanban() {
   return Object.keys(STATUTS).map(id => ({ id: id, label: STATUTS[id] }));
 }
@@ -875,7 +904,12 @@ function carteKanban(a) {
 function rendreKanban() {
   let html = "";
   for (const s of statutsKanban()) {
-    const contenu = actionsTriees(state.actions.filter(a => !a.archivee && statutKanbanDe(a) === s.id));
+    /* v1.0.10 : les filtres rapides (priorité, échéance) s'appliquent à
+       toutes les colonnes ; les compteurs suivent le filtrage. */
+    const contenu = actionsTriees(state.actions.filter(a =>
+      !a.archivee && statutKanbanDe(a) === s.id &&
+      (kanbanFiltrePrio === "toutes" || (kanbanFiltrePrio === "prio" ? !!a.prio : !a.prio)) &&
+      actionDansEcheance(a, kanbanFiltreEch)));
     html +=
       '<div class="kanban-colonne" data-statut="' + s.id + '">' +
         '<div class="kanban-entete"><span class="kanban-titre">' + esc(s.label) + "</span>" +
@@ -1787,6 +1821,10 @@ function brancherEvenements() {
 
   for (const id of ["act-f-statut", "act-f-site", "act-f-resp"]) $(id).addEventListener("change", renduActions);
   $("act-f-texte").addEventListener("input", renduActions);
+
+  /* v1.0.10 : filtres rapides du Kanban, à la manière de Gestion des tâches. */
+  $("kanban-f-prio").addEventListener("change", e => { kanbanFiltrePrio = e.target.value; rendreKanban(); });
+  $("kanban-f-ech").addEventListener("change", e => { kanbanFiltreEch = e.target.value; rendreKanban(); });
 
   $("ia-envoyer").onclick = iaEnvoyer;
   $("ia-input").addEventListener("keydown", e => { if (e.key === "Enter") iaEnvoyer(); });
