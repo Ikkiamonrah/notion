@@ -1,5 +1,5 @@
-const CACHE = "notion-1.0.10";
-const NOTES = "Kanban : filtres rapides par priorité du jour et par échéance (dépassée, aujourd'hui, sous 7 jours, sans échéance), appliqués à toutes les colonnes, les compteurs suivent le filtrage.";
+const CACHE = "notion-1.0.11";
+const NOTES = "Activité : le menu des faits marquants s'appelle désormais Activité (saisie et bilan hebdomadaire inchangés) ; Indicateurs : tableau de bord scorecard en tête de vue, une tuile par indicateur (dernière valeur en grand, tendance colorée, objectif et statut).";
 const ASSETS = ["./", "./index.html", "./css/style.css", "./js/app.js", "./sw.js", "./manifest.webmanifest", "./icon.svg"];
 const CDN = /(^|\.)(cdn\.jsdelivr\.net|unpkg\.com|tessdata\.projectnaptha\.com)$/;
 

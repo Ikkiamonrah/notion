@@ -11,9 +11,9 @@ Application web progressive (PWA) de pilotage du quotidien professionnel : prior
 - Gantt : actions ouvertes tracées de leur date de début (à défaut, leur date de création) jusqu'à leur échéance, graduées par semaine avec trait du jour, titre et dates en clair au-dessus de chaque barre, un appui sur une ligne ouvre la fiche
 - Kanban : actions réparties en colonnes par statut, fiches déplaçables d'une colonne à l'autre en un appui long suivi d'un glissement (le statut est mis à jour), un appui sur une fiche ouvre la fiche, filtres rapides par priorité du jour et par échéance (dépassée, aujourd'hui, sous 7 jours, sans échéance) appliqués à toutes les colonnes
 - Comptes rendus de réunion : date, titre, site, points abordés et décisions prises, création d'action en un geste depuis une décision, historique rangé du plus récent au plus ancien
-- Indicateurs : nom, unité, objectif et sens de l'objectif (plus haut ou plus bas est mieux), points de mesure datés, tendance depuis la mesure précédente, statut objectif atteint ou sous l'objectif
+- Indicateurs : nom, unité, objectif et sens de l'objectif (plus haut ou plus bas est mieux), points de mesure datés, tendance depuis la mesure précédente, statut objectif atteint ou sous l'objectif, tableau de bord scorecard en tête de vue (dernière valeur en grand, tendance colorée selon le sens de l'objectif, objectif et statut par indicateur)
 - Revue hebdomadaire guidée : cinq points de contrôle (purger les actions terminées, mettre à jour les indicateurs, relire les comptes rendus, définir les priorités, nettoyer les échéances) et notes de la semaine, historique daté
-- Faits marquants : consignation au fil de la semaine classée par processus (Direction, QSE, RH, ADV/Commerce, Production, Logistique, Maintenance, SI), navigation par semaine ISO, bilan hebdomadaire consolidé en un geste (faits groupés, indicateurs, points d'attention, priorités S+1) copiable dans le presse-papiers
+- Activité (faits marquants) : consignation au fil de la semaine classée par processus (Direction, QSE, RH, ADV/Commerce, Production, Logistique, Maintenance, SI), navigation par semaine ISO, bilan hebdomadaire consolidé en un geste (faits groupés, indicateurs, points d'attention, priorités S+1) copiable dans le presse-papiers
 - Archive : actions archivées en un geste depuis leur fiche, retirées des vues actives, des compteurs et du bilan hebdomadaire, conservées avec recherche, tri et filtre par site, date d'archivage portée par la fiche, restauration (statut conservé) ou suppression définitive
 - Assistant IA (Mistral AI ou Google Gemini) : questions sur vos actions, vos retards, vos indicateurs et vos revues, réponses générées à partir de vos données locales, suggestions de questions rapides ; l'onglet IA n'apparaît dans le bandeau que si une clé API est renseignée dans les Réglages
 - Réglages : thème (sombre par défaut au premier lancement), assistant IA (fournisseur, clé API, test de connexion), couleurs des sites (pastille par site, personnalisation enregistrée aussitôt), export et import JSON, synchronisation GitHub, réinitialisation
@@ -23,8 +23,8 @@ Application web progressive (PWA) de pilotage du quotidien professionnel : prior
 
 Seules les deux dernières mises à jour sont conservées ici pour simplifier la lecture.
 
+- 1.0.11 : Activité : le menu des faits marquants est renommé Activité (saisie, navigation et bilan inchangés) ; Indicateurs : tableau de bord scorecard en tête de vue, une tuile par indicateur (dernière valeur, tendance, objectif, statut)
 - 1.0.10 : Kanban : filtres rapides par priorité du jour et par échéance (dépassée, aujourd'hui, sous 7 jours, sans échéance), appliqués à toutes les colonnes, les compteurs suivent le filtrage
-- 1.0.9 : vue Archive : actions archivées depuis leur fiche, retirées des vues actives et du bilan, conservées avec recherche, tri et filtre par site, restaurables ou supprimables définitivement
 
 ## Installation
 
