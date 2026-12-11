@@ -38,9 +38,12 @@
    Aujourd'hui, Actions, Gantt, Kanban et Réunions ; la personnalisation
    s'enregistre dans les données (tableau sites) et suit l'export, l'import
    et la synchronisation GitHub. */
+/* v1.0.7 : vue Aujourd'hui, anti-redondance : une action portée en priorité
+   du jour n'est plus répétée dans la liste des échéances immédiates (elle
+   reste dans la vue Actions, sur le Gantt et dans le Kanban). */
 
 const APP = "Notion";
-const APPV = "1.0.6";
+const APPV = "1.0.7";
 const DATA_KEY = "notion-v1";
 const THEME_KEY = "notion-theme";
 const GH_KEY = "notion-gh";
@@ -577,7 +580,10 @@ function renduAccueil() {
   $("acc-prios").innerHTML = prios.length ? prios.map(a => carteAction(a, false)).join("") :
     '<div class="vue-vide"><b>Aucune priorité définie</b>Marquez une action comme priorité du jour depuis la vue Actions.</div>';
 
-  const echs = actionsTriees(ouvertes.filter(a => a.ech && a.ech <= t));
+  /* v1.0.7 : anti-redondance — une action déjà affichée dans les priorités du
+     jour ne se répète pas dans les échéances immédiates ; elle reste visible
+     dans la vue Actions, sur le Gantt et dans le Kanban. */
+  const echs = actionsTriees(ouvertes.filter(a => a.ech && a.ech <= t && !a.prio));
   $("acc-echs").innerHTML = echs.length ? echs.map(a => carteAction(a, false)).join("") :
     '<div class="vue-vide"><b>Aucune échéance immédiate</b>Les actions à venir au-delà d\u2019aujourd\u2019hui sont dans la vue Actions.</div>';
 }
