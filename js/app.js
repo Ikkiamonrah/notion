@@ -59,9 +59,15 @@
    priorité (toutes, priorité du jour, hors priorité) et échéance (toutes,
    dépassée, aujourd'hui, sous 7 jours, sans échéance), appliqués à toutes
    les colonnes, les compteurs suivent le filtrage. */
+/* v1.0.11 : la vue « Faits marquants » s'appelle « Activité » dans le menu
+   (les données, la fenêtre de saisie et le bilan hebdomadaire sont
+   inchangés) et la vue Indicateurs s'ouvre sur un tableau de bord
+   scorecard : une tuile par indicateur avec la dernière valeur en grand,
+   la tendance depuis le point précédent colorée selon le sens de
+   l'objectif, l'objectif et le statut, au-dessus des fiches détaillées. */
 
 const APP = "Notion";
-const APPV = "1.0.10";
+const APPV = "1.0.11";
 const DATA_KEY = "notion-v1";
 const THEME_KEY = "notion-theme";
 const GH_KEY = "notion-gh";
@@ -1073,7 +1079,37 @@ function renduReunions() {
 
 /* ---------- Rendu : vue Indicateurs ---------- */
 
+/* v1.0.11 : scorecard en tête de vue : une tuile par indicateur. */
+function renduScorecard() {
+  $("kpi-scorecard").innerHTML = state.kpis.map(k => {
+    const pts = k.valeurs.slice().sort((a, b) => (a.date < b.date ? -1 : a.date > b.date ? 1 : 0));
+    const der = pts[pts.length - 1];
+    const prec = pts[pts.length - 2];
+    let h = '<div class="score-tile">';
+    h += '<div class="score-nom">' + esc(k.nom) + "</div>";
+    if (!der) {
+      h += '<div class="score-valeur muted">—</div>';
+      h += '<div class="score-date">aucune mesure</div>';
+    } else {
+      h += '<div class="score-valeur">' + esc(fmtNombre(der.val)) + (k.unite ? ' <span class="score-unite">' + esc(k.unite) + "</span>" : "") + "</div>";
+      if (prec) {
+        const d = Number(der.val) - Number(prec.val);
+        const bon = k.sens === "bas" ? d < 0 : d > 0;
+        h += '<div class="score-delta ' + (d === 0 ? "" : bon ? "hausse" : "baisse") + '">' + (d > 0 ? "▲ +" : d < 0 ? "▼ " : "± ") + esc(fmtNombre(d)) + (k.unite ? " " + esc(k.unite) : "") + " depuis le " + esc(fmtDate(prec.date)) + "</div>";
+      } else h += '<div class="score-delta">premier point de mesure</div>';
+      if (k.objectif !== null && k.objectif !== undefined && k.objectif !== "") {
+        const ok = k.sens === "bas" ? Number(der.val) <= Number(k.objectif) : Number(der.val) >= Number(k.objectif);
+        h += '<div class="score-objectif">Objectif : ' + esc(fmtNombre(k.objectif)) + (k.unite ? " " + esc(k.unite) : "") + " · " + (k.sens === "bas" ? "plus bas est mieux" : "plus haut est mieux") + "</div>";
+        h += '<span class="badge ' + (ok ? "ok" : "ko") + '">' + (ok ? "Objectif atteint" : "Sous l'objectif") + "</span>";
+      } else h += '<div class="score-objectif">sans objectif</div>';
+      h += '<div class="score-date">mesuré le ' + esc(fmtDate(der.date)) + "</div>";
+    }
+    return h + "</div>";
+  }).join("");
+}
+
 function renduKpis() {
+  renduScorecard();
   $("kpi-liste").innerHTML = state.kpis.length ? state.kpis.map(k => {
     const pts = k.valeurs.slice().sort((a, b) => (a.date < b.date ? -1 : a.date > b.date ? 1 : 0));
     const der = pts[pts.length - 1];
