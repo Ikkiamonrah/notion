@@ -7,7 +7,7 @@ Application web progressive (PWA) de pilotage du quotidien professionnel : prior
 ## Fonctionnalités
 
 - Vue Aujourd'hui : date du jour, compteurs (actions ouvertes, en retard, priorités), encart de rappel de la revue hebdomadaire dès sept jours sans revue, priorités du jour et échéances immédiates avec mise en avant des retards, sans répétition d'une action déjà affichée en priorité
-- Plans d'action : fiche complète (titre, site, secteur, responsable, échéance, début du Gantt facultatif, statut, priorité du jour, notes), filtres par statut, site, responsable et recherche libre, tri automatique (retards d'abord, puis priorités, puis échéances croissantes), statut modifiable en un geste depuis la fiche, soldation et réouverture en un geste
+- Plans d'action : fiche complète (titre, site, secteur, responsable, échéance, début du Gantt facultatif, statut, priorité du jour, notes, sous-tâches cochables saisies une par ligne), filtres par statut, site, responsable et recherche libre, tri automatique (retards d'abord, puis priorités, puis échéances croissantes), statut modifiable en un geste depuis la fiche, soldation et réouverture en un geste
 - Gantt : actions ouvertes tracées de leur date de début (à défaut, leur date de création) jusqu'à leur échéance, graduées par semaine avec trait du jour, titre et dates en clair au-dessus de chaque barre, un appui sur une ligne ouvre la fiche
 - Kanban : actions réparties en colonnes par statut, fiches déplaçables d'une colonne à l'autre en un appui long suivi d'un glissement (le statut est mis à jour), un appui sur une fiche ouvre la fiche, filtres rapides par priorité du jour et par échéance (dépassée, aujourd'hui, sous 7 jours, sans échéance) appliqués à toutes les colonnes
 - Comptes rendus de réunion : date, titre, site, points abordés et décisions prises, création d'action en un geste depuis une décision, historique rangé du plus récent au plus ancien
@@ -24,8 +24,8 @@ Application web progressive (PWA) de pilotage du quotidien professionnel : prior
 
 Seules les deux dernières mises à jour sont conservées ici pour simplifier la lecture.
 
+- 1.0.15 : Fiches : sous-tâches cochables en un geste depuis la fiche, saisie une par ligne dans la fenêtre de l'action, progression (faites/total) sur le Kanban
 - 1.0.14 : Fiches : statut modifiable en un geste depuis la fiche (sélecteur dans la ligne d'actions, fenêtre de modification inchangée)
-- 1.0.13 : Outils CI : le menu CI est renommé Outils CI (vue, identifiants internes et contenu inchangés)
 
 ## Installation
 

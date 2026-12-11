@@ -1,5 +1,5 @@
-const CACHE = "notion-1.0.14";
-const NOTES = "Fiches : le statut d'une action se change en un geste depuis la fiche, sans ouvrir la fenêtre de modification.";
+const CACHE = "notion-1.0.15";
+const NOTES = "Fiches : sous-tâches cochables en un geste sur la fiche (saisie une par ligne dans la fenêtre de l'action, progression sur le Kanban).";
 const ASSETS = ["./", "./index.html", "./css/style.css", "./js/app.js", "./sw.js", "./manifest.webmanifest", "./icon.svg"];
 const CDN = /(^|\.)(cdn\.jsdelivr\.net|unpkg\.com|tessdata\.projectnaptha\.com)$/;
 

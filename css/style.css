@@ -234,6 +234,20 @@ input[type="date"], input[type="number"] { -webkit-appearance: none; appearance:
    des tâches : mini-sélecteur dans la ligne d'actions. */
 .carte .actions-ligne select { width: auto; flex: 0 0 auto; margin: 0; height: 32px; padding: 6px 10px; font-size: 12.5px; border-radius: 10px; }
 .carte .actions-ligne .btn-sec.actif { border-color: var(--accent); color: var(--accent); font-weight: 600; }
+/* v1.0.15 : sous-tâches cochables de la fiche, standard de Gestion des
+   tâches : une ligne par étape, case cochable, étape faite barrée et
+   estompée. */
+.sous-taches { margin-top: 6px; display: flex; flex-direction: column; gap: 3px; }
+.sous-tache { display: flex; align-items: baseline; gap: 7px; font-size: 13px; color: var(--muted); }
+.sous-tache .case { flex: 0 0 auto; cursor: pointer; transform: translateY(2px); }
+.sous-tache-texte { overflow-wrap: break-word; }
+.sous-tache.faite .sous-tache-texte { text-decoration: line-through; color: var(--muted2); }
+span.case { display: inline-block; position: relative; width: 0.95em; height: 0.95em;
+  border: 1.5px solid var(--muted2); border-radius: 4px; background: var(--input);
+  vertical-align: -0.18em; }
+span.case.cochee { border-color: var(--accent); background: var(--grad1); }
+span.case.cochee::after { content: "✓"; color: #fff; font-size: 0.75em; font-weight: 700;
+  position: absolute; left: 0; right: 0; top: 50%; transform: translateY(-52%); text-align: center; }
 
 /* ---------- Badges de statut et étiquettes ---------- */
 .badge { display: inline-block; font-size: 11px; font-weight: 600; letter-spacing: .2px;
@@ -267,6 +281,8 @@ input[type="date"], input[type="number"] { -webkit-appearance: none; appearance:
 .fait-boutons { margin-top: 0; gap: 6px; }
 .fait-boutons .btn-sec { padding: 5px 10px; font-size: 12.5px; border-radius: 10px; }
 .badge.ko { color: #e5484d; border-color: rgba(229, 72, 77, .35); }
+/* v1.0.15 : progression des sous-tâches (faites/total) sur le Kanban. */
+.badge.sous-taches-badge { background: rgba(139, 92, 246, 0.15); color: var(--accenttx); }
 .ech { font-size: 12.5px; color: var(--muted); }
 .ech.retard { color: #e5484d; font-weight: 600; }
 .prio { color: var(--mod); font-weight: 700; font-size: 12px; }
