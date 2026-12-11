@@ -1,7 +1,7 @@
 {
   "name": "Notion",
   "short_name": "Notion",
-  "description": "Cockpit quotidien : priorités du jour, plans d'action, comptes rendus, indicateurs et revue hebdomadaire.",
+  "description": "Cockpit quotidien : priorités du jour, plans d'action, comptes rendus, indicateurs et maître plan des projets CI.",
   "lang": "fr",
   "start_url": "./",
   "scope": "./",
@@ -15,6 +15,6 @@
   "shortcuts": [
     {"name": "Actions", "short_name": "Actions", "url": "./?vue=actions", "icons": [{ "src": "icon-192.png", "sizes": "192x192", "type": "image/png" }]},
     {"name": "Indicateurs", "short_name": "KPI", "url": "./?vue=kpis", "icons": [{ "src": "icon-192.png", "sizes": "192x192", "type": "image/png" }]},
-    {"name": "Revue hebdomadaire", "short_name": "Revue", "url": "./?vue=revues", "icons": [{ "src": "icon-192.png", "sizes": "192x192", "type": "image/png" }]}
+    {"name": "Masterplan", "short_name": "Masterplan", "url": "./?vue=masterplan", "icons": [{ "src": "icon-192.png", "sizes": "192x192", "type": "image/png" }]}
   ]
 }

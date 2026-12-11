@@ -1,5 +1,5 @@
-const CACHE = "notion-1.0.15";
-const NOTES = "Fiches : sous-tâches cochables en un geste sur la fiche (saisie une par ligne dans la fenêtre de l'action, progression sur le Kanban).";
+const CACHE = "notion-1.0.16";
+const NOTES = "Masterplan : le menu Revue disparaît, remplacé par le maître plan des projets CI (économies suivies et calendrier hebdomadaire par barres de statut).";
 const ASSETS = ["./", "./index.html", "./css/style.css", "./js/app.js", "./sw.js", "./manifest.webmanifest", "./icon.svg"];
 const CDN = /(^|\.)(cdn\.jsdelivr\.net|unpkg\.com|tessdata\.projectnaptha\.com)$/;
 

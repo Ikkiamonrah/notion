@@ -1,31 +1,31 @@
 # Notion
 
-Application web progressive (PWA) de pilotage du quotidien professionnel : priorités du jour, plans d'action par site et responsable, comptes rendus de réunion, indicateurs datés avec objectifs, revue hebdomadaire guidée et assistant IA. Sans serveur ni dépendance : toutes les données restent sur votre appareil.
+Application web progressive (PWA) de pilotage du quotidien professionnel : priorités du jour, plans d'action par site et responsable, comptes rendus de réunion, indicateurs datés avec objectifs, maître plan des projets CI et assistant IA. Sans serveur ni dépendance : toutes les données restent sur votre appareil.
 
 **Accès à l'application : [ikkiamonrah.github.io/notion](https://ikkiamonrah.github.io/notion/)**
 
 ## Fonctionnalités
 
-- Vue Aujourd'hui : date du jour, compteurs (actions ouvertes, en retard, priorités), encart de rappel de la revue hebdomadaire dès sept jours sans revue, priorités du jour et échéances immédiates avec mise en avant des retards, sans répétition d'une action déjà affichée en priorité
+- Vue Aujourd'hui : date du jour, compteurs (actions ouvertes, en retard, priorités), priorités du jour et échéances immédiates avec mise en avant des retards, sans répétition d'une action déjà affichée en priorité
 - Plans d'action : fiche complète (titre, site, secteur, responsable, échéance, début du Gantt facultatif, statut, priorité du jour, notes, sous-tâches cochables saisies une par ligne), filtres par statut, site, responsable et recherche libre, tri automatique (retards d'abord, puis priorités, puis échéances croissantes), statut modifiable en un geste depuis la fiche, soldation et réouverture en un geste
 - Gantt : actions ouvertes tracées de leur date de début (à défaut, leur date de création) jusqu'à leur échéance, graduées par semaine avec trait du jour, titre et dates en clair au-dessus de chaque barre, un appui sur une ligne ouvre la fiche
 - Kanban : actions réparties en colonnes par statut, fiches déplaçables d'une colonne à l'autre en un appui long suivi d'un glissement (le statut est mis à jour), un appui sur une fiche ouvre la fiche, filtres rapides par priorité du jour et par échéance (dépassée, aujourd'hui, sous 7 jours, sans échéance) appliqués à toutes les colonnes
 - Comptes rendus de réunion : date, titre, site, points abordés et décisions prises, création d'action en un geste depuis une décision, historique rangé du plus récent au plus ancien
 - Indicateurs : nom, unité, objectif et sens de l'objectif (plus haut ou plus bas est mieux), points de mesure datés, tendance depuis la mesure précédente, statut objectif atteint ou sous l'objectif, tableau de bord scorecard en tête de vue (dernière valeur en grand, tendance colorée selon le sens de l'objectif, objectif et statut par indicateur)
-- Revue hebdomadaire guidée : cinq points de contrôle (purger les actions terminées, mettre à jour les indicateurs, relire les comptes rendus, définir les priorités, nettoyer les échéances) et notes de la semaine, historique daté
+- Masterplan : maître plan des projets d'amélioration continue (numéro, projet, indicateur, économies potentielles, réalisées et extrapolées, date de fin, remarques, pilote, sponsor, statut), calendrier hebdomadaire à en-tête deux niveaux (mois puis semaines ISO) avec barres colorées par statut, semaine courante repérée, colonnes N° et Projets figées au défilement, fenêtre de saisie avec création, modification et suppression
 - Activité (faits marquants) : consignation au fil de la semaine classée par processus (Direction, QSE, RH, ADV/Commerce, Production, Logistique, Maintenance, SI), navigation par semaine ISO, bilan hebdomadaire consolidé en un geste (faits groupés, indicateurs, points d'attention, priorités S+1) copiable dans le presse-papiers
 - Archive : actions archivées en un geste depuis leur fiche, retirées des vues actives, des compteurs et du bilan hebdomadaire, conservées avec recherche, tri et filtre par site, date d'archivage portée par la fiche, restauration (statut conservé) ou suppression définitive, barre d'outils au visuel de Gestion des tâches (recherche élargie et listes déroulantes alignées sur une ligne flexible)
 - Outils CI : vue dédiée aux outils CI, vide pour l'instant, qui les accueillera au fil des prochaines mises à jour
-- Assistant IA (Mistral AI ou Google Gemini) : questions sur vos actions, vos retards, vos indicateurs et vos revues, réponses générées à partir de vos données locales, suggestions de questions rapides ; l'onglet IA n'apparaît dans le bandeau que si une clé API est renseignée dans les Réglages
+- Assistant IA (Mistral AI ou Google Gemini) : questions sur vos actions, vos retards, vos indicateurs et votre maître plan, réponses générées à partir de vos données locales, suggestions de questions rapides ; l'onglet IA n'apparaît dans le bandeau que si une clé API est renseignée dans les Réglages
 - Réglages : thème (sombre par défaut au premier lancement), assistant IA (fournisseur, clé API, test de connexion), couleurs des sites (pastille par site, personnalisation enregistrée aussitôt), export et import JSON, synchronisation GitHub, réinitialisation
-- Application installable, fonctionne hors connexion, interface adaptative smartphone, tablette et ordinateur, notifications et confirmations internes, carte de mise à jour avec bouton Recharger, fermeture des fenêtres par la touche Échap, raccourcis d'application (Actions, Indicateurs, Revue)
+- Application installable, fonctionne hors connexion, interface adaptative smartphone, tablette et ordinateur, notifications et confirmations internes, carte de mise à jour avec bouton Recharger, fermeture des fenêtres par la touche Échap, raccourcis d'application (Actions, Indicateurs, Masterplan)
 
 ## Historique des mises à jour
 
 Seules les deux dernières mises à jour sont conservées ici pour simplifier la lecture.
 
+- 1.0.16 : Masterplan : le menu Revue est remplacé par le maître plan des projets CI (économies suivies, calendrier hebdomadaire par barres de statut, fenêtre de saisie)
 - 1.0.15 : Fiches : sous-tâches cochables en un geste depuis la fiche, saisie une par ligne dans la fenêtre de l'action, progression (faites/total) sur le Kanban
-- 1.0.14 : Fiches : statut modifiable en un geste depuis la fiche (sélecteur dans la ligne d'actions, fenêtre de modification inchangée)
 
 ## Installation
 
@@ -51,5 +51,5 @@ Seules les deux dernières mises à jour sont conservées ici pour simplifier la
 
 ## Confidentialité
 
-- Vos données (actions, réunions, indicateurs, revues, réglages) sont enregistrées dans le stockage local de votre navigateur et ne quittent jamais votre appareil.
+- Vos données (actions, réunions, indicateurs, projets CI, réglages) sont enregistrées dans le stockage local de votre navigateur et ne quittent jamais votre appareil.
 - Aucune donnée n'est envoyée à un serveur tiers, sauf aux services que vous configurez : API Mistral AI ou Gemini (assistant), et GitHub (synchronisation des sauvegardes).
