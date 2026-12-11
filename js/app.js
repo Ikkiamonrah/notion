@@ -47,9 +47,17 @@
    faits de la semaine groupés par processus, derniers valeurs des
    indicateurs, points d'attention (actions en retard ouvertes) et
    priorités de la semaine suivante. */
+/* v1.0.9 : vue « Archive » au standard de Gestion des tâches : une action
+   peut être archivée depuis sa fiche (bouton Archiver), elle quitte alors les vues
+   actives (Aujourd'hui, Actions, Gantt, Kanban), les compteurs, le
+   contexte de l'assistant IA et le bilan hebdomadaire ; l'Archive la
+   conserve avec recherche, tri et filtre par site, la date d'archivage est
+   portée par la fiche, chaque action archivée reste modifiable,
+   restaurable (elle retrouve son statut d'origine) ou supprimable
+   définitivement. */
 
 const APP = "Notion";
-const APPV = "1.0.8";
+const APPV = "1.0.9";
 const DATA_KEY = "notion-v1";
 const THEME_KEY = "notion-theme";
 const GH_KEY = "notion-gh";
@@ -152,7 +160,12 @@ let state = { actions: [], reunions: [], kpis: [], revues: [], sites: [], faits:
 function etatDepuis(donnees) {
   const d = donnees && typeof donnees === "object" ? donnees : {};
   state = {
-    actions: Array.isArray(d.actions) ? d.actions.filter(a => a && typeof a === "object") : [],
+    actions: Array.isArray(d.actions) ? d.actions.filter(a => a && typeof a === "object").map(a =>
+      /* v1.0.9 : archivage au standard de Gestion des tâches : drapeau
+         archivee toujours booléen, date d'archivage ISO valide ou vide ;
+         les autres champs sont repris tels quels. */
+      Object.assign({}, a, { archivee: !!a.archivee, dateArchive: dateValide(a.dateArchive) ? a.dateArchive : "" })
+    ) : [],
     reunions: Array.isArray(d.reunions) ? d.reunions.filter(r => r && typeof r === "object") : [],
     kpis: Array.isArray(d.kpis) ? d.kpis.filter(k => k && typeof k === "object").map(k => {
       const c = Object.assign({}, k);
@@ -442,7 +455,8 @@ async function iaTester() {
 function iaContexte() {
   const t = todayISO();
   const lignes = ["Date : " + dateLongue() + "."];
-  const ouvertes = state.actions.filter(a => a.statut !== "fait");
+  /* v1.0.9 : les actions archivées ne nourrissent pas le contexte de l'assistant. */
+  const ouvertes = state.actions.filter(a => a.statut !== "fait" && !a.archivee);
   lignes.push("Actions ouvertes : " + ouvertes.length + ".");
   for (const a of ouvertes.slice(0, 20)) {
     let l = "- " + a.titre;
@@ -511,7 +525,7 @@ async function iaEnvoyer() {
 /* ---------- Navigation entre vues ---------- */
 
 let vueActive = "accueil";
-const VUES = ["accueil", "actions", "gantt", "kanban", "reunions", "kpis", "revues", "faits", "ia"];
+const VUES = ["accueil", "actions", "gantt", "kanban", "reunions", "kpis", "revues", "faits", "archives", "ia"];
 
 function showVue(v) {
   if (VUES.indexOf(v) === -1) v = "accueil";
@@ -582,26 +596,39 @@ function listeSites() {
   return sites;
 }
 
-function carteAction(a, compacte) {
+function carteAction(a, compacte, archive) {
   const t = todayISO();
-  const retard = a.ech && a.ech < t && a.statut !== "fait";
+  /* v1.0.9 : une fiche archivée ne porte jamais l'accent du retard ni
+     l'étoile des priorités : elle est hors du jeu actif. */
+  const retard = a.ech && a.ech < t && a.statut !== "fait" && !archive;
   /* v1.0.6 : le site est précédé de sa pastille de couleur. */
   const morceaux = [];
   if (a.site) morceaux.push(puceSite(a.site) + esc(a.site));
   if (a.secteur) morceaux.push(esc(a.secteur));
   if (a.resp) morceaux.push(esc(a.resp));
   let h = '<div class="carte">';
-  h += '<b class="titre">' + esc(a.titre) + (a.prio && a.statut !== "fait" ? ' <span class="prio">★ priorité</span>' : "") + "</b>";
+  h += '<b class="titre">' + esc(a.titre) + (a.prio && a.statut !== "fait" && !archive ? ' <span class="prio">★ priorité</span>' : "") + "</b>";
   if (morceaux.length) h += '<div class="meta">' + morceaux.join(" · ") + "</div>";
   h += '<div><span class="badge ' + esc(a.statut || "a-faire") + '">' + esc(STATUTS[a.statut] || a.statut || "À faire") + "</span>";
   if (a.ech) h += ' <span class="ech' + (retard ? " retard" : "") + '"> · ' + (retard ? "En retard : " : "Échéance : ") + esc(fmtDate(a.ech)) + "</span>";
   h += "</div>";
   if (a.notes) h += '<div class="notes">' + esc(a.notes) + "</div>";
+  /* v1.0.9 : la date d'archivage est portée par la fiche, comme dans
+     Gestion des tâches. */
+  if (archive && a.dateArchive) h += '<div class="meta">Archivée le ' + esc(fmtDate(a.dateArchive)) + "</div>";
   h += '<div class="actions-ligne">';
-  h += '<button class="btn-sec' + (a.prio ? " actif" : "") + '" data-op="prio" data-id="' + esc(a.id) + '">' + (a.prio ? "★ Priorité" : "☆ Priorité") + "</button>";
-  h += '<button class="btn-sec" data-op="fait" data-id="' + esc(a.id) + '">' + (a.statut === "fait" ? "↩ Rouvrir" : "✓ Fait") + "</button>";
-  if (!compacte) h += '<button class="btn-sec" data-op="edit" data-id="' + esc(a.id) + '">Modifier</button>';
-  h += '<button class="btn-sec" data-op="suppr" data-id="' + esc(a.id) + '">Supprimer</button>';
+  if (archive) {
+    h += '<button class="btn-sec" data-op="edit" data-id="' + esc(a.id) + '">Modifier</button>';
+    h += '<button class="btn-sec" data-op="restaurer" data-id="' + esc(a.id) + '">Restaurer</button>';
+    h += '<button class="btn-sec" data-op="suppr" data-id="' + esc(a.id) + '">Supprimer</button>';
+  } else {
+    h += '<button class="btn-sec' + (a.prio ? " actif" : "") + '" data-op="prio" data-id="' + esc(a.id) + '">' + (a.prio ? "★ Priorité" : "☆ Priorité") + "</button>";
+    h += '<button class="btn-sec" data-op="fait" data-id="' + esc(a.id) + '">' + (a.statut === "fait" ? "↩ Rouvrir" : "✓ Fait") + "</button>";
+    /* v1.0.9 : archivage au standard de Gestion des tâches. */
+    h += '<button class="btn-sec" data-op="archiver" data-id="' + esc(a.id) + '">Archiver</button>';
+    if (!compacte) h += '<button class="btn-sec" data-op="edit" data-id="' + esc(a.id) + '">Modifier</button>';
+    h += '<button class="btn-sec" data-op="suppr" data-id="' + esc(a.id) + '">Supprimer</button>';
+  }
   h += "</div></div>";
   return h;
 }
@@ -609,7 +636,8 @@ function carteAction(a, compacte) {
 function renduAccueil() {
   const t = todayISO();
   $("acc-date").textContent = dateLongue();
-  const ouvertes = state.actions.filter(a => a.statut !== "fait");
+  /* v1.0.9 : les actions archivées ne comptent ni ne s'affichent ici. */
+  const ouvertes = state.actions.filter(a => a.statut !== "fait" && !a.archivee);
   $("mini-ouvertes").textContent = String(ouvertes.length);
   $("mini-retard").textContent = String(ouvertes.filter(a => a.ech && a.ech < t).length);
   $("mini-prios").textContent = String(ouvertes.filter(a => a.prio).length);
@@ -660,6 +688,7 @@ function renduActions() {
   const resp = $("act-f-resp").value;
   const texte = $("act-f-texte").value.trim().toLowerCase();
   let liste = state.actions.filter(a => {
+    if (a.archivee) return false;
     if (statut === "ouvertes" && a.statut === "fait") return false;
     if (statut !== "tous" && statut !== "ouvertes" && a.statut !== statut) return false;
     if (site && a.site !== site) return false;
@@ -673,6 +702,54 @@ function renduActions() {
   liste = actionsTriees(liste);
   $("act-liste").innerHTML = liste.length ? liste.map(a => carteAction(a, false)).join("") :
     '<div class="vue-vide"><b>Aucune action</b>Créez une action pour suivre un plan d\u2019action par site, secteur ou responsable.</div>';
+}
+
+/* ---------- Rendu : vue Archive (v1.0.9) ---------- */
+
+/* Filtre des sites de l'Archive : seuls les sites portés par des actions
+   archivées sont proposés ; la sélection courante est conservée si elle
+   reste pertinente. */
+function remplirFiltresArchive() {
+  const sites = [];
+  for (const a of state.actions) if (a.archivee && a.site && sites.indexOf(a.site) === -1) sites.push(a.site);
+  sites.sort();
+  const sel = $("arch-f-site");
+  const v = sel.value;
+  sel.innerHTML = '<option value="">Tous les sites</option>' + sites.map(s => '<option value="' + esc(s) + '">' + esc(s) + "</option>").join("");
+  sel.value = sites.indexOf(v) !== -1 ? v : "";
+}
+
+/* Tri de l'Archive : par date d'archivage (à défaut, date de création),
+   plus récentes ou plus anciennes, ou par titre ; le titre départage
+   les dates égales. */
+function triArchive(liste, tri) {
+  return liste.slice().sort((a, b) => {
+    if (tri === "titre") return a.titre.localeCompare(b.titre);
+    const ca = a.dateArchive || a.cree || "", cb = b.dateArchive || b.cree || "";
+    if (ca !== cb) return tri === "ancien" ? (ca < cb ? -1 : 1) : (ca < cb ? 1 : -1);
+    return a.titre.localeCompare(b.titre);
+  });
+}
+
+function renduArchives() {
+  remplirFiltresArchive();
+  const site = $("arch-f-site").value;
+  const tri = $("arch-f-tri").value;
+  const texte = $("arch-f-texte").value.trim().toLowerCase();
+  const toutes = state.actions.filter(a => a.archivee);
+  let liste = toutes.filter(a => {
+    if (site && a.site !== site) return false;
+    if (texte) {
+      const global = (a.titre + " " + (a.site || "") + " " + (a.secteur || "") + " " + (a.resp || "") + " " + (a.notes || "")).toLowerCase();
+      if (global.indexOf(texte) === -1) return false;
+    }
+    return true;
+  });
+  liste = triArchive(liste, tri);
+  $("arch-liste").innerHTML = liste.length ? liste.map(a => carteAction(a, false, true)).join("") :
+    (toutes.length
+      ? '<div class="vue-vide"><b>Aucune action archivée ne correspond</b>Ajustez la recherche ou le filtre par site.</div>'
+      : '<div class="vue-vide"><b>Aucune action archivée</b>Archivez une action depuis sa fiche pour la retirer des vues actives tout en la conservant ici.</div>');
 }
 
 /* ---------- Rendu : vue Gantt (v1.0.5) ---------- */
@@ -693,7 +770,8 @@ function debutEffectif(a) {
    de sa barre ; un appui sur une ligne ouvre la fenêtre d'édition. */
 function rendreGantt() {
   const cont = $("gantt");
-  const ouvertes = state.actions.filter(a => a.statut !== "fait");
+  /* v1.0.9 : les actions archivées ne se tracent pas sur le Gantt. */
+  const ouvertes = state.actions.filter(a => a.statut !== "fait" && !a.archivee);
   if (!ouvertes.length) {
     cont.innerHTML = '<p class="aide">Aucune action ouverte à afficher sur le Gantt.</p>';
     cont.style.removeProperty("--semaines");
@@ -797,7 +875,7 @@ function carteKanban(a) {
 function rendreKanban() {
   let html = "";
   for (const s of statutsKanban()) {
-    const contenu = actionsTriees(state.actions.filter(a => statutKanbanDe(a) === s.id));
+    const contenu = actionsTriees(state.actions.filter(a => !a.archivee && statutKanbanDe(a) === s.id));
     html +=
       '<div class="kanban-colonne" data-statut="' + s.id + '">' +
         '<div class="kanban-entete"><span class="kanban-titre">' + esc(s.label) + "</span>" +
@@ -1051,6 +1129,7 @@ function majCouleurSite(nom, couleur) {
 function renduComplet() {
   renduAccueil();
   renduActions();
+  renduArchives();
   rendreGantt();
   rendreKanban();
   renduReunions();
@@ -1129,6 +1208,29 @@ function basculerPrio(id) {
   sauvegarder();
   renduComplet();
   toast(a.prio ? "Priorité du jour définie." : "Priorité retirée.");
+}
+
+/* v1.0.9 : archivage au standard de Gestion des tâches : l'action quitte
+   les vues actives, les compteurs, le contexte de l'assistant et le
+   bilan, et rejoint l'Archive avec la date du jour ; son statut est
+   conservé tel quel, la restauration le retrouve intact. */
+function archiverAction(id) {
+  const a = state.actions.find(x => x.id === id);
+  if (!a) return;
+  a.archivee = true;
+  a.dateArchive = todayISO();
+  sauvegarder();
+  renduComplet();
+  toast("Action archivée.");
+}
+function restaurerAction(id) {
+  const a = state.actions.find(x => x.id === id);
+  if (!a) return;
+  a.archivee = false;
+  a.dateArchive = "";
+  sauvegarder();
+  renduComplet();
+  toast("Action restaurée.");
 }
 
 /* ---------- Fenêtres Réunion ---------- */
@@ -1418,12 +1520,13 @@ function rapportFaits() {
         (k.objectif !== null && k.objectif !== undefined && k.objectif !== "" ? " (objectif " + fmtNombre(k.objectif) + (k.unite ? " " + k.unite : "") + ")" : ""));
     }
   }
-  const retards = state.actions.filter(a => a.statut !== "fait" && a.ech && a.ech < auj);
+  /* v1.0.9 : le bilan ignore les actions archivées. */
+  const retards = state.actions.filter(a => a.statut !== "fait" && !a.archivee && a.ech && a.ech < auj);
   lignes.push("");
   lignes.push("POINTS D'ATTENTION");
   if (!retards.length) lignes.push("(aucune action en retard)");
   for (const a of retards) lignes.push("- " + a.titre + " — échéance dépassée depuis le " + fmtDate(a.ech) + (a.site ? " (" + a.site + ")" : ""));
-  const prios = actionsTriees(state.actions.filter(a => a.statut !== "fait" && a.prio));
+  const prios = actionsTriees(state.actions.filter(a => a.statut !== "fait" && !a.archivee && a.prio));
   lignes.push("");
   lignes.push("PRIORITÉS DE LA SEMAINE S+1");
   if (!prios.length) lignes.push("(aucune priorité définie)");
@@ -1608,6 +1711,7 @@ function brancherEvenements() {
     if (b.dataset.op === "edit") ouvrirAction(b.dataset.id);
     else if (b.dataset.op === "fait") basculerFait(b.dataset.id);
     else if (b.dataset.op === "prio") basculerPrio(b.dataset.id);
+    else if (b.dataset.op === "archiver") archiverAction(b.dataset.id);
     else if (b.dataset.op === "suppr") supprimerAction(b.dataset.id);
   });
   $("acc-echs").addEventListener("click", async e => {
@@ -1616,6 +1720,7 @@ function brancherEvenements() {
     if (b.dataset.op === "edit") ouvrirAction(b.dataset.id);
     else if (b.dataset.op === "fait") basculerFait(b.dataset.id);
     else if (b.dataset.op === "prio") basculerPrio(b.dataset.id);
+    else if (b.dataset.op === "archiver") archiverAction(b.dataset.id);
     else if (b.dataset.op === "suppr") supprimerAction(b.dataset.id);
   });
   $("acc-revue").addEventListener("click", e => {
@@ -1628,8 +1733,20 @@ function brancherEvenements() {
     if (b.dataset.op === "edit") ouvrirAction(b.dataset.id);
     else if (b.dataset.op === "fait") basculerFait(b.dataset.id);
     else if (b.dataset.op === "prio") basculerPrio(b.dataset.id);
+    else if (b.dataset.op === "archiver") archiverAction(b.dataset.id);
     else if (b.dataset.op === "suppr") supprimerAction(b.dataset.id);
   });
+  /* v1.0.9 : vue Archive : fiche consultable, modifiable, restaurable ou
+     supprimable ; recherche, tri et filtre par site en direct. */
+  $("arch-liste").addEventListener("click", async e => {
+    const b = boutonListe(e);
+    if (!b) return;
+    if (b.dataset.op === "edit") ouvrirAction(b.dataset.id);
+    else if (b.dataset.op === "restaurer") restaurerAction(b.dataset.id);
+    else if (b.dataset.op === "suppr") supprimerAction(b.dataset.id);
+  });
+  for (const id of ["arch-f-tri", "arch-f-site"]) $(id).addEventListener("change", renduArchives);
+  $("arch-f-texte").addEventListener("input", renduArchives);
   /* v1.0.5 : un appui sur une ligne du Gantt ouvre la modification. */
   $("gantt").addEventListener("click", e => {
     const ligne = e.target.closest ? e.target.closest(".gantt-ligne") : null;
