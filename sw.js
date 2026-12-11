@@ -1,5 +1,5 @@
-const CACHE = "notion-1.0.5";
-const NOTES = "Vues : un Gantt trace les actions ouvertes de leur début (champ facultatif, à défaut la date de création) jusqu'à leur échéance, gradué par semaine avec trait du jour ; un Kanban les répartit par statut, les fiches se glissent d'une colonne à l'autre et un appui ouvre la fiche.";
+const CACHE = "notion-1.0.6";
+const NOTES = "Boutons d'ajout : le visuel de Gestion des tâches (dégradé plein de la famille) s'applique à tous les boutons de création ; couleurs des sites : chaque site porte une pastille de couleur, personnalisable dans les Réglages.";
 const ASSETS = ["./", "./index.html", "./css/style.css", "./js/app.js", "./sw.js", "./manifest.webmanifest", "./icon.svg"];
 const CDN = /(^|\.)(cdn\.jsdelivr\.net|unpkg\.com|tessdata\.projectnaptha\.com)$/;
 

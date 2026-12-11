@@ -40,7 +40,7 @@
       <p class="section-titre">Échéances</p>
       <div id="acc-echs"></div>
       <div class="ligne-boutons" style="margin-top:14px">
-        <button id="acc-ajout" class="btn-primaire btn-plein">+ Ajouter une action</button>
+        <button id="acc-ajout" class="btn-ajout btn-plein">+ Ajouter une action</button>
       </div>
     </section>
 
@@ -62,7 +62,7 @@
       </div>
       <div id="act-liste"></div>
       <div class="ligne-boutons" style="margin-top:14px">
-        <button id="act-ajout" class="btn-sec btn-plein">+ Ajouter une action</button>
+        <button id="act-ajout" class="btn-ajout btn-plein">+ Ajouter une action</button>
       </div>
     </section>
 
@@ -72,7 +72,7 @@
       <p class="aide" style="margin:0 0 12px">Actions ouvertes tracées de leur date de début (à défaut, leur date de création) jusqu'à leur échéance, graduées par semaine ; le titre et les dates de chaque action sont affichés en clair au-dessus de sa barre. Un appui sur une ligne ouvre sa modification.</p>
       <section class="gantt" id="gantt"></section>
       <div class="ligne-boutons" style="margin-top:14px">
-        <button id="gantt-ajout" class="btn-sec btn-plein">+ Ajouter une action</button>
+        <button id="gantt-ajout" class="btn-ajout btn-plein">+ Ajouter une action</button>
       </div>
     </section>
 
@@ -82,7 +82,7 @@
       <p class="aide" style="margin:0 0 12px">Actions réparties par statut. Un appui sur une fiche ouvre sa modification ; maintenir une fiche puis la glisser la déplace vers une autre colonne.</p>
       <section class="kanban" id="kanban"></section>
       <div class="ligne-boutons" style="margin-top:14px">
-        <button id="kanban-ajout" class="btn-sec btn-plein">+ Ajouter une action</button>
+        <button id="kanban-ajout" class="btn-ajout btn-plein">+ Ajouter une action</button>
       </div>
     </section>
 
@@ -91,7 +91,7 @@
       <h2>Comptes rendus de réunion</h2>
       <div id="reu-liste"></div>
       <div class="ligne-boutons" style="margin-top:14px">
-        <button id="reu-ajout" class="btn-sec btn-plein">+ Ajouter un compte rendu</button>
+        <button id="reu-ajout" class="btn-ajout btn-plein">+ Ajouter un compte rendu</button>
       </div>
     </section>
 
@@ -100,7 +100,7 @@
       <h2>Indicateurs</h2>
       <div id="kpi-liste"></div>
       <div class="ligne-boutons" style="margin-top:14px">
-        <button id="kpi-ajout" class="btn-sec btn-plein">+ Ajouter un indicateur</button>
+        <button id="kpi-ajout" class="btn-ajout btn-plein">+ Ajouter un indicateur</button>
       </div>
     </section>
 
@@ -109,7 +109,7 @@
       <h2>Revue hebdomadaire</h2>
       <p class="aide" style="margin:0 0 12px">Trente minutes chaque fin de semaine : cocher les points de contrôle, noter les points clés, planifier la semaine suivante. La revue maintient le système en état de marche.</p>
       <div class="ligne-boutons" style="margin:0 0 14px">
-        <button id="rev-ajout" class="btn-primaire btn-plein">Nouvelle revue</button>
+        <button id="rev-ajout" class="btn-ajout btn-plein">Nouvelle revue</button>
       </div>
       <div id="rev-liste"></div>
     </section>
@@ -162,6 +162,9 @@
       </div>
       <div class="ligne-boutons"><button id="btn-ia-tester" class="btn-sec" style="width:100%">Tester la connexion</button></div>
       <div id="ia-statut" class="aide cachee"></div>
+      <label style="margin-top:14px">Couleurs des sites</label>
+      <div id="sites-couleurs"></div>
+      <p class="aide">Chaque site porte une pastille de couleur dans les vues Actions, Gantt, Kanban, Réunions et Aujourd'hui. La couleur par défaut est attribuée automatiquement ; elle se personnalise ci-dessus et s'enregistre aussitôt.</p>
       <label style="margin-top:14px">Export et import</label>
       <div class="setlist">
         <button id="btn-export" class="setrow"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m-4-4 4 4 4-4M4 17v2h16v-2"/></svg><span class="sr-t"><b>Exporter la sauvegarde</b><span>JSON complet des données</span></span></button>

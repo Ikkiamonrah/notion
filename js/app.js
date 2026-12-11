@@ -30,9 +30,17 @@
    colonne à l'autre en un appui long suivi d'un glissement ; un appui
    sur une ligne du Gantt ou une fiche du Kanban ouvre la fenêtre
    d'édition de l'action. */
+/* v1.0.6 : uniformisation des boutons d'ajout au standard de Gestion des
+   tâches (dégradé plein de la famille, .btn-succes de la barre d'outils GI)
+   et couleur par site personnalisable : chaque site porte une pastille de
+   couleur (palette par défaut attribuée par le nom, couleur personnalisée
+   dans les Réglages, carte « Couleurs des sites ») affichée dans les vues
+   Aujourd'hui, Actions, Gantt, Kanban et Réunions ; la personnalisation
+   s'enregistre dans les données (tableau sites) et suit l'export, l'import
+   et la synchronisation GitHub. */
 
 const APP = "Notion";
-const APPV = "1.0.5";
+const APPV = "1.0.6";
 const DATA_KEY = "notion-v1";
 const THEME_KEY = "notion-theme";
 const GH_KEY = "notion-gh";
@@ -99,7 +107,7 @@ function fmtNombre(v) {
 
 /* ---------- État ---------- */
 
-let state = { actions: [], reunions: [], kpis: [], revues: [] };
+let state = { actions: [], reunions: [], kpis: [], revues: [], sites: [] };
 
 function etatDepuis(donnees) {
   const d = donnees && typeof donnees === "object" ? donnees : {};
@@ -111,7 +119,13 @@ function etatDepuis(donnees) {
       c.valeurs = Array.isArray(k.valeurs) ? k.valeurs.filter(v => v && typeof v === "object") : [];
       return c;
     }) : [],
-    revues: Array.isArray(d.revues) ? d.revues.filter(r => r && typeof r === "object") : []
+    revues: Array.isArray(d.revues) ? d.revues.filter(r => r && typeof r === "object") : [],
+    /* v1.0.6 : couleurs de sites personnalisées : seules les entrées valides
+       (nom non vide, couleur #RRGGBB) sont conservées, nom trimé, couleur en
+       minuscules ; les sites sans personnalisation retombent sur la palette. */
+    sites: Array.isArray(d.sites) ? d.sites.filter(s => s && typeof s === "object" &&
+      typeof s.nom === "string" && s.nom.trim() && /^#[0-9a-fA-F]{6}$/.test(s.couleur || "")
+    ).map(s => ({ nom: s.nom.trim(), couleur: String(s.couleur).toLowerCase() })) : []
   };
 }
 
@@ -484,13 +498,50 @@ function actionsTriees(liste) {
   });
 }
 
+/* ---------- Aides : couleurs par site (v1.0.6) ---------- */
+/* Palette par défaut : un site sans couleur personnalisée reçoit l'une de
+   ces teintes, attribuée de façon stable par son nom (hachage simple). */
+const SITES_PALETTE = ["#a78bfa", "#f87171", "#facc15", "#4ade80", "#60a5fa", "#f472b6", "#fb923c", "#2dd4bf", "#c084fc", "#38bdf8"];
+
+function couleurSite(nom) {
+  const n = (nom || "").trim();
+  if (!n) return "";
+  const persos = state.sites.filter(s => s.nom === n);
+  if (persos.length) return persos[persos.length - 1].couleur;
+  let h = 0;
+  for (let i = 0; i < n.length; i++) h = (Math.imul(h, 31) + n.charCodeAt(i)) >>> 0;
+  return SITES_PALETTE[h % SITES_PALETTE.length];
+}
+
+/* Pastille HTML de la couleur du site, vide si aucun site. */
+function puceSite(nom) {
+  const n = (nom || "").trim();
+  if (!n) return "";
+  return '<span class="site-puce" style="background:' + couleurSite(n) + '"></span>';
+}
+
+/* Tous les sites connus : personnalisés, portés par les actions, portés par
+   les comptes rendus ; triés, sans doublon. */
+function listeSites() {
+  const sites = [];
+  for (const s of state.sites) if (s.nom && sites.indexOf(s.nom) === -1) sites.push(s.nom);
+  for (const a of state.actions) if (a.site && sites.indexOf(a.site) === -1) sites.push(a.site);
+  for (const r of state.reunions) if (r.site && sites.indexOf(r.site) === -1) sites.push(r.site);
+  sites.sort();
+  return sites;
+}
+
 function carteAction(a, compacte) {
   const t = todayISO();
   const retard = a.ech && a.ech < t && a.statut !== "fait";
-  const meta = [a.site, a.secteur, a.resp].filter(Boolean).join(" · ");
+  /* v1.0.6 : le site est précédé de sa pastille de couleur. */
+  const morceaux = [];
+  if (a.site) morceaux.push(puceSite(a.site) + esc(a.site));
+  if (a.secteur) morceaux.push(esc(a.secteur));
+  if (a.resp) morceaux.push(esc(a.resp));
   let h = '<div class="carte">';
   h += '<b class="titre">' + esc(a.titre) + (a.prio && a.statut !== "fait" ? ' <span class="prio">★ priorité</span>' : "") + "</b>";
-  if (meta) h += '<div class="meta">' + esc(meta) + "</div>";
+  if (morceaux.length) h += '<div class="meta">' + morceaux.join(" · ") + "</div>";
   h += '<div><span class="badge ' + esc(a.statut || "a-faire") + '">' + esc(STATUTS[a.statut] || a.statut || "À faire") + "</span>";
   if (a.ech) h += ' <span class="ech' + (retard ? " retard" : "") + '"> · ' + (retard ? "En retard : " : "Échéance : ") + esc(fmtDate(a.ech)) + "</span>";
   h += "</div>";
@@ -643,9 +694,9 @@ function rendreGantt() {
     const dates = fin ? jjmm(l.debut) + " → " + jjmm(fin) : "dès le " + jjmm(l.debut);
     html +=
       '<div class="gantt-ligne" data-id="' + esc(l.a.id) + '" title="' +
-        esc(l.a.titre) + (fin ? " · du " + jjmm(l.debut) + " au " + jjmm(fin) : " · sans échéance") + '">' +
+        esc(l.a.titre) + (l.a.site ? " · " + esc(l.a.site) : "") + (fin ? " · du " + jjmm(l.debut) + " au " + jjmm(fin) : " · sans échéance") + '">' +
         '<div class="gantt-entete">' +
-          '<span class="gantt-texte">' + esc(l.a.titre) + "</span>" +
+          '<span class="gantt-texte">' + (l.a.site ? puceSite(l.a.site) : "") + esc(l.a.titre) + "</span>" +
           '<span class="gantt-dates">' + dates + "</span>" +
         "</div>" +
         '<div class="gantt-piste">' + barre + "</div>" +
@@ -680,8 +731,11 @@ function carteKanban(a) {
   if (a.secteur) h += '<span class="badge">' + esc(a.secteur) + "</span>";
   if (a.ech) h += '<span class="badge' + (retard ? " ko" : "") + '">' + (retard ? "En retard : " : "Échéance : ") + esc(fmtDate(a.ech)) + "</span>";
   h += "</div>";
-  const meta = [a.site, a.resp].filter(Boolean).join(" · ");
-  if (meta) h += '<div class="kanban-meta">' + esc(meta) + "</div>";
+  /* v1.0.6 : le site est précédé de sa pastille de couleur. */
+  const morceaux = [];
+  if (a.site) morceaux.push(puceSite(a.site) + esc(a.site));
+  if (a.resp) morceaux.push(esc(a.resp));
+  if (morceaux.length) h += '<div class="kanban-meta">' + morceaux.join(" · ") + "</div>";
   h += "</div>";
   return h;
 }
@@ -839,7 +893,7 @@ function renduReunions() {
   $("reu-liste").innerHTML = liste.length ? liste.map(r => {
     let h = '<div class="carte">';
     h += '<b class="titre">' + esc(r.titre || "Compte rendu") + " <span class='ech'> · " + esc(fmtDate(r.date)) + "</span></b>";
-    if (r.site) h += '<div class="meta">' + esc(r.site) + "</div>";
+    if (r.site) h += '<div class="meta">' + puceSite(r.site) + esc(r.site) + "</div>";
     if (r.notes) h += '<div class="notes">' + esc(r.notes) + "</div>";
     if (r.decisions) h += '<div class="notes"><span class="prio">Décisions :</span> ' + esc(r.decisions) + "</div>";
     h += '<div class="actions-ligne">';
@@ -912,6 +966,34 @@ function remplirDatalists() {
   $("dl-resps").innerHTML = resps.map(s => "<option value='" + esc(s) + "'></option>").join("");
 }
 
+/* ---------- Réglages : couleurs des sites (v1.0.6) ---------- */
+
+function rendreSitesCouleurs() {
+  const cont = $("sites-couleurs");
+  if (!cont) return;
+  const sites = listeSites();
+  if (!sites.length) {
+    cont.innerHTML = '<p class="aide" style="margin:0">Aucun site pour le moment : les sites apparaissent ici dès la première action ou le premier compte rendu.</p>';
+    return;
+  }
+  cont.innerHTML = sites.map(s =>
+    '<div class="site-couleur"><input type="color" data-site="' + esc(s) + '" value="' + couleurSite(s) + '" aria-label="Couleur du site ' + esc(s) + '" /><span>' + puceSite(s) + esc(s) + "</span></div>"
+  ).join("");
+}
+
+/* Enregistre la couleur personnalisée d'un site (carte « Couleurs des
+   sites ») : nouvelle entrée ou remplacement, jamais de doublon. */
+function majCouleurSite(nom, couleur) {
+  const n = (nom || "").trim();
+  if (!n || !/^#[0-9a-fA-F]{6}$/.test(couleur || "")) return false;
+  const c = String(couleur).toLowerCase();
+  const persos = state.sites.filter(s => s.nom === n);
+  if (persos.length) persos.forEach(s => { s.couleur = c; });
+  else state.sites.push({ nom: n, couleur: c });
+  sauvegarder();
+  return true;
+}
+
 function renduComplet() {
   renduAccueil();
   renduActions();
@@ -921,6 +1003,7 @@ function renduComplet() {
   renduKpis();
   renduRevues();
   remplirDatalists();
+  rendreSitesCouleurs();
 }
 
 /* ---------- Fenêtres Action ---------- */
@@ -1144,6 +1227,7 @@ async function supprimerRevue(id) {
 function ouvrirReglages() {
   remplirChampsGh();
   remplirChampsIa();
+  rendreSitesCouleurs();
   $("apropos").textContent = APP + " · version " + APPV + " · application web progressive.";
   $("modal-reglages").classList.add("open");
 }
@@ -1185,6 +1269,28 @@ function brancherEvenements() {
   $("btn-reglages").onclick = ouvrirReglages;
   $("btn-fermer-reglages").onclick = fermerReglages;
   $("modal-reglages").addEventListener("click", e => { if (e.target.id === "modal-reglages") fermerReglages(); });
+
+  /* v1.0.6 : carte « Couleurs des sites » : la pastille suit en direct le
+     color-picker (les vues sont rafraîichies sans toucher à la carte en
+     cours d'utilisation), la validation (change) referme le cycle :
+     normalisation de la carte, enregistrement déjà fait, toast. */
+  $("sites-couleurs").addEventListener("input", e => {
+    const inp = e.target;
+    if (!inp || inp.type !== "color" || !inp.dataset.site) return;
+    if (!majCouleurSite(inp.dataset.site, inp.value)) return;
+    renduAccueil();
+    renduActions();
+    rendreGantt();
+    rendreKanban();
+    renduReunions();
+  });
+  $("sites-couleurs").addEventListener("change", e => {
+    const inp = e.target;
+    if (!inp || inp.type !== "color" || !inp.dataset.site) return;
+    if (!majCouleurSite(inp.dataset.site, inp.value)) return;
+    rendreSitesCouleurs();
+    toast("Couleur du site « " + inp.dataset.site + " » enregistrée.");
+  });
 
   document.addEventListener("keydown", e => {
     if (e.key !== "Escape") return;

@@ -14,15 +14,15 @@ Application web progressive (PWA) de pilotage du quotidien professionnel : prior
 - Indicateurs : nom, unité, objectif et sens de l'objectif (plus haut ou plus bas est mieux), points de mesure datés, tendance depuis la mesure précédente, statut objectif atteint ou sous l'objectif
 - Revue hebdomadaire guidée : cinq points de contrôle (purger les actions terminées, mettre à jour les indicateurs, relire les comptes rendus, définir les priorités, nettoyer les échéances) et notes de la semaine, historique daté
 - Assistant IA (Mistral AI ou Google Gemini) : questions sur vos actions, vos retards, vos indicateurs et vos revues, réponses générées à partir de vos données locales, suggestions de questions rapides ; l'onglet IA n'apparaît dans le bandeau que si une clé API est renseignée dans les Réglages
-- Réglages : thème (sombre par défaut au premier lancement), assistant IA (fournisseur, clé API, test de connexion), export et import JSON, synchronisation GitHub, réinitialisation
+- Réglages : thème (sombre par défaut au premier lancement), assistant IA (fournisseur, clé API, test de connexion), couleurs des sites (pastille par site, personnalisation enregistrée aussitôt), export et import JSON, synchronisation GitHub, réinitialisation
 - Application installable, fonctionne hors connexion, interface adaptative smartphone, tablette et ordinateur, notifications et confirmations internes, carte de mise à jour avec bouton Recharger, fermeture des fenêtres par la touche Échap, raccourcis d'application (Actions, Indicateurs, Revue)
 
 ## Historique des mises à jour
 
 Seules les deux dernières mises à jour sont conservées ici pour simplifier la lecture.
 
+- 1.0.6 : boutons d'ajout au visuel standard de Gestion des tâches (dégradé plein de la famille) ; couleur par site personnalisable : pastille dans les vues Aujourd'hui, Actions, Gantt, Kanban et Réunions, réglage par site color picker
 - 1.0.5 : vues Gantt et Kanban au standard de Gestion des tâches : champ de début facultatif, barres graduées par semaine avec trait du jour, planche par statut dont les fiches se glissent d'une colonne à l'autre
-- 1.0.4 : icônes : le tableau de bord prend le fond sombre et un bandeau d'accent au dégradé violet de la trame couleur de la famille, contour supérieur de la carte corrigé dans les PNG
 
 ## Installation
 
