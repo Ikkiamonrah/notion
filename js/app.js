@@ -76,9 +76,13 @@
    (liste déroulante dans la ligne d'actions, standard de Gestion des
    tâches) ; la fenêtre de modification reste disponible, les fiches
    archivées ne portent pas le sélecteur. */
+/* v1.0.15 : sous-tâches des actions au standard de Gestion des tâches :
+   saisie « une sous-tâche par ligne » ([x] devant une étape faite) dans
+   la fenêtre de l'action, étapes cochables en un geste sur la fiche,
+   progression (faites/total) sur les fiches du Kanban. */
 
 const APP = "Notion";
-const APPV = "1.0.14";
+const APPV = "1.0.15";
 const DATA_KEY = "notion-v1";
 const THEME_KEY = "notion-theme";
 const GH_KEY = "notion-gh";
@@ -184,8 +188,17 @@ function etatDepuis(donnees) {
     actions: Array.isArray(d.actions) ? d.actions.filter(a => a && typeof a === "object").map(a =>
       /* v1.0.9 : archivage au standard de Gestion des tâches : drapeau
          archivee toujours booléen, date d'archivage ISO valide ou vide ;
-         les autres champs sont repris tels quels. */
-      Object.assign({}, a, { archivee: !!a.archivee, dateArchive: dateValide(a.dateArchive) ? a.dateArchive : "" })
+         les autres champs sont repris tels quels.
+         v1.0.15 : sous-tâches au standard de Gestion des tâches : liste
+         normalisée, textes trimés non vides, drapeau « faite » booléen ;
+         vide pour les données anciennes. */
+      Object.assign({}, a, {
+        archivee: !!a.archivee,
+        dateArchive: dateValide(a.dateArchive) ? a.dateArchive : "",
+        sousTaches: (Array.isArray(a.sousTaches) ? a.sousTaches : []).map(s => ({
+          t: String((s && s.t) || "").trim(), f: !!(s && s.f)
+        })).filter(s => s.t)
+      })
     ) : [],
     reunions: Array.isArray(d.reunions) ? d.reunions.filter(r => r && typeof r === "object") : [],
     kpis: Array.isArray(d.kpis) ? d.kpis.filter(k => k && typeof k === "object").map(k => {
@@ -617,6 +630,64 @@ function listeSites() {
   return sites;
 }
 
+/* v1.0.15 : sous-tâches au standard de Gestion des tâches. */
+
+/* Lecture d'une zone de saisie « une sous-tâche par ligne » : une ligne
+   commençant par [x] (ou [X]) est une étape faite, les puces et
+   numérotations accidentelles sont retirées, les lignes vides ignorées. */
+function lireSousTaches(texte) {
+  const sortie = [];
+  for (const brute of String(texte || "").split(/\r?\n/)) {
+    let l = brute.trim().replace(/^[-*•]\s+/, "").replace(/^\d+[.)]\s+/, "");
+    if (!l) continue;
+    let faite = false;
+    const m = /^\[(x|X)\]\s*/.exec(l);
+    if (m) { faite = true; l = l.slice(m[0].length); }
+    l = l.trim();
+    if (l) sortie.push({ t: l, f: faite });
+  }
+  return sortie;
+}
+
+/* Écriture inverse pour la fenêtre de l'action : une étape faite est
+   préfixée par [x], le retour à la ligne sépare les étapes. */
+function ecrireSousTaches(liste) {
+  return (liste || []).map(s => (s.f ? "[x] " : "") + s.t).join("\n");
+}
+
+/* Progression des sous-tâches : nombre d'étapes faites et total. */
+function progressionSousTaches(a) {
+  const liste = (a && a.sousTaches) || [];
+  let faites = 0;
+  for (const s of liste) if (s.f) faites++;
+  return { faites: faites, total: liste.length };
+}
+
+/* Sous-tâches affichées sur une fiche : une ligne par étape, la case
+   cochable porte l'identifiant de l'action et le rang de l'étape, une
+   étape faite est barrée et estompée. */
+function sousTachesCarte(a) {
+  const liste = (a && a.sousTaches) || [];
+  if (!liste.length) return "";
+  let h = '<div class="sous-taches">';
+  for (let n = 0; n < liste.length; n++) {
+    h += '<div class="sous-tache' + (liste[n].f ? " faite" : "") + '">' +
+      '<span class="case' + (liste[n].f ? " cochee" : "") + '" data-id="' + esc(a.id) + '" data-soustache="' + n + '" role="checkbox" aria-label="' + esc(liste[n].t) + '"></span>' +
+      '<span class="sous-tache-texte">' + esc(liste[n].t) + "</span></div>";
+  }
+  return h + "</div>";
+}
+
+/* Coche ou décoche la n-ième sous-tâche d'une action depuis sa fiche,
+   sans ouvrir la fenêtre de modification. */
+function basculerSousTache(id, index) {
+  const a = state.actions.find(x => x.id === id);
+  if (!a || !Array.isArray(a.sousTaches) || !a.sousTaches[index]) return;
+  a.sousTaches[index].f = !a.sousTaches[index].f;
+  sauvegarder();
+  renduComplet();
+}
+
 function carteAction(a, compacte, archive) {
   const t = todayISO();
   /* v1.0.9 : une fiche archivée ne porte jamais l'accent du retard ni
@@ -637,6 +708,9 @@ function carteAction(a, compacte, archive) {
   /* v1.0.9 : la date d'archivage est portée par la fiche, comme dans
      Gestion des tâches. */
   if (archive && a.dateArchive) h += '<div class="meta">Archivée le ' + esc(fmtDate(a.dateArchive)) + "</div>";
+  /* v1.0.15 : étapes cochables de l'action, sous les notes, standard de
+     Gestion des tâches ; visibles et cochables aussi sur l'Archive. */
+  h += sousTachesCarte(a);
   h += '<div class="actions-ligne">';
   if (archive) {
     h += '<button class="btn-sec" data-op="edit" data-id="' + esc(a.id) + '">Modifier</button>';
@@ -911,6 +985,10 @@ function carteKanban(a) {
   h += '<div class="kanban-carte-titre">' + esc(a.titre) + (a.prio && a.statut !== "fait" ? ' <span class="prio">★</span>' : "") + "</div>";
   h += '<div class="kanban-badges">';
   if (a.secteur) h += '<span class="badge">' + esc(a.secteur) + "</span>";
+  /* v1.0.15 : progression des sous-tâches (faites/total) sur la fiche du
+     Kanban, standard de Gestion des tâches. */
+  const progression = progressionSousTaches(a);
+  if (progression.total) h += '<span class="badge sous-taches-badge">' + progression.faites + "/" + progression.total + "</span>";
   if (a.ech) h += '<span class="badge' + (retard ? " ko" : "") + '">' + (retard ? "En retard : " : "Échéance : ") + esc(fmtDate(a.ech)) + "</span>";
   h += "</div>";
   /* v1.0.6 : le site est précédé de sa pastille de couleur. */
@@ -1242,6 +1320,8 @@ function ouvrirAction(id) {
   $("f-a-statut").value = a && STATUTS[a.statut] ? a.statut : "a-faire";
   $("f-a-prio").checked = a ? !!a.prio : false;
   $("f-a-notes").value = a ? a.notes || "" : "";
+  /* v1.0.15 : sous-tâches de l'action dans la fenêtre, une par ligne. */
+  $("f-a-soustaches").value = a ? ecrireSousTaches(a.sousTaches) : "";
   $("f-a-supprimer").classList.toggle("cachee", !a);
   $("modal-action").classList.add("open");
 }
@@ -1264,6 +1344,9 @@ function enregistrerAction() {
   a.statut = STATUTS[val("f-a-statut")] ? val("f-a-statut") : "a-faire";
   a.prio = $("f-a-prio").checked;
   a.notes = val("f-a-notes");
+  /* v1.0.15 : sous-tâches lues « une par ligne », standard de Gestion des
+     tâches ; une liste vidée dans la fenêtre retire les sous-tâches. */
+  a.sousTaches = lireSousTaches(val("f-a-soustaches"));
   fermerAction();
   sauvegarder();
   renduComplet();
@@ -1693,6 +1776,12 @@ function boutonListe(e) {
   return b;
 }
 
+/* v1.0.15 : case de sous-tâche cliquée sur une fiche (délégation), sinon
+   null ; la case porte l'identifiant de l'action et le rang de l'étape. */
+function sousTacheCliquee(e) {
+  return e.target.closest ? e.target.closest("[data-soustache]") : null;
+}
+
 function brancherEvenements() {
   $("btn-reglages").onclick = ouvrirReglages;
   $("btn-fermer-reglages").onclick = fermerReglages;
@@ -1800,6 +1889,8 @@ function brancherEvenements() {
   $("modal-rapport").addEventListener("click", e => { if (e.target.id === "modal-rapport") $("modal-rapport").classList.remove("open"); });
 
   $("acc-prios").addEventListener("click", async e => {
+    const st = sousTacheCliquee(e);
+    if (st) { basculerSousTache(st.dataset.id, Number(st.dataset.soustache)); return; }
     const b = boutonListe(e);
     if (!b) return;
     if (b.id === "acc-revue-btn") { showVue("revues"); ouvrirRevue(); return; }
@@ -1810,6 +1901,8 @@ function brancherEvenements() {
     else if (b.dataset.op === "suppr") supprimerAction(b.dataset.id);
   });
   $("acc-echs").addEventListener("click", async e => {
+    const st = sousTacheCliquee(e);
+    if (st) { basculerSousTache(st.dataset.id, Number(st.dataset.soustache)); return; }
     const b = boutonListe(e);
     if (!b) return;
     if (b.dataset.op === "edit") ouvrirAction(b.dataset.id);
@@ -1823,6 +1916,8 @@ function brancherEvenements() {
     if (b && b.id === "acc-revue-btn") { showVue("revues"); ouvrirRevue(); }
   });
   $("act-liste").addEventListener("click", async e => {
+    const st = sousTacheCliquee(e);
+    if (st) { basculerSousTache(st.dataset.id, Number(st.dataset.soustache)); return; }
     const b = boutonListe(e);
     if (!b) return;
     if (b.dataset.op === "edit") ouvrirAction(b.dataset.id);
@@ -1842,6 +1937,8 @@ function brancherEvenements() {
   /* v1.0.9 : vue Archive : fiche consultable, modifiable, restaurable ou
      supprimable ; recherche, tri et filtre par site en direct. */
   $("arch-liste").addEventListener("click", async e => {
+    const st = sousTacheCliquee(e);
+    if (st) { basculerSousTache(st.dataset.id, Number(st.dataset.soustache)); return; }
     const b = boutonListe(e);
     if (!b) return;
     if (b.dataset.op === "edit") ouvrirAction(b.dataset.id);
