@@ -1,5 +1,5 @@
-const CACHE = "notion-1.0.8";
-const NOTES = "Faits marquants : consignation au fil de la semaine classée par processus (1.1 à 1.8), navigation par semaine ISO et bilan hebdomadaire consolidé, copiable en un geste.";
+const CACHE = "notion-1.0.9";
+const NOTES = "Archive : une action archivée depuis sa fiche quitte les vues actives, les compteurs et le bilan hebdomadaire ; l'Archive la conserve avec recherche, tri et filtre par site, restaurable ou supprimable définitivement.";
 const ASSETS = ["./", "./index.html", "./css/style.css", "./js/app.js", "./sw.js", "./manifest.webmanifest", "./icon.svg"];
 const CDN = /(^|\.)(cdn\.jsdelivr\.net|unpkg\.com|tessdata\.projectnaptha\.com)$/;
 

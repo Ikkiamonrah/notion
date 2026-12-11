@@ -131,6 +131,22 @@
       <div id="faits-liste"></div>
     </section>
 
+    <!-- Vue Archive -->
+    <section class="vue cachee" id="vue-archives">
+      <h2>Archive</h2>
+      <p class="aide" style="margin:0 0 12px">Actions archivées : elles quittent les vues actives, les compteurs et le bilan hebdomadaire, et restent consultables, modifiables et restaurables.</p>
+      <div class="filtres">
+        <input type="text" id="arch-f-texte" placeholder="Rechercher…" spellcheck="false" autocomplete="off" />
+        <select id="arch-f-tri">
+          <option value="recent">Tri : plus récentes</option>
+          <option value="ancien">Tri : plus anciennes</option>
+          <option value="titre">Tri : titre</option>
+        </select>
+        <select id="arch-f-site"><option value="">Tous les sites</option></select>
+      </div>
+      <div id="arch-liste"></div>
+    </section>
+
     <!-- Vue Assistant IA -->
     <section class="vue cachee" id="vue-ia">
       <h2>Assistant IA</h2>
@@ -155,6 +171,7 @@
     <button data-vue="kpis" aria-label="Indicateurs"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M4 20h16"/><path d="M6 16v-5"/><path d="M12 16V7"/><path d="M18 16v-8"/></svg><span>KPI</span></button>
     <button data-vue="revues" aria-label="Revue"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 4h2a2 2 0 012 2v14a2 2 0 01-2 2H6a2 2 0 01-2-2V6a2 2 0 012-2h2"/><rect x="8" y="2" width="8" height="4" rx="1"/></svg><span>Revue</span></button>
     <button data-vue="faits" aria-label="Faits marquants"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg><span>Faits</span></button>
+    <button data-vue="archives" aria-label="Archive"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="21 8 21 21 3 21 3 8"/><rect x="1" y="3" width="22" height="5" rx="1"/><line x1="10" y1="12" x2="14" y2="12"/></svg><span>Archive</span></button>
     <button data-vue="ia" aria-label="Assistant IA" style="display:none"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 8V4H8"/><rect x="4" y="8" width="16" height="12" rx="2"/><path d="M2 14h2M20 14h2M15 13v2M9 13v2"/></svg><span>IA</span></button>
   </nav>
 
