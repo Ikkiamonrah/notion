@@ -516,3 +516,31 @@ span.case.cochee::after { content: "✓"; color: #fff; font-size: 0.75em; font-w
 .mp-barre.st-attente { background: #60a5fa; }
 .mp-barre.st-fait { background: #22c55e; }
 .mp-defilement .vue-vide { margin: 14px; }
+
+/* ============ v1.0.17 : navigation complète sur smartphone ============ */
+/* Paysage : la bande latérale de 64 px empile onze boutons d'environ
+   42 px (environ 460 px) dans une hauteur utile d'environ 390 px : les
+   derniers menus étaient coupés, sans défilement. La bande passe en
+   icônes seules compactées (environ 32 px par bouton : tout tient sur
+   un paysage courant), le menu actif reçoit la pastille violette du
+   bandeau latéral grand écran, et un défilement vertical discret reste
+   en secours sur les écrans les plus bas. */
+@media (orientation: landscape) and (max-height: 550px) and (max-width: 1099px) {
+  nav { overflow-y: auto; scrollbar-width: none; }
+  nav::-webkit-scrollbar { display: none; }
+  nav button { flex: 0 0 auto; padding: 6px 0; }
+  nav button span { display: none; }
+  nav button svg { width: 20px; height: 20px; }
+  nav button.act { background: rgba(139, 92, 246, .16); border-radius: 10px; }
+}
+/* Portrait étroit : onze boutons se partageaient une seule rangée
+   d'environ 35 px, libellés tronqués et côte à côte. Le bandeau passe
+   sur deux rangées (six boutons puis cinq), chaque menu garde son
+   libellé complet en retrait d'ellipse, et la marge basse du corps
+   grandit pour ne rien masquer sous le bandeau plus haut. */
+@media (orientation: portrait) and (max-width: 620px) {
+  body { padding-bottom: calc(112px + env(safe-area-inset-bottom)); }
+  nav { flex-wrap: wrap; }
+  nav button { flex: 1 1 16.6%; min-width: 0; padding: 7px 0 10px; }
+  nav button span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
+}

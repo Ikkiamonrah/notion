@@ -18,14 +18,14 @@ Application web progressive (PWA) de pilotage du quotidien professionnel : prior
 - Outils CI : vue dédiée aux outils CI, vide pour l'instant, qui les accueillera au fil des prochaines mises à jour
 - Assistant IA (Mistral AI ou Google Gemini) : questions sur vos actions, vos retards, vos indicateurs et votre maître plan, réponses générées à partir de vos données locales, suggestions de questions rapides ; l'onglet IA n'apparaît dans le bandeau que si une clé API est renseignée dans les Réglages
 - Réglages : thème (sombre par défaut au premier lancement), assistant IA (fournisseur, clé API, test de connexion), couleurs des sites (pastille par site, personnalisation enregistrée aussitôt), export et import JSON, synchronisation GitHub, réinitialisation
-- Application installable, fonctionne hors connexion, interface adaptative smartphone, tablette et ordinateur, notifications et confirmations internes, carte de mise à jour avec bouton Recharger, fermeture des fenêtres par la touche Échap, raccourcis d'application (Actions, Indicateurs, Masterplan)
+- Application installable, fonctionne hors connexion, interface adaptative smartphone, tablette et ordinateur (bandeau de navigation sur deux rangées en portrait étroit, icônes seules et toutes accessibles en paysage smartphone), notifications et confirmations internes, carte de mise à jour avec bouton Recharger, fermeture des fenêtres par la touche Échap, raccourcis d'application (Actions, Indicateurs, Masterplan)
 
 ## Historique des mises à jour
 
 Seules les deux dernières mises à jour sont conservées ici pour simplifier la lecture.
 
+- 1.0.17 : Navigation smartphone : en paysage, la bande latérale affiche toutes les icônes sans coupure (icônes seules, pastille sur le menu actif, défilement de secours) ; en portrait étroit, le bandeau du bas se répartit sur deux rangées avec libellés complets
 - 1.0.16 : Masterplan : le menu Revue est remplacé par le maître plan des projets CI (économies suivies, calendrier hebdomadaire par barres de statut, fenêtre de saisie)
-- 1.0.15 : Fiches : sous-tâches cochables en un geste depuis la fiche, saisie une par ligne dans la fenêtre de l'action, progression (faites/total) sur le Kanban
 
 ## Installation
 
