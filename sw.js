@@ -1,5 +1,5 @@
-const CACHE = "notion-1.0.7";
-const NOTES = "Vue Aujourd'hui : une action en priorité du jour n'est plus répétée dans les échéances immédiates.";
+const CACHE = "notion-1.0.8";
+const NOTES = "Faits marquants : consignation au fil de la semaine classée par processus (1.1 à 1.8), navigation par semaine ISO et bilan hebdomadaire consolidé, copiable en un geste.";
 const ASSETS = ["./", "./index.html", "./css/style.css", "./js/app.js", "./sw.js", "./manifest.webmanifest", "./icon.svg"];
 const CDN = /(^|\.)(cdn\.jsdelivr\.net|unpkg\.com|tessdata\.projectnaptha\.com)$/;
 

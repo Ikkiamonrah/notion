@@ -250,6 +250,19 @@ input[type="date"], input[type="number"] { -webkit-appearance: none; appearance:
 .site-couleur input[type="color"] { width: 36px; height: 26px; padding: 2px;
   border: var(--bl); border-radius: 8px; background: var(--input); cursor: pointer; }
 .site-couleur span { font-size: 14px; overflow-wrap: anywhere; }
+
+/* v1.0.8 : vue Faits marquants et fenêtre de bilan hebdomadaire. */
+.faits-barre { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin: 0 0 14px; }
+.faits-barre #faits-titre { margin: 0 6px; font-size: 15px; white-space: nowrap; }
+.faits-barre .btn-sec { padding: 6px 10px; font-size: 13px; }
+.faits-section { margin-bottom: 14px; }
+.faits-section-titre { display: block; margin-bottom: 2px; font-size: 13.5px; }
+.fait { display: flex; align-items: baseline; gap: 8px; padding: 6px 0; border-bottom: var(--bl); flex-wrap: wrap; }
+.fait:last-child { border-bottom: none; }
+.fait-date { font-size: 12px; color: var(--muted); white-space: nowrap; }
+.fait-texte { flex: 1; min-width: 220px; }
+.fait-boutons { margin-top: 0; gap: 6px; }
+.fait-boutons .btn-sec { padding: 5px 10px; font-size: 12.5px; border-radius: 10px; }
 .badge.ko { color: #e5484d; border-color: rgba(229, 72, 77, .35); }
 .ech { font-size: 12.5px; color: var(--muted); }
 .ech.retard { color: #e5484d; font-weight: 600; }
