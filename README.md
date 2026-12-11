@@ -9,7 +9,7 @@ Application web progressive (PWA) de pilotage du quotidien professionnel : prior
 - Vue Aujourd'hui : date du jour, compteurs (actions ouvertes, en retard, priorités), encart de rappel de la revue hebdomadaire dès sept jours sans revue, priorités du jour et échéances immédiates avec mise en avant des retards, sans répétition d'une action déjà affichée en priorité
 - Plans d'action : fiche complète (titre, site, secteur, responsable, échéance, début du Gantt facultatif, statut, priorité du jour, notes), filtres par statut, site, responsable et recherche libre, tri automatique (retards d'abord, puis priorités, puis échéances croissantes), soldation et réouverture en un geste
 - Gantt : actions ouvertes tracées de leur date de début (à défaut, leur date de création) jusqu'à leur échéance, graduées par semaine avec trait du jour, titre et dates en clair au-dessus de chaque barre, un appui sur une ligne ouvre la fiche
-- Kanban : actions réparties en colonnes par statut, fiches déplaçables d'une colonne à l'autre en un appui long suivi d'un glissement (le statut est mis à jour), un appui sur une fiche ouvre la fiche
+- Kanban : actions réparties en colonnes par statut, fiches déplaçables d'une colonne à l'autre en un appui long suivi d'un glissement (le statut est mis à jour), un appui sur une fiche ouvre la fiche, filtres rapides par priorité du jour et par échéance (dépassée, aujourd'hui, sous 7 jours, sans échéance) appliqués à toutes les colonnes
 - Comptes rendus de réunion : date, titre, site, points abordés et décisions prises, création d'action en un geste depuis une décision, historique rangé du plus récent au plus ancien
 - Indicateurs : nom, unité, objectif et sens de l'objectif (plus haut ou plus bas est mieux), points de mesure datés, tendance depuis la mesure précédente, statut objectif atteint ou sous l'objectif
 - Revue hebdomadaire guidée : cinq points de contrôle (purger les actions terminées, mettre à jour les indicateurs, relire les comptes rendus, définir les priorités, nettoyer les échéances) et notes de la semaine, historique daté
@@ -23,8 +23,8 @@ Application web progressive (PWA) de pilotage du quotidien professionnel : prior
 
 Seules les deux dernières mises à jour sont conservées ici pour simplifier la lecture.
 
+- 1.0.10 : Kanban : filtres rapides par priorité du jour et par échéance (dépassée, aujourd'hui, sous 7 jours, sans échéance), appliqués à toutes les colonnes, les compteurs suivent le filtrage
 - 1.0.9 : vue Archive : actions archivées depuis leur fiche, retirées des vues actives et du bilan, conservées avec recherche, tri et filtre par site, restaurables ou supprimables définitivement
-- 1.0.8 : vue Faits marquants : saisie classée par processus (1.1 à 1.8, standard du bilan hebdomadaire AIV), navigation par semaine ISO, bilan hebdomadaire consolidé copiable (faits, indicateurs, points d'attention, priorités S+1)
 
 ## Installation
 

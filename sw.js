@@ -1,5 +1,5 @@
-const CACHE = "notion-1.0.9";
-const NOTES = "Archive : une action archivée depuis sa fiche quitte les vues actives, les compteurs et le bilan hebdomadaire ; l'Archive la conserve avec recherche, tri et filtre par site, restaurable ou supprimable définitivement.";
+const CACHE = "notion-1.0.10";
+const NOTES = "Kanban : filtres rapides par priorité du jour et par échéance (dépassée, aujourd'hui, sous 7 jours, sans échéance), appliqués à toutes les colonnes, les compteurs suivent le filtrage.";
 const ASSETS = ["./", "./index.html", "./css/style.css", "./js/app.js", "./sw.js", "./manifest.webmanifest", "./icon.svg"];
 const CDN = /(^|\.)(cdn\.jsdelivr\.net|unpkg\.com|tessdata\.projectnaptha\.com)$/;
 

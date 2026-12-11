@@ -80,6 +80,20 @@
     <section class="vue cachee" id="vue-kanban">
       <h2>Kanban</h2>
       <p class="aide" style="margin:0 0 12px">Actions réparties par statut. Un appui sur une fiche ouvre sa modification ; maintenir une fiche puis la glisser la déplace vers une autre colonne.</p>
+      <div class="filtres">
+        <select id="kanban-f-prio">
+          <option value="toutes">Toutes priorités</option>
+          <option value="prio">Priorité du jour</option>
+          <option value="hors">Hors priorité</option>
+        </select>
+        <select id="kanban-f-ech">
+          <option value="toutes">Toutes échéances</option>
+          <option value="depassee">Échéance dépassée</option>
+          <option value="jour">Échéance aujourd'hui</option>
+          <option value="semaine">Échéance sous 7 jours</option>
+          <option value="aucune">Sans échéance</option>
+        </select>
+      </div>
       <section class="kanban" id="kanban"></section>
       <div class="ligne-boutons" style="margin-top:14px">
         <button id="kanban-ajout" class="btn-ajout btn-plein">+ Ajouter une action</button>
