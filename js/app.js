@@ -1466,3 +1466,254 @@ function fermerReglages() {
   lireChampsIa();
   majNavIa();
   majIaMsg();
+  $("modal-reglages").classList.remove("open");
+}
+
+/* ---------- Carte « Mise à jour effectuée » ---------- */
+
+async function majCarte() {
+  let cible = "nouvelle version";
+  let notes = "Rechargez l'application pour appliquer la mise à jour.";
+  try {
+    const r = await fetch("sw.js?v=" + Date.now());
+    const t = await r.text();
+    const cache = /CACHE\s*=\s*"([^"]+)"/.exec(t);
+    if (cache) { const v = /([0-9]+\.[0-9]+\.[0-9]+)/.exec(cache[1]); if (v) cible = v[1]; }
+    const nt = /NOTES\s*=\s*"([^"]*)"/.exec(t);
+    if (nt) notes = nt[1];
+  } catch (e) { /* hors ligne : texte de repli */ }
+  $("upFrom").textContent = APPV;
+  $("upTo").textContent = cible;
+  $("upNotes").textContent = notes;
+  $("upCard").style.display = "flex";
+}
+
+/* ---------- Branchement des événements ---------- */
+
+function boutonListe(e) {
+  const b = e.target.closest ? e.target.closest("button[data-op]") : null;
+  return b;
+}
+
+function brancherEvenements() {
+  $("btn-reglages").onclick = ouvrirReglages;
+  $("btn-fermer-reglages").onclick = fermerReglages;
+  $("modal-reglages").addEventListener("click", e => { if (e.target.id === "modal-reglages") fermerReglages(); });
+
+  /* v1.0.6 : carte « Couleurs des sites » : la pastille suit en direct le
+     color-picker (les vues sont rafraîichies sans toucher à la carte en
+     cours d'utilisation), la validation (change) referme le cycle :
+     normalisation de la carte, enregistrement déjà fait, toast. */
+  $("sites-couleurs").addEventListener("input", e => {
+    const inp = e.target;
+    if (!inp || inp.type !== "color" || !inp.dataset.site) return;
+    if (!majCouleurSite(inp.dataset.site, inp.value)) return;
+    renduAccueil();
+    renduActions();
+    rendreGantt();
+    rendreKanban();
+    renduReunions();
+  });
+  $("sites-couleurs").addEventListener("change", e => {
+    const inp = e.target;
+    if (!inp || inp.type !== "color" || !inp.dataset.site) return;
+    if (!majCouleurSite(inp.dataset.site, inp.value)) return;
+    rendreSitesCouleurs();
+    toast("Couleur du site « " + inp.dataset.site + " » enregistrée.");
+  });
+
+  document.addEventListener("keydown", e => {
+    if (e.key !== "Escape") return;
+    if (confirmReso) { cloturerConfirm(false); return; }
+    for (const id of ["modal-action", "modal-reunion", "modal-kpi", "modal-revue", "modal-fait", "modal-rapport"]) {
+      const m = $(id);
+      if (m.classList.contains("open")) { if (id === "modal-action") actionId = null; if (id === "modal-reunion") reunionId = null; if (id === "modal-kpi") kpiId = null; if (id === "modal-fait") faitId = null; m.classList.remove("open"); return; }
+    }
+    if ($("modal-reglages").classList.contains("open")) fermerReglages();
+  });
+
+  for (const b of document.querySelectorAll("#choix-theme button")) {
+    b.onclick = () => { themeMode = b.dataset.themePref; localStorage.setItem(THEME_KEY, themeMode); appliquerTheme(); };
+  }
+  const mq = window.matchMedia("(prefers-color-scheme: light)");
+  mq.addEventListener("change", () => { if (themeMode === "system") appliquerTheme(); });
+
+  $("btn-ia-tester").onclick = iaTester;
+  $("ia-fournisseur").addEventListener("change", lireChampsIa);
+  $("ia-cle").addEventListener("change", lireChampsIa);
+
+  $("btn-export").onclick = exporterSauvegarde;
+  $("btn-import-btn").onclick = () => $("btn-import").click();
+  $("btn-import").addEventListener("change", ev => {
+    const f = ev.target.files && ev.target.files[0];
+    if (!f) return;
+    const rd = new FileReader();
+    rd.onload = () => { try { importerSauvegarde(String(rd.result)); } catch (e) { toast("Lecture du fichier impossible."); } ev.target.value = ""; };
+    rd.readAsText(f);
+  });
+
+  $("btn-gh-envoyer").onclick = () => ghEnvoyer(false);
+  $("btn-gh-recuperer").onclick = () => ghRecuperer(false);
+  for (const id of ["gh-proprio", "gh-depot", "gh-fichier", "gh-jeton", "gh-auto", "gh-sauvegarde-auto"]) {
+    $(id).addEventListener("change", lireChampsGh);
+  }
+
+  $("btn-raz").onclick = async () => {
+    if (!(await confirmer("Effacer toutes les données", "Toutes les données et réglages de cet appareil seront définitivement effacés. Continuer ?"))) return;
+    localStorage.removeItem(DATA_KEY);
+    localStorage.removeItem(GH_KEY);
+    etatDepuis(null);
+    sauvegarder();
+    renduComplet();
+    toast("Données effacées.");
+  };
+
+  $("confirm-ok").onclick = () => cloturerConfirm(true);
+  $("confirm-annuler").onclick = () => cloturerConfirm(false);
+  $("modal-confirm").addEventListener("click", e => { if (e.target.id === "modal-confirm") cloturerConfirm(false); });
+
+  for (const b of document.querySelectorAll("nav button")) b.onclick = () => showVue(b.dataset.vue);
+
+  $("acc-ajout").onclick = () => ouvrirAction(null);
+  $("act-ajout").onclick = () => ouvrirAction(null);
+  $("gantt-ajout").onclick = () => ouvrirAction(null);
+  $("kanban-ajout").onclick = () => ouvrirAction(null);
+  $("reu-ajout").onclick = () => ouvrirReunion(null);
+  $("kpi-ajout").onclick = () => ouvrirKpi(null);
+  $("rev-ajout").onclick = ouvrirRevue;
+
+  /* v1.0.8 : vue Faits marquants et bilan hebdomadaire. */
+  $("faits-ajout").onclick = () => ouvrirFait(null);
+  $("faits-prec").onclick = () => decalerFaits(-1);
+  $("faits-suiv").onclick = () => decalerFaits(1);
+  $("faits-maintenant").onclick = () => { faitsLundi = lundiDe(new Date()); renduFaits(); };
+  $("faits-rapport").onclick = ouvrirRapport;
+  $("faits-liste").addEventListener("click", async e => {
+    const b = boutonListe(e);
+    if (!b) return;
+    if (b.dataset.op === "edit") ouvrirFait(b.dataset.id);
+    else if (b.dataset.op === "suppr") supprimerFait(b.dataset.id);
+  });
+  $("f-f-enregistrer").onclick = enregistrerFait;
+  $("f-f-annuler").onclick = fermerFait;
+  $("modal-fait").addEventListener("click", e => { if (e.target.id === "modal-fait") fermerFait(); });
+  $("rap-copier").onclick = copierRapport;
+  $("rap-fermer").onclick = () => $("modal-rapport").classList.remove("open");
+  $("modal-rapport").addEventListener("click", e => { if (e.target.id === "modal-rapport") $("modal-rapport").classList.remove("open"); });
+
+  $("acc-prios").addEventListener("click", async e => {
+    const b = boutonListe(e);
+    if (!b) return;
+    if (b.id === "acc-revue-btn") { showVue("revues"); ouvrirRevue(); return; }
+    if (b.dataset.op === "edit") ouvrirAction(b.dataset.id);
+    else if (b.dataset.op === "fait") basculerFait(b.dataset.id);
+    else if (b.dataset.op === "prio") basculerPrio(b.dataset.id);
+    else if (b.dataset.op === "suppr") supprimerAction(b.dataset.id);
+  });
+  $("acc-echs").addEventListener("click", async e => {
+    const b = boutonListe(e);
+    if (!b) return;
+    if (b.dataset.op === "edit") ouvrirAction(b.dataset.id);
+    else if (b.dataset.op === "fait") basculerFait(b.dataset.id);
+    else if (b.dataset.op === "prio") basculerPrio(b.dataset.id);
+    else if (b.dataset.op === "suppr") supprimerAction(b.dataset.id);
+  });
+  $("acc-revue").addEventListener("click", e => {
+    const b = boutonListe(e);
+    if (b && b.id === "acc-revue-btn") { showVue("revues"); ouvrirRevue(); }
+  });
+  $("act-liste").addEventListener("click", async e => {
+    const b = boutonListe(e);
+    if (!b) return;
+    if (b.dataset.op === "edit") ouvrirAction(b.dataset.id);
+    else if (b.dataset.op === "fait") basculerFait(b.dataset.id);
+    else if (b.dataset.op === "prio") basculerPrio(b.dataset.id);
+    else if (b.dataset.op === "suppr") supprimerAction(b.dataset.id);
+  });
+  /* v1.0.5 : un appui sur une ligne du Gantt ouvre la modification. */
+  $("gantt").addEventListener("click", e => {
+    const ligne = e.target.closest ? e.target.closest(".gantt-ligne") : null;
+    if (ligne) ouvrirAction(ligne.getAttribute("data-id"));
+  });
+  /* v1.0.5 : planche du Kanban (appui bref, glissement, appui long). */
+  brancherKanban();
+  $("reu-liste").addEventListener("click", async e => {
+    const b = boutonListe(e);
+    if (!b) return;
+    if (b.dataset.op === "action") actionDepuisReunion(b.dataset.id);
+    else if (b.dataset.op === "edit") ouvrirReunion(b.dataset.id);
+    else if (b.dataset.op === "suppr") supprimerReunion(b.dataset.id);
+  });
+  $("kpi-liste").addEventListener("click", async e => {
+    const b = boutonListe(e);
+    if (!b) return;
+    if (b.dataset.op === "edit") ouvrirKpi(b.dataset.id);
+    else if (b.dataset.op === "suppr") supprimerKpi(b.dataset.id);
+  });
+  $("rev-liste").addEventListener("click", async e => {
+    const b = boutonListe(e);
+    if (!b) return;
+    if (b.dataset.op === "suppr") supprimerRevue(b.dataset.id);
+  });
+
+  $("f-a-enregistrer").onclick = enregistrerAction;
+  $("f-a-annuler").onclick = fermerAction;
+  $("f-a-supprimer").onclick = () => { const id = actionId; fermerAction(); supprimerAction(id); };
+  $("f-r-enregistrer").onclick = enregistrerReunion;
+  $("f-r-annuler").onclick = fermerReunion;
+  $("f-r-supprimer").onclick = () => { const id = reunionId; fermerReunion(); supprimerReunion(id); };
+  $("f-k-enregistrer").onclick = enregistrerKpi;
+  $("f-k-annuler").onclick = fermerKpi;
+  $("f-k-supprimer").onclick = () => { const id = kpiId; fermerKpi(); supprimerKpi(id); };
+  $("f-rev-enregistrer").onclick = enregistrerRevue;
+  $("f-rev-annuler").onclick = fermerRevue;
+
+  for (const id of ["act-f-statut", "act-f-site", "act-f-resp"]) $(id).addEventListener("change", renduActions);
+  $("act-f-texte").addEventListener("input", renduActions);
+
+  $("ia-envoyer").onclick = iaEnvoyer;
+  $("ia-input").addEventListener("keydown", e => { if (e.key === "Enter") iaEnvoyer(); });
+  $("ia-sugg").innerHTML = IA_SUGGESTIONS.map(s => "<button>" + esc(s) + "</button>").join("");
+  for (const b of document.querySelectorAll("#ia-sugg button")) b.onclick = () => { $("ia-input").value = b.textContent; iaEnvoyer(); };
+
+  $("upLater").onclick = () => { $("upCard").style.display = "none"; };
+  $("upBtn").onclick = () => location.reload();
+
+  window.addEventListener("online", () => { majEtatConnexion(); toast("Connexion rétablie."); });
+  window.addEventListener("offline", () => { majEtatConnexion(); toast("Connexion perdue. Les saisies restent enregistrées sur cet appareil."); });
+}
+
+/* ---------- Amorçage ---------- */
+
+chargerDonnees();
+appliquerTheme();
+brancherEvenements();
+renduComplet();
+majIaMsg();
+majNavIa();
+majEtatConnexion();
+$("pied").innerHTML = APP + " · version " + APPV + '<span id="pied-connexion" style="display:' + (navigator.onLine ? "none" : "inline") + '"> · hors ligne</span>';
+
+const paramsVue = new URLSearchParams(location.search).get("vue");
+if (paramsVue) showVue(paramsVue);
+
+/* Récupération automatique à l'ouverture si l'option est cochée. */
+(async () => {
+  try {
+    const c = ghConfig();
+    if (c.pullOpen && c.token) await ghRecuperer(true);
+  } catch (e) { /* silencieux */ }
+})();
+
+/* Service worker et carte de mise à jour. */
+if ("serviceWorker" in navigator && location.protocol === "https:") {
+  navigator.serviceWorker.register("sw.js?v=" + APPV).then(reg => {
+    reg.addEventListener("updatefound", () => {
+      const n = reg.installing;
+      if (!n) return;
+      n.addEventListener("statechange", () => {
+        if (n.state === "installed" && navigator.serviceWorker.controller) majCarte();
+      });
+    });
+  }).catch(() => {});
+}
