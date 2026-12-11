@@ -1,5 +1,5 @@
-const CACHE = "notion-1.0.17";
-const NOTES = "Navigation : en paysage smartphone, la bande latérale affiche toutes les icônes sans coupure ; en portrait étroit, le bandeau passe sur deux rangées avec libellés complets.";
+const CACHE = "notion-1.0.18";
+const NOTES = "Archive : au standard de Gestion des tâches, une action marquée « Fait » rejoint l'Archive (la colonne Fait du Kanban disparaît) et s'y rouvre par « Rouvrir » ; les actions déjà soldées y sont rattrapées.";
 const ASSETS = ["./", "./index.html", "./css/style.css", "./js/app.js", "./sw.js", "./manifest.webmanifest", "./icon.svg"];
 const CDN = /(^|\.)(cdn\.jsdelivr\.net|unpkg\.com|tessdata\.projectnaptha\.com)$/;
 
