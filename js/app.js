@@ -69,9 +69,12 @@
    tâches (recherche élargie et listes déroulantes alignées sur une ligne
    flexible) et une vue CI s'ajoute entre Archive et IA : elle est vide
    pour l'instant et accueillera les outils CI au fil des mises à jour. */
+/* v1.0.13 : le menu « CI » s'appelle « Outils CI » (libellés du bandeau et
+   de la vue) ; la vue, ses identifiants internes et son contenu sont
+   inchangés, elle reste prête à accueillir les outils CI. */
 
 const APP = "Notion";
-const APPV = "1.0.12";
+const APPV = "1.0.13";
 const DATA_KEY = "notion-v1";
 const THEME_KEY = "notion-theme";
 const GH_KEY = "notion-gh";
