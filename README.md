@@ -15,7 +15,7 @@ Application web progressive (PWA) de pilotage du quotidien professionnel : prior
 - Revue hebdomadaire guidée : cinq points de contrôle (purger les actions terminées, mettre à jour les indicateurs, relire les comptes rendus, définir les priorités, nettoyer les échéances) et notes de la semaine, historique daté
 - Activité (faits marquants) : consignation au fil de la semaine classée par processus (Direction, QSE, RH, ADV/Commerce, Production, Logistique, Maintenance, SI), navigation par semaine ISO, bilan hebdomadaire consolidé en un geste (faits groupés, indicateurs, points d'attention, priorités S+1) copiable dans le presse-papiers
 - Archive : actions archivées en un geste depuis leur fiche, retirées des vues actives, des compteurs et du bilan hebdomadaire, conservées avec recherche, tri et filtre par site, date d'archivage portée par la fiche, restauration (statut conservé) ou suppression définitive, barre d'outils au visuel de Gestion des tâches (recherche élargie et listes déroulantes alignées sur une ligne flexible)
-- CI : vue dédiée aux outils CI, vide pour l'instant, qui les accueillera au fil des prochaines mises à jour
+- Outils CI : vue dédiée aux outils CI, vide pour l'instant, qui les accueillera au fil des prochaines mises à jour
 - Assistant IA (Mistral AI ou Google Gemini) : questions sur vos actions, vos retards, vos indicateurs et vos revues, réponses générées à partir de vos données locales, suggestions de questions rapides ; l'onglet IA n'apparaît dans le bandeau que si une clé API est renseignée dans les Réglages
 - Réglages : thème (sombre par défaut au premier lancement), assistant IA (fournisseur, clé API, test de connexion), couleurs des sites (pastille par site, personnalisation enregistrée aussitôt), export et import JSON, synchronisation GitHub, réinitialisation
 - Application installable, fonctionne hors connexion, interface adaptative smartphone, tablette et ordinateur, notifications et confirmations internes, carte de mise à jour avec bouton Recharger, fermeture des fenêtres par la touche Échap, raccourcis d'application (Actions, Indicateurs, Revue)
@@ -24,8 +24,8 @@ Application web progressive (PWA) de pilotage du quotidien professionnel : prior
 
 Seules les deux dernières mises à jour sont conservées ici pour simplifier la lecture.
 
+- 1.0.13 : Outils CI : le menu CI est renommé Outils CI (vue, identifiants internes et contenu inchangés)
 - 1.0.12 : Archive : barre d'outils au visuel de Gestion des tâches (recherche élargie et listes déroulantes alignées sur une ligne flexible) ; CI : nouvelle vue entre Archive et IA, qui accueillera les outils CI
-- 1.0.11 : Activité : le menu des faits marquants est renommé Activité (saisie, navigation et bilan inchangés) ; Indicateurs : tableau de bord scorecard en tête de vue, une tuile par indicateur (dernière valeur, tendance, objectif, statut)
 
 ## Installation
 
