@@ -6,7 +6,7 @@ Application web progressive (PWA) de pilotage du quotidien professionnel : prior
 
 ## Fonctionnalités
 
-- Vue Aujourd'hui : date du jour, compteurs (actions ouvertes, en retard, priorités), encart de rappel de la revue hebdomadaire dès sept jours sans revue, priorités du jour et échéances immédiates avec mise en avant des retards
+- Vue Aujourd'hui : date du jour, compteurs (actions ouvertes, en retard, priorités), encart de rappel de la revue hebdomadaire dès sept jours sans revue, priorités du jour et échéances immédiates avec mise en avant des retards, sans répétition d'une action déjà affichée en priorité
 - Plans d'action : fiche complète (titre, site, secteur, responsable, échéance, début du Gantt facultatif, statut, priorité du jour, notes), filtres par statut, site, responsable et recherche libre, tri automatique (retards d'abord, puis priorités, puis échéances croissantes), soldation et réouverture en un geste
 - Gantt : actions ouvertes tracées de leur date de début (à défaut, leur date de création) jusqu'à leur échéance, graduées par semaine avec trait du jour, titre et dates en clair au-dessus de chaque barre, un appui sur une ligne ouvre la fiche
 - Kanban : actions réparties en colonnes par statut, fiches déplaçables d'une colonne à l'autre en un appui long suivi d'un glissement (le statut est mis à jour), un appui sur une fiche ouvre la fiche
@@ -21,8 +21,8 @@ Application web progressive (PWA) de pilotage du quotidien professionnel : prior
 
 Seules les deux dernières mises à jour sont conservées ici pour simplifier la lecture.
 
+- 1.0.7 : vue Aujourd'hui : une action en priorité du jour n'est plus répétée dans les échéances immédiates
 - 1.0.6 : boutons d'ajout au visuel standard de Gestion des tâches (dégradé plein de la famille) ; couleur par site personnalisable : pastille dans les vues Aujourd'hui, Actions, Gantt, Kanban et Réunions, réglage par site color picker
-- 1.0.5 : vues Gantt et Kanban au standard de Gestion des tâches : champ de début facultatif, barres graduées par semaine avec trait du jour, planche par statut dont les fiches se glissent d'une colonne à l'autre
 
 ## Installation
 

@@ -1,5 +1,5 @@
-const CACHE = "notion-1.0.6";
-const NOTES = "Boutons d'ajout : le visuel de Gestion des tâches (dégradé plein de la famille) s'applique à tous les boutons de création ; couleurs des sites : chaque site porte une pastille de couleur, personnalisable dans les Réglages.";
+const CACHE = "notion-1.0.7";
+const NOTES = "Vue Aujourd'hui : une action en priorité du jour n'est plus répétée dans les échéances immédiates.";
 const ASSETS = ["./", "./index.html", "./css/style.css", "./js/app.js", "./sw.js", "./manifest.webmanifest", "./icon.svg"];
 const CDN = /(^|\.)(cdn\.jsdelivr\.net|unpkg\.com|tessdata\.projectnaptha\.com)$/;
 
