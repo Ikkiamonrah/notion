@@ -80,22 +80,22 @@
    saisie « une sous-tâche par ligne » ([x] devant une étape faite) dans
    la fenêtre de l'action, étapes cochables en un geste sur la fiche,
    progression (faites/total) sur les fiches du Kanban. */
+/* v1.0.16 : Masterplan : le menu Revue disparaît, remplacé par le maître
+   plan des projets d'amélioration continue (standard du maitre plan
+   CI Riou Glass) : tableau des projets avec économies (potentiel,
+   réalisé, extrapolé), dates de fin, pilote et sponsor, calendrier
+   hebdomadaire à en-tête deux niveaux (mois, semaines) et barres
+   colorées par statut ; fenêtre de saisie, semaine courante repérée,
+   colonnes N° et Projets figées au défilement. */
 
 const APP = "Notion";
-const APPV = "1.0.15";
+const APPV = "1.0.16";
 const DATA_KEY = "notion-v1";
 const THEME_KEY = "notion-theme";
 const GH_KEY = "notion-gh";
 const IA_KEY = "notion-ia";
 
 const STATUTS = { "a-faire": "À faire", "encours": "En cours", "attente": "En attente", "fait": "Fait" };
-const REVUE_POINTS = [
-  "Purger les actions terminées",
-  "Mettre à jour les indicateurs",
-  "Relire les comptes rendus de la semaine",
-  "Définir les priorités de la semaine",
-  "Nettoyer les échéances dépassées"
-];
 /* v1.0.8 : sections de processus du bilan hebdomadaire, standard du rapport
    hebdomadaire AIV (1.1 à 1.8) ; un fait marquant y est classé à la saisie. */
 const FAITS_SECTIONS = [
@@ -111,7 +111,7 @@ const FAITS_SECTIONS = [
 const IA_SUGGESTIONS = [
   "Quelles actions sont en retard ?",
   "Résume l'état de mes indicateurs",
-  "Comment préparer ma revue hebdomadaire ?"
+  "Quels sont mes projets CI en cours ?"
 ];
 
 /* ---------- Aides ---------- */
@@ -180,7 +180,7 @@ function fmtNombre(v) {
 
 /* ---------- État ---------- */
 
-let state = { actions: [], reunions: [], kpis: [], revues: [], sites: [], faits: [] };
+let state = { actions: [], reunions: [], kpis: [], masterplan: [], sites: [], faits: [] };
 
 function etatDepuis(donnees) {
   const d = donnees && typeof donnees === "object" ? donnees : {};
@@ -206,7 +206,25 @@ function etatDepuis(donnees) {
       c.valeurs = Array.isArray(k.valeurs) ? k.valeurs.filter(v => v && typeof v === "object") : [];
       return c;
     }) : [],
-    revues: Array.isArray(d.revues) ? d.revues.filter(r => r && typeof r === "object") : [],
+    /* v1.0.16 : maître plan des projets CI (ancienne liste revues retirée) :
+       textes trimés, dates de calendrier ISO valides ou vides, statut parmi
+       les quatre statuts, identifiant généré si absent. */
+    masterplan: Array.isArray(d.masterplan) ? d.masterplan.filter(p => p && typeof p === "object").map(p => ({
+      id: typeof p.id === "string" && p.id ? p.id : uid(),
+      numero: String(p.numero || "").trim(),
+      titre: String(p.titre || "").trim(),
+      indicateur: String(p.indicateur || "").trim(),
+      savingPot: String(p.savingPot || "").trim(),
+      savingReal: String(p.savingReal || "").trim(),
+      savingExt: String(p.savingExt || "").trim(),
+      dateFin: String(p.dateFin || "").trim(),
+      remarques: String(p.remarques || "").trim(),
+      pilote: String(p.pilote || "").trim(),
+      sponsor: String(p.sponsor || "").trim(),
+      debut: dateValide(p.debut) ? p.debut : "",
+      fin: dateValide(p.fin) ? p.fin : "",
+      statut: STATUTS[p.statut] ? p.statut : "a-faire"
+    })) : [],
     /* v1.0.6 : couleurs de sites personnalisées : seules les entrées valides
        (nom non vide, couleur #RRGGBB) sont conservées, nom trimé, couleur en
        minuscules ; les sites sans personnalisation retombent sur la palette. */
@@ -514,13 +532,14 @@ function iaContexte() {
       lignes.push("- " + k.nom + " : " + (der ? fmtNombre(der.val) + " " + (k.unite || "") + " au " + fmtDate(der.date) : "aucune mesure") + (k.objectif !== null && k.objectif !== undefined && k.objectif !== "" ? " (objectif " + fmtNombre(k.objectif) + (k.unite || "") + ", " + (k.sens === "bas" ? "plus bas est mieux" : "plus haut est mieux") + ")" : ""));
     }
   }
-  const revuesTriees = state.revues.slice().sort((a, b) => (a.date < b.date ? 1 : -1));
-  if (revuesTriees.length) {
-    const d = revuesTriees[0];
-    const nb = Array.isArray(d.checks) ? d.checks.filter(Boolean).length : 0;
-    lignes.push("Dernière revue hebdomadaire : " + fmtDate(d.date) + " (" + nb + "/" + REVUE_POINTS.length + " points de contrôle).");
-  } else {
-    lignes.push("Aucune revue hebdomadaire enregistrée.");
+  /* v1.0.16 : résumé du maître plan des projets CI (remplace la revue). */
+  const masterplan = state.masterplan || [];
+  const mpOuverts = masterplan.filter(p => p.statut !== "fait");
+  if (masterplan.length) {
+    lignes.push("Masterplan : " + mpOuverts.length + " projet(s) CI ouvert(s) sur " + masterplan.length + ".");
+    for (const p of masterplan) {
+      lignes.push("- " + (p.numero ? p.numero + " : " : "") + p.titre + " (" + STATUTS[p.statut] + (p.dateFin ? ", fin : " + p.dateFin : "") + ")");
+    }
   }
   return lignes.join("\n");
 }
@@ -528,7 +547,7 @@ function iaContexte() {
 function majIaMsg() {
   const c = iaConfig();
   $("ia-msg").textContent = c.key
-    ? "Posez vos questions : l'assistant répond à partir de vos actions, de vos indicateurs et de vos revues."
+    ? "Posez vos questions : l'assistant répond à partir de vos actions, de vos indicateurs et de votre maître plan."
     : "Aucune clé API renseignée. Ouvrez les Réglages, renseignez le fournisseur et la clé API, puis testez la connexion.";
 }
 function majNavIa() {
@@ -559,7 +578,7 @@ async function iaEnvoyer() {
 /* ---------- Navigation entre vues ---------- */
 
 let vueActive = "accueil";
-const VUES = ["accueil", "actions", "gantt", "kanban", "reunions", "kpis", "revues", "faits", "archives", "ci", "ia"];
+const VUES = ["accueil", "actions", "gantt", "kanban", "reunions", "kpis", "masterplan", "faits", "archives", "ci", "ia"];
 
 function showVue(v) {
   if (VUES.indexOf(v) === -1) v = "accueil";
@@ -569,17 +588,6 @@ function showVue(v) {
 }
 
 /* ---------- Rendu : vue Aujourd'hui ---------- */
-
-function revueDerniere() {
-  let max = null;
-  for (const r of state.revues) if (r.date && (!max || r.date > max)) max = r.date;
-  return max;
-}
-function revueADate() {
-  const d = revueDerniere();
-  if (!d) return true;
-  return (new Date(todayISO()) - new Date(d)) / 86400000 > 7;
-}
 
 function actionsTriees(liste) {
   const t = todayISO();
@@ -740,16 +748,6 @@ function renduAccueil() {
   $("mini-ouvertes").textContent = String(ouvertes.length);
   $("mini-retard").textContent = String(ouvertes.filter(a => a.ech && a.ech < t).length);
   $("mini-prios").textContent = String(ouvertes.filter(a => a.prio).length);
-
-  const encart = $("acc-revue");
-  if (revueADate()) {
-    const d = revueDerniere();
-    encart.classList.remove("cachee");
-    encart.innerHTML = '<div class="acc-encart"><span>' + (d ? "Revue hebdomadaire à faire : la dernière date du " + esc(fmtDate(d)) + "." : "Aucune revue hebdomadaire enregistrée à ce jour.") + '</span><button id="acc-revue-btn" class="btn-primaire">Ouvrir la revue</button></div>';
-  } else {
-    encart.classList.add("cachee");
-    encart.innerHTML = "";
-  }
 
   const prios = actionsTriees(ouvertes.filter(a => a.prio));
   $("acc-prios").innerHTML = prios.length ? prios.map(a => carteAction(a, false)).join("") :
@@ -1229,21 +1227,90 @@ function renduKpis() {
   }).join("") : '<div class="vue-vide"><b>Aucun indicateur</b>Suivez vos indicateurs clés : saisie datée, objectif et tendance.</div>';
 }
 
-/* ---------- Rendu : vue Revue ---------- */
+/* ---------- Rendu : vue Masterplan (v1.0.16) ---------- */
 
-function renduRevues() {
-  const liste = state.revues.slice().sort((a, b) => (a.date < b.date ? 1 : a.date > b.date ? -1 : 0));
-  $("rev-liste").innerHTML = liste.length ? liste.map(r => {
-    const nb = Array.isArray(r.checks) ? r.checks.filter(Boolean).length : 0;
-    let h = '<div class="carte">';
-    h += '<b class="titre">Revue du ' + esc(fmtDate(r.date)) + "</b>";
-    h += '<div class="revue-points">' + nb + "/" + REVUE_POINTS.length + " points de contrôle validés</div>";
-    if (r.notes) h += '<div class="notes">' + esc(r.notes) + "</div>";
-    h += '<div class="actions-ligne">';
-    h += '<button class="btn-sec" data-op="suppr" data-id="' + esc(r.id) + '">Supprimer</button>';
-    h += "</div></div>";
-    return h;
-  }).join("") : '<div class="vue-vide"><b>Aucune revue enregistrée</b>La revue hebdomadaire purge, met à jour et planifie : elle maintient le système en état de marche.</div>';
+/* Intitulé court du mois d'une semaine du calendrier (sept-25, déc-26). */
+function mpMoisEtiquette(lundi) {
+  return lundi.toLocaleDateString("fr-FR", { month: "short" }).replace(".", "") + "-" + String(lundi.getFullYear()).slice(2);
+}
+
+function renduMasterplan() {
+  const cont = $("mp-tableau");
+  const liste = state.masterplan.slice().sort((a, b) => (a.numero < b.numero ? -1 : a.numero > b.numero ? 1 : 0));
+  if (!liste.length) {
+    cont.innerHTML = '<div class="vue-vide"><b>Aucun projet dans le maître plan</b>Ajoutez les projets d\'amélioration continue : économies suivies et calendrier hebdomadaire.</div>';
+    return;
+  }
+  /* Bornes du calendrier : lundi de la semaine du plus tôt début au dimanche
+     de la semaine du plus tardif fin ; repli sur la semaine courante ;
+     plafond de 104 semaines. */
+  let minD = "", maxD = "";
+  for (const p of liste) {
+    const d = p.debut || p.fin, f = p.fin || p.debut;
+    if (d && (!minD || d < minD)) minD = d;
+    if (f && (!maxD || f > maxD)) maxD = f;
+  }
+  const depart = minD || todayISO();
+  const lundiDep = lundiDe(new Date(depart + "T12:00"));
+  const depIso = isoDe(lundiDep);
+  const nbSem = Math.min(104, Math.max(1, Math.floor(ecartJours(depIso, maxD || depart) / 7) + 1));
+  const lundiAuj = lundiDe(new Date(todayISO() + "T12:00"));
+  const idxAuj = ecartJours(depIso, isoDe(lundiAuj)) / 7;
+  const semaines = [];
+  for (let i = 0; i < nbSem; i++) {
+    const d = new Date(lundiDep.getFullYear(), lundiDep.getMonth(), lundiDep.getDate() + 7 * i, 12);
+    semaines.push({ iso: isoDe(d), lundi: d, ns: numeroSemaine(d) });
+  }
+  /* En-tête à deux niveaux : champs du projet en colonnes figées, puis
+     mois regroupant des semaines consécutives du même mois calendaire. */
+  let h = '<table class="mp-table"><thead><tr>';
+  h += '<th class="mp-n" rowspan="2">N°</th>';
+  h += '<th class="mp-projet" rowspan="2">Projets</th>';
+  h += '<th rowspan="2">Indicateurs</th>';
+  h += '<th rowspan="2">Saving<br>potentiel<br>(kg/an)</th>';
+  h += '<th rowspan="2">Saving<br>réalisé<br>à date (kg)</th>';
+  h += '<th rowspan="2">Saving<br>extrapolé<br>(kg/an)</th>';
+  h += '<th rowspan="2">Date de fin<br>de projet</th>';
+  h += '<th rowspan="2">Remarques</th>';
+  h += '<th rowspan="2">Pilote</th>';
+  h += '<th rowspan="2">Sponsor</th>';
+  h += '<th rowspan="2" class="mp-col-actions">Actions</th>';
+  let i = 0;
+  while (i < semaines.length) {
+    let j = i;
+    while (j + 1 < semaines.length && semaines[j + 1].lundi.getMonth() === semaines[i].lundi.getMonth() &&
+      semaines[j + 1].lundi.getFullYear() === semaines[i].lundi.getFullYear()) j++;
+    h += '<th class="mp-mois" colspan="' + (j - i + 1) + '">' + esc(mpMoisEtiquette(semaines[i].lundi)) + "</th>";
+    i = j + 1;
+  }
+  h += "</tr><tr>";
+  for (const s of semaines) h += '<th class="mp-semaine' + (idxAuj >= 0 && s.iso === isoDe(lundiAuj) ? " mp-auj" : "") + '">S' + s.ns + "</th>";
+  h += "</tr></thead><tbody>";
+  for (const p of liste) {
+    h += "<tr>";
+    h += '<td class="mp-n">' + esc(p.numero) + "</td>";
+    h += '<td class="mp-projet">' + esc(p.titre) + "</td>";
+    h += '<td class="mp-indicateur">' + esc(p.indicateur) + "</td>";
+    h += '<td class="mp-nb">' + esc(p.savingPot) + "</td>";
+    h += '<td class="mp-nb">' + esc(p.savingReal) + "</td>";
+    h += '<td class="mp-nb">' + esc(p.savingExt) + "</td>";
+    h += "<td>" + esc(p.dateFin) + "</td>";
+    h += '<td class="mp-remarques">' + esc(p.remarques) + "</td>";
+    h += "<td>" + esc(p.pilote) + "</td>";
+    h += "<td>" + esc(p.sponsor) + "</td>";
+    h += '<td class="mp-col-actions"><button class="btn-sec" data-op="edit" data-id="' + esc(p.id) + '">Modifier</button> <button class="btn-sec" data-op="suppr" data-id="' + esc(p.id) + '">Supprimer</button></td>';
+    /* Barre du projet : semaines couvertes de son début à sa fin (arrondi
+       au lundi), teinte de la cellule à la semaine courante. */
+    for (let k = 0; k < semaines.length; k++) {
+      const couverte = p.debut && p.fin && p.debut <= p.fin &&
+        k >= Math.round((lundiDe(new Date(p.debut + "T12:00")) - lundiDep) / 604800000) &&
+        k <= Math.round((lundiDe(new Date(p.fin + "T12:00")) - lundiDep) / 604800000);
+      h += '<td class="mp-cellule' + (k === idxAuj ? " mp-courante" : "") + '">' + (couverte ? '<span class="mp-barre st-' + p.statut + '"></span>' : "") + "</td>";
+    }
+    h += "</tr>";
+  }
+  h += "</tbody></table>";
+  cont.innerHTML = h;
 }
 
 /* ---------- Listes de suggestion ---------- */
@@ -1297,7 +1364,7 @@ function renduComplet() {
   rendreKanban();
   renduReunions();
   renduKpis();
-  renduRevues();
+  renduMasterplan();
   remplirDatalists();
   rendreSitesCouleurs();
   renduFaits();
@@ -1526,35 +1593,66 @@ async function supprimerKpi(id) {
   toast("Indicateur supprimé.");
 }
 
-/* ---------- Fenêtres Revue ---------- */
+/* ---------- Fenêtre Masterplan (v1.0.16) ---------- */
 
-function ouvrirRevue() {
-  $("f-rev-date").value = todayISO();
-  $("f-rev-checks").innerHTML = REVUE_POINTS.map((p, i) =>
-    '<div class="ligne-boutons coche-auto"><input type="checkbox" id="f-rev-c' + i + '" /><label for="f-rev-c' + i + '">' + esc(p) + "</label></div>"
-  ).join("");
-  $("f-rev-notes").value = "";
-  $("modal-revue").classList.add("open");
+let mpId = null;
+
+function ouvrirMp(id) {
+  mpId = id || null;
+  const p = id ? state.masterplan.find(x => x.id === id) : null;
+  $("f-mp-titre-fen").textContent = p ? "Modifier le projet" : "Nouveau projet";
+  $("f-mp-numero").value = p ? p.numero : "";
+  $("f-mp-titre").value = p ? p.titre : "";
+  $("f-mp-indicateur").value = p ? p.indicateur : "";
+  $("f-mp-saving-pot").value = p ? p.savingPot : "";
+  $("f-mp-saving-real").value = p ? p.savingReal : "";
+  $("f-mp-saving-ext").value = p ? p.savingExt : "";
+  $("f-mp-date-fin").value = p ? p.dateFin : "";
+  $("f-mp-pilote").value = p ? p.pilote : "";
+  $("f-mp-sponsor").value = p ? p.sponsor : "";
+  $("f-mp-debut").value = p ? p.debut : "";
+  $("f-mp-fin").value = p ? p.fin : "";
+  $("f-mp-statut").value = p && STATUTS[p.statut] ? p.statut : "a-faire";
+  $("f-mp-remarques").value = p ? p.remarques : "";
+  $("f-mp-supprimer").classList.toggle("cachee", !p);
+  $("modal-mp").classList.add("open");
 }
-function fermerRevue() { $("modal-revue").classList.remove("open"); }
-function enregistrerRevue() {
-  const date = val("f-rev-date") || todayISO();
-  const checks = REVUE_POINTS.map((p, i) => $("f-rev-c" + i) && $("f-rev-c" + i).checked);
-  const notes = val("f-rev-notes");
-  state.revues.push({ id: uid(), date: date, checks: checks, notes: notes });
-  fermerRevue();
+function fermerMp() {
+  $("modal-mp").classList.remove("open");
+  mpId = null;
+}
+function enregistrerMp() {
+  const titre = val("f-mp-titre").trim();
+  if (!titre) { toast("Renseignez le nom du projet."); return; }
+  let p;
+  if (mpId) p = state.masterplan.find(x => x.id === mpId);
+  else { p = { id: uid() }; state.masterplan.push(p); }
+  p.numero = val("f-mp-numero").trim();
+  p.titre = titre;
+  p.indicateur = val("f-mp-indicateur").trim();
+  p.savingPot = val("f-mp-saving-pot").trim();
+  p.savingReal = val("f-mp-saving-real").trim();
+  p.savingExt = val("f-mp-saving-ext").trim();
+  p.dateFin = val("f-mp-date-fin").trim();
+  p.pilote = val("f-mp-pilote").trim();
+  p.sponsor = val("f-mp-sponsor").trim();
+  p.debut = dateValide(val("f-mp-debut")) ? val("f-mp-debut") : "";
+  p.fin = dateValide(val("f-mp-fin")) ? val("f-mp-fin") : "";
+  p.statut = STATUTS[val("f-mp-statut")] ? val("f-mp-statut") : "a-faire";
+  p.remarques = val("f-mp-remarques").trim();
+  fermerMp();
   sauvegarder();
   renduComplet();
-  toast("Revue enregistrée.");
+  toast("Projet enregistré.");
 }
-async function supprimerRevue(id) {
-  const r = state.revues.find(x => x.id === id);
-  if (!r) return;
-  if (!(await confirmer("Supprimer la revue", "La revue du " + fmtDate(r.date) + " sera définitivement supprimée. Continuer ?"))) return;
-  state.revues = state.revues.filter(x => x.id !== id);
+async function supprimerMp(id) {
+  const p = state.masterplan.find(x => x.id === id);
+  if (!p) return;
+  if (!(await confirmer("Supprimer le projet", "« " + p.titre + " » sera définitivement supprimé du maître plan. Continuer ?"))) return;
+  state.masterplan = state.masterplan.filter(x => x.id !== id);
   sauvegarder();
   renduComplet();
-  toast("Revue supprimée.");
+  toast("Projet supprimé.");
 }
 
 /* ---------- Vue Faits marquants et bilan hebdomadaire (v1.0.8) ---------- */
@@ -1812,9 +1910,9 @@ function brancherEvenements() {
   document.addEventListener("keydown", e => {
     if (e.key !== "Escape") return;
     if (confirmReso) { cloturerConfirm(false); return; }
-    for (const id of ["modal-action", "modal-reunion", "modal-kpi", "modal-revue", "modal-fait", "modal-rapport"]) {
+    for (const id of ["modal-action", "modal-reunion", "modal-kpi", "modal-mp", "modal-fait", "modal-rapport"]) {
       const m = $(id);
-      if (m.classList.contains("open")) { if (id === "modal-action") actionId = null; if (id === "modal-reunion") reunionId = null; if (id === "modal-kpi") kpiId = null; if (id === "modal-fait") faitId = null; m.classList.remove("open"); return; }
+      if (m.classList.contains("open")) { if (id === "modal-action") actionId = null; if (id === "modal-reunion") reunionId = null; if (id === "modal-kpi") kpiId = null; if (id === "modal-mp") mpId = null; if (id === "modal-fait") faitId = null; m.classList.remove("open"); return; }
     }
     if ($("modal-reglages").classList.contains("open")) fermerReglages();
   });
@@ -1867,7 +1965,8 @@ function brancherEvenements() {
   $("kanban-ajout").onclick = () => ouvrirAction(null);
   $("reu-ajout").onclick = () => ouvrirReunion(null);
   $("kpi-ajout").onclick = () => ouvrirKpi(null);
-  $("rev-ajout").onclick = ouvrirRevue;
+  /* v1.0.16 : vue Masterplan : projets du maître plan CI. */
+  $("mp-ajout").onclick = () => ouvrirMp(null);
 
   /* v1.0.8 : vue Faits marquants et bilan hebdomadaire. */
   $("faits-ajout").onclick = () => ouvrirFait(null);
@@ -1893,7 +1992,6 @@ function brancherEvenements() {
     if (st) { basculerSousTache(st.dataset.id, Number(st.dataset.soustache)); return; }
     const b = boutonListe(e);
     if (!b) return;
-    if (b.id === "acc-revue-btn") { showVue("revues"); ouvrirRevue(); return; }
     if (b.dataset.op === "edit") ouvrirAction(b.dataset.id);
     else if (b.dataset.op === "fait") basculerFait(b.dataset.id);
     else if (b.dataset.op === "prio") basculerPrio(b.dataset.id);
@@ -1910,10 +2008,6 @@ function brancherEvenements() {
     else if (b.dataset.op === "prio") basculerPrio(b.dataset.id);
     else if (b.dataset.op === "archiver") archiverAction(b.dataset.id);
     else if (b.dataset.op === "suppr") supprimerAction(b.dataset.id);
-  });
-  $("acc-revue").addEventListener("click", e => {
-    const b = boutonListe(e);
-    if (b && b.id === "acc-revue-btn") { showVue("revues"); ouvrirRevue(); }
   });
   $("act-liste").addEventListener("click", async e => {
     const st = sousTacheCliquee(e);
@@ -1967,10 +2061,12 @@ function brancherEvenements() {
     if (b.dataset.op === "edit") ouvrirKpi(b.dataset.id);
     else if (b.dataset.op === "suppr") supprimerKpi(b.dataset.id);
   });
-  $("rev-liste").addEventListener("click", async e => {
+  /* v1.0.16 : délégué du tableau du maître plan (modifier, supprimer). */
+  $("mp-tableau").addEventListener("click", async e => {
     const b = boutonListe(e);
     if (!b) return;
-    if (b.dataset.op === "suppr") supprimerRevue(b.dataset.id);
+    if (b.dataset.op === "edit") ouvrirMp(b.dataset.id);
+    else if (b.dataset.op === "suppr") supprimerMp(b.dataset.id);
   });
 
   $("f-a-enregistrer").onclick = enregistrerAction;
@@ -1982,8 +2078,10 @@ function brancherEvenements() {
   $("f-k-enregistrer").onclick = enregistrerKpi;
   $("f-k-annuler").onclick = fermerKpi;
   $("f-k-supprimer").onclick = () => { const id = kpiId; fermerKpi(); supprimerKpi(id); };
-  $("f-rev-enregistrer").onclick = enregistrerRevue;
-  $("f-rev-annuler").onclick = fermerRevue;
+  $("f-mp-enregistrer").onclick = enregistrerMp;
+  $("f-mp-annuler").onclick = fermerMp;
+  $("f-mp-supprimer").onclick = () => { const id = mpId; fermerMp(); supprimerMp(id); };
+  $("modal-mp").addEventListener("click", e => { if (e.target.id === "modal-mp") fermerMp(); });
 
   for (const id of ["act-f-statut", "act-f-site", "act-f-resp"]) $(id).addEventListener("change", renduActions);
   $("act-f-texte").addEventListener("input", renduActions);
