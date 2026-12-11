@@ -1,5 +1,5 @@
-const CACHE = "notion-1.0.11";
-const NOTES = "Activité : le menu des faits marquants s'appelle désormais Activité (saisie et bilan hebdomadaire inchangés) ; Indicateurs : tableau de bord scorecard en tête de vue, une tuile par indicateur (dernière valeur en grand, tendance colorée, objectif et statut).";
+const CACHE = "notion-1.0.12";
+const NOTES = "Archive : la barre d'outils prend le visuel de Gestion des tâches (recherche élargie et listes déroulantes alignées sur une ligne flexible) ; CI : nouvelle vue entre Archive et IA, qui accueillera les outils CI.";
 const ASSETS = ["./", "./index.html", "./css/style.css", "./js/app.js", "./sw.js", "./manifest.webmanifest", "./icon.svg"];
 const CDN = /(^|\.)(cdn\.jsdelivr\.net|unpkg\.com|tessdata\.projectnaptha\.com)$/;
 
