@@ -230,6 +230,9 @@ input[type="date"], input[type="number"] { -webkit-appearance: none; appearance:
 .carte .notes { font-size: 13px; color: var(--muted); margin-top: 6px; white-space: pre-wrap; }
 .carte .actions-ligne { display: flex; gap: 6px; margin-top: 8px; flex-wrap: wrap; }
 .carte .actions-ligne .btn-sec { padding: 6px 12px; font-size: 12.5px; border-radius: 10px; }
+/* v1.0.14 : sélecteur de statut de la fiche active, standard de Gestion
+   des tâches : mini-sélecteur dans la ligne d'actions. */
+.carte .actions-ligne select { width: auto; flex: 0 0 auto; margin: 0; height: 32px; padding: 6px 10px; font-size: 12.5px; border-radius: 10px; }
 .carte .actions-ligne .btn-sec.actif { border-color: var(--accent); color: var(--accent); font-weight: 600; }
 
 /* ---------- Badges de statut et étiquettes ---------- */

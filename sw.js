@@ -1,5 +1,5 @@
-const CACHE = "notion-1.0.13";
-const NOTES = "CI : le menu CI s'appelle désormais Outils CI (vue inchangée, prête à accueillir les outils CI).";
+const CACHE = "notion-1.0.14";
+const NOTES = "Fiches : le statut d'une action se change en un geste depuis la fiche, sans ouvrir la fenêtre de modification.";
 const ASSETS = ["./", "./index.html", "./css/style.css", "./js/app.js", "./sw.js", "./manifest.webmanifest", "./icon.svg"];
 const CDN = /(^|\.)(cdn\.jsdelivr\.net|unpkg\.com|tessdata\.projectnaptha\.com)$/;
 
