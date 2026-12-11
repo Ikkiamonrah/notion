@@ -41,9 +41,15 @@
 /* v1.0.7 : vue Aujourd'hui, anti-redondance : une action portée en priorité
    du jour n'est plus répétée dans la liste des échéances immédiates (elle
    reste dans la vue Actions, sur le Gantt et dans le Kanban). */
+/* v1.0.8 : vue « Faits marquants » : consignation au fil de l'eau classée
+   par processus (1.1 à 1.8, standard du bilan hebdomadaire AIV), navigation
+   par semaine ISO, et consolidation d'un bilan hebdomadaire copiable :
+   faits de la semaine groupés par processus, derniers valeurs des
+   indicateurs, points d'attention (actions en retard ouvertes) et
+   priorités de la semaine suivante. */
 
 const APP = "Notion";
-const APPV = "1.0.7";
+const APPV = "1.0.8";
 const DATA_KEY = "notion-v1";
 const THEME_KEY = "notion-theme";
 const GH_KEY = "notion-gh";
@@ -56,6 +62,18 @@ const REVUE_POINTS = [
   "Relire les comptes rendus de la semaine",
   "Définir les priorités de la semaine",
   "Nettoyer les échéances dépassées"
+];
+/* v1.0.8 : sections de processus du bilan hebdomadaire, standard du rapport
+   hebdomadaire AIV (1.1 à 1.8) ; un fait marquant y est classé à la saisie. */
+const FAITS_SECTIONS = [
+  { id: "direction", num: "1.1", nom: "Processus Direction" },
+  { id: "qse", num: "1.2", nom: "Processus QSE" },
+  { id: "rh", num: "1.3", nom: "Processus RH" },
+  { id: "adv", num: "1.4", nom: "Processus ADV/Commerce" },
+  { id: "production", num: "1.5", nom: "Processus Production" },
+  { id: "logistique", num: "1.6", nom: "Processus Logistique" },
+  { id: "maintenance", num: "1.7", nom: "Processus Maintenance" },
+  { id: "si", num: "1.8", nom: "Processus SI" }
 ];
 const IA_SUGGESTIONS = [
   "Quelles actions sont en retard ?",
@@ -99,6 +117,25 @@ function isoDe(d) {
 function ecartJours(a, b) {
   return Math.round((new Date(b + "T12:00") - new Date(a + "T12:00")) / 86400000);
 }
+/* v1.0.8 : semaines ISO. Lundi de la semaine d'une date (à midi, à l'abri
+   des heures d'été) puis numéro de semaine ISO (S01 à S53). L'année ISO
+   d'une semaine est celle de son JEUDI : la semaine du lundi 29/12/2025
+   appartient bien à l'année 2026 (le 4 janvier en fait partie), le pivot
+   est le lundi de la semaine du 4 janvier de cette année ISO. */
+function lundiDe(d) {
+  const x = new Date(d.getFullYear(), d.getMonth(), d.getDate(), 12);
+  x.setDate(x.getDate() - ((x.getDay() + 6) % 7));
+  return x;
+}
+function anneeISO(lundi) {
+  const jeudi = new Date(lundi.getFullYear(), lundi.getMonth(), lundi.getDate() + 3, 12);
+  return jeudi.getFullYear();
+}
+function numeroSemaine(lundi) {
+  const cible = new Date(lundi.getFullYear(), lundi.getMonth(), lundi.getDate(), 12);
+  const pivot = lundiDe(new Date(anneeISO(cible), 0, 4, 12));
+  return 1 + Math.round((cible - pivot) / (7 * 86400000));
+}
 function dateLongue() {
   return new Date().toLocaleDateString("fr-FR", { weekday: "long", day: "numeric", month: "long", year: "numeric" });
 }
@@ -110,7 +147,7 @@ function fmtNombre(v) {
 
 /* ---------- État ---------- */
 
-let state = { actions: [], reunions: [], kpis: [], revues: [], sites: [] };
+let state = { actions: [], reunions: [], kpis: [], revues: [], sites: [], faits: [] };
 
 function etatDepuis(donnees) {
   const d = donnees && typeof donnees === "object" ? donnees : {};
@@ -128,7 +165,18 @@ function etatDepuis(donnees) {
        minuscules ; les sites sans personnalisation retombent sur la palette. */
     sites: Array.isArray(d.sites) ? d.sites.filter(s => s && typeof s === "object" &&
       typeof s.nom === "string" && s.nom.trim() && /^#[0-9a-fA-F]{6}$/.test(s.couleur || "")
-    ).map(s => ({ nom: s.nom.trim(), couleur: String(s.couleur).toLowerCase() })) : []
+    ).map(s => ({ nom: s.nom.trim(), couleur: String(s.couleur).toLowerCase() })) : [],
+    /* v1.0.8 : faits marquants : texte requis, date ISO valide, section
+       parmi les huit processus (sinon chaîne vide : le fait reste affiché
+       dans la section « Non classé » du bilan). */
+    faits: Array.isArray(d.faits) ? d.faits.filter(f => f && typeof f === "object" &&
+      typeof f.texte === "string" && f.texte.trim()
+    ).map(f => ({
+      id: typeof f.id === "string" && f.id ? f.id : uid(),
+      date: dateValide(f.date) ? f.date : "",
+      section: FAITS_SECTIONS.some(s => s.id === f.section) ? f.section : "",
+      texte: f.texte.trim()
+    })) : []
   };
 }
 
@@ -463,7 +511,7 @@ async function iaEnvoyer() {
 /* ---------- Navigation entre vues ---------- */
 
 let vueActive = "accueil";
-const VUES = ["accueil", "actions", "gantt", "kanban", "reunions", "kpis", "revues", "ia"];
+const VUES = ["accueil", "actions", "gantt", "kanban", "reunions", "kpis", "revues", "faits", "ia"];
 
 function showVue(v) {
   if (VUES.indexOf(v) === -1) v = "accueil";
@@ -1010,6 +1058,7 @@ function renduComplet() {
   renduRevues();
   remplirDatalists();
   rendreSitesCouleurs();
+  renduFaits();
 }
 
 /* ---------- Fenêtres Action ---------- */
@@ -1228,6 +1277,181 @@ async function supprimerRevue(id) {
   toast("Revue supprimée.");
 }
 
+/* ---------- Vue Faits marquants et bilan hebdomadaire (v1.0.8) ---------- */
+
+/* Semaine affichée dans la vue (lundi ISO) : la semaine en cours par
+   défaut, déplacée par les boutons de navigation. */
+let faitsLundi = lundiDe(new Date());
+
+function decalerFaits(semaines) {
+  const d = new Date(faitsLundi);
+  d.setDate(d.getDate() + semaines * 7);
+  faitsLundi = lundiDe(d);
+  renduFaits();
+}
+
+function faitsDeLaSemaine() {
+  const debut = isoDe(faitsLundi);
+  const fin = isoDe(new Date(faitsLundi.getFullYear(), faitsLundi.getMonth(), faitsLundi.getDate() + 6, 12));
+  return state.faits.filter(f => f.date && f.date >= debut && f.date <= fin);
+}
+
+function renduFaits() {
+  const deux = n => (n < 10 ? "0" : "") + n;
+  const ns = numeroSemaine(faitsLundi);
+  const fin = new Date(faitsLundi.getFullYear(), faitsLundi.getMonth(), faitsLundi.getDate() + 6, 12);
+  $("faits-titre").textContent = "S" + deux(ns) + " — du " + deux(faitsLundi.getDate()) + "/" + deux(faitsLundi.getMonth() + 1) +
+    " au " + deux(fin.getDate()) + "/" + deux(fin.getMonth() + 1);
+  const faits = faitsDeLaSemaine();
+  let html = "";
+  for (const s of FAITS_SECTIONS.concat([{ id: "", num: "—", nom: "Non classé" }])) {
+    const items = faits.filter(f => f.section === s.id);
+    if (!items.length && s.id === "") continue;
+    html += '<div class="faits-section"><b class="faits-section-titre">' + esc(s.num + " " + s.nom) + "</b>";
+    if (!items.length) {
+      html += '<p class="aide" style="margin:4px 0 0">Aucun fait marquant cette semaine.</p>';
+    } else {
+      html += items.map(f =>
+        '<div class="fait"><span class="fait-date">' + esc(fmtDate(f.date)) + '</span>' +
+        '<span class="fait-texte">' + esc(f.texte) + "</span>" +
+        '<span class="actions-ligne fait-boutons">' +
+        '<button class="btn-sec" data-op="edit" data-id="' + esc(f.id) + '">Modifier</button>' +
+        '<button class="btn-sec" data-op="suppr" data-id="' + esc(f.id) + '">Supprimer</button></span></div>'
+      ).join("");
+    }
+    html += "</div>";
+  }
+  if (!faits.length) {
+    html = '<div class="vue-vide"><b>Aucun fait marquant cette semaine</b>Consignez au fil de l\u2019eau les faits marquants : ils consolideront le bilan hebdomadaire en un geste.</div>' + html;
+  }
+  $("faits-liste").innerHTML = html;
+}
+
+/* ---------- Fenêtre Fait marquant ---------- */
+
+let faitId = null;
+
+function ouvrirFait(id) {
+  const f = id ? state.faits.find(x => x.id === id) : null;
+  faitId = f ? f.id : null;
+  $("f-f-titre-fen").textContent = f ? "Modifier le fait marquant" : "Nouveau fait marquant";
+  $("f-f-section").innerHTML = FAITS_SECTIONS.map(s =>
+    '<option value="' + esc(s.id) + '">' + esc(s.num + " " + s.nom) + "</option>").join("");
+  $("f-f-section").value = f ? (f.section || FAITS_SECTIONS[0].id) : "production";
+  $("f-f-date").value = f ? f.date || todayISO() : todayISO();
+  $("f-f-texte").value = f ? f.texte : "";
+  $("modal-fait").classList.add("open");
+  $("f-f-texte").focus();
+}
+function fermerFait() { $("modal-fait").classList.remove("open"); faitId = null; }
+
+function enregistrerFait() {
+  const texte = val("f-f-texte").trim();
+  if (!texte) { toast("Le fait marquant est requis : décrivez le fait, le chiffre ou l'événement."); return; }
+  const fait = {
+    id: faitId || uid(),
+    date: val("f-f-date") || todayISO(),
+    section: FAITS_SECTIONS.some(s => s.id === val("f-f-section")) ? val("f-f-section") : "",
+    texte: texte
+  };
+  if (faitId) {
+    const i = state.faits.findIndex(f => f.id === faitId);
+    if (i !== -1) state.faits[i] = fait; else state.faits.push(fait);
+  } else {
+    state.faits.push(fait);
+  }
+  /* La vue suit le fait enregistré : la semaine affichée passe à celle
+     de la date saisie si le fait tombe ailleurs. */
+  if (dateValide(fait.date)) faitsLundi = lundiDe(new Date(fait.date + "T12:00"));
+  fermerFait();
+  sauvegarder();
+  renduComplet();
+  toast("Fait marquant enregistré.");
+}
+
+async function supprimerFait(id) {
+  const f = state.faits.find(x => x.id === id);
+  if (!f) return;
+  if (!(await confirmer("Supprimer le fait marquant", "Le fait du " + esc(fmtDate(f.date || todayISO())) + " sera définitivement supprimé. Continuer ?"))) return;
+  state.faits = state.faits.filter(x => x.id !== id);
+  sauvegarder();
+  renduComplet();
+  toast("Fait marquant supprimé.");
+}
+
+/* ---------- Bilan hebdomadaire consolidé ---------- */
+
+/* Rapport texte de la semaine affichée : faits groupés par processus
+   (sections sans fait omises), indicateurs à leur dernière valeur, points
+   d'attention (actions en retard ouvertes) et priorités de la semaine
+   suivante. Standard du bilan hebdomadaire AIV. */
+function rapportFaits() {
+  const deux = n => (n < 10 ? "0" : "") + n;
+  const ns = numeroSemaine(faitsLundi);
+  const fin = new Date(faitsLundi.getFullYear(), faitsLundi.getMonth(), faitsLundi.getDate() + 6, 12);
+  const faits = faitsDeLaSemaine();
+  const auj = todayISO();
+  const lignes = [];
+  lignes.push("BILAN HEBDOMADAIRE — S" + deux(ns) + " " + anneeISO(faitsLundi) +
+    " (du " + deux(faitsLundi.getDate()) + "/" + deux(faitsLundi.getMonth() + 1) +
+    " au " + deux(fin.getDate()) + "/" + deux(fin.getMonth() + 1) + ")");
+  lignes.push("");
+  lignes.push("FAITS MARQUANTS ET INDICATEURS CLÉS");
+  if (!faits.length) lignes.push("(aucun fait marquant saisi cette semaine)");
+  for (const s of FAITS_SECTIONS) {
+    const items = faits.filter(f => f.section === s.id);
+    if (!items.length) continue;
+    lignes.push(s.num + " " + s.nom);
+    for (const f of items) lignes.push("- " + (f.date ? deux(+f.date.slice(8, 10)) + "/" + deux(+f.date.slice(5, 7)) + " : " : "") + f.texte);
+  }
+  const nonClasses = faits.filter(f => !f.section);
+  if (nonClasses.length) {
+    lignes.push("Divers");
+    for (const f of nonClasses) lignes.push("- " + (f.date ? deux(+f.date.slice(8, 10)) + "/" + deux(+f.date.slice(5, 7)) + " : " : "") + f.texte);
+  }
+  if (state.kpis.length) {
+    lignes.push("Indicateurs");
+    for (const k of state.kpis) {
+      const pts = (k.valeurs || []).slice().sort((a, b) => (a.date < b.date ? -1 : 1));
+      const der = pts[pts.length - 1];
+      lignes.push("- " + k.nom + " : " + (der ? fmtNombre(der.val) + (k.unite ? " " + k.unite : "") + " au " + fmtDate(der.date) : "aucune mesure") +
+        (k.objectif !== null && k.objectif !== undefined && k.objectif !== "" ? " (objectif " + fmtNombre(k.objectif) + (k.unite ? " " + k.unite : "") + ")" : ""));
+    }
+  }
+  const retards = state.actions.filter(a => a.statut !== "fait" && a.ech && a.ech < auj);
+  lignes.push("");
+  lignes.push("POINTS D'ATTENTION");
+  if (!retards.length) lignes.push("(aucune action en retard)");
+  for (const a of retards) lignes.push("- " + a.titre + " — échéance dépassée depuis le " + fmtDate(a.ech) + (a.site ? " (" + a.site + ")" : ""));
+  const prios = actionsTriees(state.actions.filter(a => a.statut !== "fait" && a.prio));
+  lignes.push("");
+  lignes.push("PRIORITÉS DE LA SEMAINE S+1");
+  if (!prios.length) lignes.push("(aucune priorité définie)");
+  for (const a of prios) {
+    let l = "- " + a.titre;
+    if (a.ech) l += " — échéance " + fmtDate(a.ech);
+    if (a.site) l += " (" + a.site + ")";
+    lignes.push(l);
+  }
+  return lignes.join("\n");
+}
+
+function ouvrirRapport() {
+  $("rap-texte").value = rapportFaits();
+  $("modal-rapport").classList.add("open");
+}
+
+async function copierRapport() {
+  const texte = $("rap-texte").value;
+  try {
+    await navigator.clipboard.writeText(texte);
+    toast("Rapport copié dans le presse-papiers.");
+  } catch (e) {
+    $("rap-texte").select();
+    toast("Copie automatique impossible : le texte est sélectionné, copiez-le manuellement.");
+  }
+}
+
 /* ---------- Fenêtre Réglages ---------- */
 
 function ouvrirReglages() {
@@ -1242,235 +1466,3 @@ function fermerReglages() {
   lireChampsIa();
   majNavIa();
   majIaMsg();
-  $("modal-reglages").classList.remove("open");
-}
-
-/* ---------- Carte « Mise à jour effectuée » ---------- */
-
-async function majCarte() {
-  let cible = "nouvelle version";
-  let notes = "Rechargez l'application pour appliquer la mise à jour.";
-  try {
-    const r = await fetch("sw.js?v=" + Date.now());
-    const t = await r.text();
-    const cache = /CACHE\s*=\s*"([^"]+)"/.exec(t);
-    if (cache) { const v = /([0-9]+\.[0-9]+\.[0-9]+)/.exec(cache[1]); if (v) cible = v[1]; }
-    const nt = /NOTES\s*=\s*"([^"]*)"/.exec(t);
-    if (nt) notes = nt[1];
-  } catch (e) { /* hors ligne : texte de repli */ }
-  $("upFrom").textContent = APPV;
-  $("upTo").textContent = cible;
-  $("upNotes").textContent = notes;
-  $("upCard").style.display = "flex";
-}
-
-/* ---------- Branchement des événements ---------- */
-
-function boutonListe(e) {
-  const b = e.target.closest ? e.target.closest("button[data-op]") : null;
-  return b;
-}
-
-function brancherEvenements() {
-  $("btn-reglages").onclick = ouvrirReglages;
-  $("btn-fermer-reglages").onclick = fermerReglages;
-  $("modal-reglages").addEventListener("click", e => { if (e.target.id === "modal-reglages") fermerReglages(); });
-
-  /* v1.0.6 : carte « Couleurs des sites » : la pastille suit en direct le
-     color-picker (les vues sont rafraîichies sans toucher à la carte en
-     cours d'utilisation), la validation (change) referme le cycle :
-     normalisation de la carte, enregistrement déjà fait, toast. */
-  $("sites-couleurs").addEventListener("input", e => {
-    const inp = e.target;
-    if (!inp || inp.type !== "color" || !inp.dataset.site) return;
-    if (!majCouleurSite(inp.dataset.site, inp.value)) return;
-    renduAccueil();
-    renduActions();
-    rendreGantt();
-    rendreKanban();
-    renduReunions();
-  });
-  $("sites-couleurs").addEventListener("change", e => {
-    const inp = e.target;
-    if (!inp || inp.type !== "color" || !inp.dataset.site) return;
-    if (!majCouleurSite(inp.dataset.site, inp.value)) return;
-    rendreSitesCouleurs();
-    toast("Couleur du site « " + inp.dataset.site + " » enregistrée.");
-  });
-
-  document.addEventListener("keydown", e => {
-    if (e.key !== "Escape") return;
-    if (confirmReso) { cloturerConfirm(false); return; }
-    for (const id of ["modal-action", "modal-reunion", "modal-kpi", "modal-revue"]) {
-      const m = $(id);
-      if (m.classList.contains("open")) { if (id === "modal-action") actionId = null; if (id === "modal-reunion") reunionId = null; if (id === "modal-kpi") kpiId = null; m.classList.remove("open"); return; }
-    }
-    if ($("modal-reglages").classList.contains("open")) fermerReglages();
-  });
-
-  for (const b of document.querySelectorAll("#choix-theme button")) {
-    b.onclick = () => { themeMode = b.dataset.themePref; localStorage.setItem(THEME_KEY, themeMode); appliquerTheme(); };
-  }
-  const mq = window.matchMedia("(prefers-color-scheme: light)");
-  mq.addEventListener("change", () => { if (themeMode === "system") appliquerTheme(); });
-
-  $("btn-ia-tester").onclick = iaTester;
-  $("ia-fournisseur").addEventListener("change", lireChampsIa);
-  $("ia-cle").addEventListener("change", lireChampsIa);
-
-  $("btn-export").onclick = exporterSauvegarde;
-  $("btn-import-btn").onclick = () => $("btn-import").click();
-  $("btn-import").addEventListener("change", ev => {
-    const f = ev.target.files && ev.target.files[0];
-    if (!f) return;
-    const rd = new FileReader();
-    rd.onload = () => { try { importerSauvegarde(String(rd.result)); } catch (e) { toast("Lecture du fichier impossible."); } ev.target.value = ""; };
-    rd.readAsText(f);
-  });
-
-  $("btn-gh-envoyer").onclick = () => ghEnvoyer(false);
-  $("btn-gh-recuperer").onclick = () => ghRecuperer(false);
-  for (const id of ["gh-proprio", "gh-depot", "gh-fichier", "gh-jeton", "gh-auto", "gh-sauvegarde-auto"]) {
-    $(id).addEventListener("change", lireChampsGh);
-  }
-
-  $("btn-raz").onclick = async () => {
-    if (!(await confirmer("Effacer toutes les données", "Toutes les données et réglages de cet appareil seront définitivement effacés. Continuer ?"))) return;
-    localStorage.removeItem(DATA_KEY);
-    localStorage.removeItem(GH_KEY);
-    etatDepuis(null);
-    sauvegarder();
-    renduComplet();
-    toast("Données effacées.");
-  };
-
-  $("confirm-ok").onclick = () => cloturerConfirm(true);
-  $("confirm-annuler").onclick = () => cloturerConfirm(false);
-  $("modal-confirm").addEventListener("click", e => { if (e.target.id === "modal-confirm") cloturerConfirm(false); });
-
-  for (const b of document.querySelectorAll("nav button")) b.onclick = () => showVue(b.dataset.vue);
-
-  $("acc-ajout").onclick = () => ouvrirAction(null);
-  $("act-ajout").onclick = () => ouvrirAction(null);
-  $("gantt-ajout").onclick = () => ouvrirAction(null);
-  $("kanban-ajout").onclick = () => ouvrirAction(null);
-  $("reu-ajout").onclick = () => ouvrirReunion(null);
-  $("kpi-ajout").onclick = () => ouvrirKpi(null);
-  $("rev-ajout").onclick = ouvrirRevue;
-
-  $("acc-prios").addEventListener("click", async e => {
-    const b = boutonListe(e);
-    if (!b) return;
-    if (b.id === "acc-revue-btn") { showVue("revues"); ouvrirRevue(); return; }
-    if (b.dataset.op === "edit") ouvrirAction(b.dataset.id);
-    else if (b.dataset.op === "fait") basculerFait(b.dataset.id);
-    else if (b.dataset.op === "prio") basculerPrio(b.dataset.id);
-    else if (b.dataset.op === "suppr") supprimerAction(b.dataset.id);
-  });
-  $("acc-echs").addEventListener("click", async e => {
-    const b = boutonListe(e);
-    if (!b) return;
-    if (b.dataset.op === "edit") ouvrirAction(b.dataset.id);
-    else if (b.dataset.op === "fait") basculerFait(b.dataset.id);
-    else if (b.dataset.op === "prio") basculerPrio(b.dataset.id);
-    else if (b.dataset.op === "suppr") supprimerAction(b.dataset.id);
-  });
-  $("acc-revue").addEventListener("click", e => {
-    const b = boutonListe(e);
-    if (b && b.id === "acc-revue-btn") { showVue("revues"); ouvrirRevue(); }
-  });
-  $("act-liste").addEventListener("click", async e => {
-    const b = boutonListe(e);
-    if (!b) return;
-    if (b.dataset.op === "edit") ouvrirAction(b.dataset.id);
-    else if (b.dataset.op === "fait") basculerFait(b.dataset.id);
-    else if (b.dataset.op === "prio") basculerPrio(b.dataset.id);
-    else if (b.dataset.op === "suppr") supprimerAction(b.dataset.id);
-  });
-  /* v1.0.5 : un appui sur une ligne du Gantt ouvre la modification. */
-  $("gantt").addEventListener("click", e => {
-    const ligne = e.target.closest ? e.target.closest(".gantt-ligne") : null;
-    if (ligne) ouvrirAction(ligne.getAttribute("data-id"));
-  });
-  /* v1.0.5 : planche du Kanban (appui bref, glissement, appui long). */
-  brancherKanban();
-  $("reu-liste").addEventListener("click", async e => {
-    const b = boutonListe(e);
-    if (!b) return;
-    if (b.dataset.op === "action") actionDepuisReunion(b.dataset.id);
-    else if (b.dataset.op === "edit") ouvrirReunion(b.dataset.id);
-    else if (b.dataset.op === "suppr") supprimerReunion(b.dataset.id);
-  });
-  $("kpi-liste").addEventListener("click", async e => {
-    const b = boutonListe(e);
-    if (!b) return;
-    if (b.dataset.op === "edit") ouvrirKpi(b.dataset.id);
-    else if (b.dataset.op === "suppr") supprimerKpi(b.dataset.id);
-  });
-  $("rev-liste").addEventListener("click", async e => {
-    const b = boutonListe(e);
-    if (!b) return;
-    if (b.dataset.op === "suppr") supprimerRevue(b.dataset.id);
-  });
-
-  $("f-a-enregistrer").onclick = enregistrerAction;
-  $("f-a-annuler").onclick = fermerAction;
-  $("f-a-supprimer").onclick = () => { const id = actionId; fermerAction(); supprimerAction(id); };
-  $("f-r-enregistrer").onclick = enregistrerReunion;
-  $("f-r-annuler").onclick = fermerReunion;
-  $("f-r-supprimer").onclick = () => { const id = reunionId; fermerReunion(); supprimerReunion(id); };
-  $("f-k-enregistrer").onclick = enregistrerKpi;
-  $("f-k-annuler").onclick = fermerKpi;
-  $("f-k-supprimer").onclick = () => { const id = kpiId; fermerKpi(); supprimerKpi(id); };
-  $("f-rev-enregistrer").onclick = enregistrerRevue;
-  $("f-rev-annuler").onclick = fermerRevue;
-
-  for (const id of ["act-f-statut", "act-f-site", "act-f-resp"]) $(id).addEventListener("change", renduActions);
-  $("act-f-texte").addEventListener("input", renduActions);
-
-  $("ia-envoyer").onclick = iaEnvoyer;
-  $("ia-input").addEventListener("keydown", e => { if (e.key === "Enter") iaEnvoyer(); });
-  $("ia-sugg").innerHTML = IA_SUGGESTIONS.map(s => "<button>" + esc(s) + "</button>").join("");
-  for (const b of document.querySelectorAll("#ia-sugg button")) b.onclick = () => { $("ia-input").value = b.textContent; iaEnvoyer(); };
-
-  $("upLater").onclick = () => { $("upCard").style.display = "none"; };
-  $("upBtn").onclick = () => location.reload();
-
-  window.addEventListener("online", () => { majEtatConnexion(); toast("Connexion rétablie."); });
-  window.addEventListener("offline", () => { majEtatConnexion(); toast("Connexion perdue. Les saisies restent enregistrées sur cet appareil."); });
-}
-
-/* ---------- Amorçage ---------- */
-
-chargerDonnees();
-appliquerTheme();
-brancherEvenements();
-renduComplet();
-majIaMsg();
-majNavIa();
-majEtatConnexion();
-$("pied").innerHTML = APP + " · version " + APPV + '<span id="pied-connexion" style="display:' + (navigator.onLine ? "none" : "inline") + '"> · hors ligne</span>';
-
-const paramsVue = new URLSearchParams(location.search).get("vue");
-if (paramsVue) showVue(paramsVue);
-
-/* Récupération automatique à l'ouverture si l'option est cochée. */
-(async () => {
-  try {
-    const c = ghConfig();
-    if (c.pullOpen && c.token) await ghRecuperer(true);
-  } catch (e) { /* silencieux */ }
-})();
-
-/* Service worker et carte de mise à jour. */
-if ("serviceWorker" in navigator && location.protocol === "https:") {
-  navigator.serviceWorker.register("sw.js?v=" + APPV).then(reg => {
-    reg.addEventListener("updatefound", () => {
-      const n = reg.installing;
-      if (!n) return;
-      n.addEventListener("statechange", () => {
-        if (n.state === "installed" && navigator.serviceWorker.controller) majCarte();
-      });
-    });
-  }).catch(() => {});
-}
