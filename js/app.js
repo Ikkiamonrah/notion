@@ -65,9 +65,13 @@
    scorecard : une tuile par indicateur avec la dernière valeur en grand,
    la tendance depuis le point précédent colorée selon le sens de
    l'objectif, l'objectif et le statut, au-dessus des fiches détaillées. */
+/* v1.0.12 : la barre d'outils de l'Archive prend le visuel de Gestion des
+   tâches (recherche élargie et listes déroulantes alignées sur une ligne
+   flexible) et une vue CI s'ajoute entre Archive et IA : elle est vide
+   pour l'instant et accueillera les outils CI au fil des mises à jour. */
 
 const APP = "Notion";
-const APPV = "1.0.11";
+const APPV = "1.0.12";
 const DATA_KEY = "notion-v1";
 const THEME_KEY = "notion-theme";
 const GH_KEY = "notion-gh";
@@ -535,7 +539,7 @@ async function iaEnvoyer() {
 /* ---------- Navigation entre vues ---------- */
 
 let vueActive = "accueil";
-const VUES = ["accueil", "actions", "gantt", "kanban", "reunions", "kpis", "revues", "faits", "archives", "ia"];
+const VUES = ["accueil", "actions", "gantt", "kanban", "reunions", "kpis", "revues", "faits", "archives", "ci", "ia"];
 
 function showVue(v) {
   if (VUES.indexOf(v) === -1) v = "accueil";
