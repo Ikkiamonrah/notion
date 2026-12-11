@@ -22,9 +22,17 @@
    contour, lignes et coche blancs conservés ; le contour supérieur de la
    carte est corrigé dans les icônes PNG (arête erronée à mi-hauteur du
    bandeau) et les icônes sont régénérées par le workflow. */
+/* v1.0.5 : vues Gantt et Kanban au standard de Gestion des tâches : les
+   actions ouvertes se tracent de leur début (champ facultatif « Début
+   (Gantt) », à défaut la date de création) jusqu'à leur échéance sur un
+   diagramme gradué par semaine avec trait du jour, et se répartissent
+   par statut sur une planche Kanban dont les fiches se déplacent d'une
+   colonne à l'autre en un appui long suivi d'un glissement ; un appui
+   sur une ligne du Gantt ou une fiche du Kanban ouvre la fenêtre
+   d'édition de l'action. */
 
 const APP = "Notion";
-const APPV = "1.0.4";
+const APPV = "1.0.5";
 const DATA_KEY = "notion-v1";
 const THEME_KEY = "notion-theme";
 const GH_KEY = "notion-gh";
@@ -60,6 +68,25 @@ function fmtDate(iso) {
   if (!iso) return "";
   const p = String(iso).split("-");
   return p.length === 3 ? p[2] + "/" + p[1] + "/" + p[0] : String(iso);
+}
+/* v1.0.5 : date AAAA-MM-JJ réellement existante (contrôle par
+   aller-retour : l'analyseur normalise « 2026-02-31 » en 3 mars). */
+function dateValide(e) {
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(String(e || ""))) return false;
+  const d = new Date(e + "T12:00");
+  return !isNaN(d.getTime()) &&
+    d.getFullYear() === parseInt(String(e).slice(0, 4), 10) &&
+    d.getMonth() + 1 === parseInt(String(e).slice(5, 7), 10) &&
+    d.getDate() === parseInt(String(e).slice(8, 10), 10);
+}
+/* v1.0.5 : date ISO d'un objet Date. */
+function isoDe(d) {
+  const deux = n => (n < 10 ? "0" : "") + n;
+  return d.getFullYear() + "-" + deux(d.getMonth() + 1) + "-" + deux(d.getDate());
+}
+/* v1.0.5 : écart en jours entiers entre deux dates ISO (b - a). */
+function ecartJours(a, b) {
+  return Math.round((new Date(b + "T12:00") - new Date(a + "T12:00")) / 86400000);
 }
 function dateLongue() {
   return new Date().toLocaleDateString("fr-FR", { weekday: "long", day: "numeric", month: "long", year: "numeric" });
@@ -419,7 +446,7 @@ async function iaEnvoyer() {
 /* ---------- Navigation entre vues ---------- */
 
 let vueActive = "accueil";
-const VUES = ["accueil", "actions", "reunions", "kpis", "revues", "ia"];
+const VUES = ["accueil", "actions", "gantt", "kanban", "reunions", "kpis", "revues", "ia"];
 
 function showVue(v) {
   if (VUES.indexOf(v) === -1) v = "accueil";
@@ -543,6 +570,268 @@ function renduActions() {
     '<div class="vue-vide"><b>Aucune action</b>Créez une action pour suivre un plan d\u2019action par site, secteur ou responsable.</div>';
 }
 
+/* ---------- Rendu : vue Gantt (v1.0.5) ---------- */
+
+/* Début effectif d'une action pour le Gantt : le champ facultatif
+   « début » s'il est renseigné, sinon la date de création. */
+function debutEffectif(a) {
+  if (dateValide(a.debut)) return a.debut;
+  return dateValide(a.cree) ? a.cree : todayISO();
+}
+
+/* Diagramme de Gantt : fenêtre du début effectif le plus tôt à
+   l'échéance (ou au début) le plus tardif, aujourd'hui compris, arrondie
+   aux semaines entières (lundi à dimanche) ; chaque action ouverte est
+   une ligne, barre du début à l'échéance colorée par son statut, point
+   si elle est sans échéance ; trait vertical à la date du jour. Le
+   titre et les dates de chaque action sont affichés en clair au-dessus
+   de sa barre ; un appui sur une ligne ouvre la fenêtre d'édition. */
+function rendreGantt() {
+  const cont = $("gantt");
+  const ouvertes = state.actions.filter(a => a.statut !== "fait");
+  if (!ouvertes.length) {
+    cont.innerHTML = '<p class="aide">Aucune action ouverte à afficher sur le Gantt.</p>';
+    cont.style.removeProperty("--semaines");
+    cont.style.removeProperty("--auj");
+    return;
+  }
+  const auj = todayISO();
+  let min = auj, max = auj;
+  const lignes = [];
+  for (const a of ouvertes) {
+    const d = debutEffectif(a);
+    const e = dateValide(a.ech) ? a.ech : "";
+    if (d < min) min = d;
+    if (d > max) max = d;
+    if (e > max) max = e;
+    lignes.push({ a, debut: d, fin: e });
+  }
+  /* Chronologique : du début le plus tôt au plus tard, puis par
+     échéance, puis par titre. */
+  lignes.sort((x, y) => {
+    if (x.debut !== y.debut) return x.debut < y.debut ? -1 : 1;
+    if (x.fin !== y.fin) return x.fin < y.fin ? -1 : 1;
+    return x.a.titre < y.a.titre ? -1 : 1;
+  });
+  /* Arrondi de la fenêtre aux semaines entières : lundi à dimanche. */
+  const dl = new Date(min + "T12:00");
+  dl.setDate(dl.getDate() - ((dl.getDay() + 6) % 7));
+  const dh = new Date(max + "T12:00");
+  dh.setDate(dh.getDate() + ((7 - dh.getDay()) % 7));
+  const j0 = isoDe(dl), j1 = isoDe(dh);
+  const jours = ecartJours(j0, j1) + 1;
+  const semaines = jours / 7;
+  const pct = iso => Math.round(ecartJours(j0, iso) / jours * 1000) / 10;
+  const jjmm = iso => iso.slice(8, 10) + "/" + iso.slice(5, 7);
+  let html = '<div class="gantt-semaines">';
+  for (let s = 0; s < semaines; s++) {
+    const lundi = new Date(dl.getTime() + s * 7 * 86400000);
+    html += '<div class="gantt-semaine">' + lundi.getDate() + "/" + (lundi.getMonth() + 1 < 10 ? "0" : "") + (lundi.getMonth() + 1) + "</div>";
+  }
+  html += "</div>";
+  for (const l of lignes) {
+    const gauche = Math.max(0, Math.min(100, pct(l.debut)));
+    const fin = l.fin && l.fin >= l.debut ? l.fin : "";
+    const st = STATUTS[l.a.statut] ? l.a.statut : "a-faire";
+    let barre;
+    if (fin) {
+      const largeur = Math.max(Math.round((ecartJours(j0, fin) + 1 - ecartJours(j0, l.debut)) / jours * 1000) / 10, 1);
+      barre = '<div class="gantt-barre st-' + st + '" style="left:' + gauche + "%;width:" + largeur + '%"></div>';
+    } else {
+      barre = '<div class="gantt-barre gantt-point st-' + st + '" style="left:' + gauche + '%"></div>';
+    }
+    const dates = fin ? jjmm(l.debut) + " → " + jjmm(fin) : "dès le " + jjmm(l.debut);
+    html +=
+      '<div class="gantt-ligne" data-id="' + esc(l.a.id) + '" title="' +
+        esc(l.a.titre) + (fin ? " · du " + jjmm(l.debut) + " au " + jjmm(fin) : " · sans échéance") + '">' +
+        '<div class="gantt-entete">' +
+          '<span class="gantt-texte">' + esc(l.a.titre) + "</span>" +
+          '<span class="gantt-dates">' + dates + "</span>" +
+        "</div>" +
+        '<div class="gantt-piste">' + barre + "</div>" +
+      "</div>";
+  }
+  cont.innerHTML = html;
+  cont.style.setProperty("--semaines", String(semaines));
+  cont.style.setProperty("--auj", (Math.round((ecartJours(j0, auj) + 0.5) / jours * 1000) / 10) + "%");
+}
+
+/* ---------- Rendu : vue Kanban (v1.0.5) ---------- */
+
+let kanbanGlisse = null;
+let kanbanBlocageClic = false;
+
+function statutsKanban() {
+  return Object.keys(STATUTS).map(id => ({ id: id, label: STATUTS[id] }));
+}
+
+function statutKanbanDe(a) {
+  return a.statut && STATUTS[a.statut] ? a.statut : "a-faire";
+}
+
+/* Fiche du Kanban : titre (étoile des priorités), badges (secteur,
+   échéance rouge si dépassée), ligne site et responsable. */
+function carteKanban(a) {
+  const t = todayISO();
+  const retard = a.ech && a.ech < t && a.statut !== "fait";
+  let h = '<div class="kanban-carte" data-id="' + esc(a.id) + '">';
+  h += '<div class="kanban-carte-titre">' + esc(a.titre) + (a.prio && a.statut !== "fait" ? ' <span class="prio">★</span>' : "") + "</div>";
+  h += '<div class="kanban-badges">';
+  if (a.secteur) h += '<span class="badge">' + esc(a.secteur) + "</span>";
+  if (a.ech) h += '<span class="badge' + (retard ? " ko" : "") + '">' + (retard ? "En retard : " : "Échéance : ") + esc(fmtDate(a.ech)) + "</span>";
+  h += "</div>";
+  const meta = [a.site, a.resp].filter(Boolean).join(" · ");
+  if (meta) h += '<div class="kanban-meta">' + esc(meta) + "</div>";
+  h += "</div>";
+  return h;
+}
+
+function rendreKanban() {
+  let html = "";
+  for (const s of statutsKanban()) {
+    const contenu = actionsTriees(state.actions.filter(a => statutKanbanDe(a) === s.id));
+    html +=
+      '<div class="kanban-colonne" data-statut="' + s.id + '">' +
+        '<div class="kanban-entete"><span class="kanban-titre">' + esc(s.label) + "</span>" +
+        '<span class="kanban-nombre">' + contenu.length + "</span></div>" +
+        '<div class="kanban-cartes">' + contenu.map(carteKanban).join("") + "</div>" +
+      "</div>";
+  }
+  $("kanban").innerHTML = html;
+}
+
+/* Colonne située sous le point (x, y) ; le fantôme porte
+   pointer-events: none et ne masque donc jamais la colonne. */
+function colonneKanban(x, y) {
+  const sous = document.elementFromPoint(x, y);
+  return (sous && sous.closest) ? sous.closest(".kanban-colonne") : null;
+}
+
+function deplacerKanban(id, statutCible) {
+  const a = state.actions.find(x => x.id === id);
+  if (!a || !STATUTS[statutCible] || a.statut === statutCible) return;
+  a.statut = statutCible;
+  sauvegarder();
+  renduComplet();
+  toast("Action déplacée vers « " + STATUTS[statutCible] + " ».");
+}
+
+function demarrerGlisseKanban(appui) {
+  const carte = appui.carte;
+  const rect = carte.getBoundingClientRect();
+  kanbanGlisse = {
+    id: appui.id,
+    carte: carte,
+    fantome: null,
+    dx: appui.x - rect.left,
+    dy: appui.y - rect.top,
+    colonneMarquee: null
+  };
+  carte.classList.add("prise");
+  const fantome = carte.cloneNode(true);
+  fantome.classList.remove("prise");
+  fantome.classList.add("fantome");
+  fantome.style.width = rect.width + "px";
+  document.body.appendChild(fantome);
+  kanbanGlisse.fantome = fantome;
+  animerFantomeKanban(appui.x, appui.y);
+  /* Petit retour tactile au décollage de la fiche. */
+  if (typeof navigator !== "undefined" && navigator.vibrate) {
+    try { navigator.vibrate(12); } catch (e) { /* vibration indisponible */ }
+  }
+}
+
+function animerFantomeKanban(x, y) {
+  if (!kanbanGlisse || !kanbanGlisse.fantome) return;
+  kanbanGlisse.fantome.style.left = (x - kanbanGlisse.dx) + "px";
+  kanbanGlisse.fantome.style.top = (y - kanbanGlisse.dy) + "px";
+}
+
+function marquerColonneKanban(colonne) {
+  if (!kanbanGlisse) return;
+  if (kanbanGlisse.colonneMarquee && kanbanGlisse.colonneMarquee !== colonne) {
+    kanbanGlisse.colonneMarquee.classList.remove("cible");
+  }
+  kanbanGlisse.colonneMarquee = colonne || null;
+  if (colonne) colonne.classList.add("cible");
+}
+
+function arreterGlisseKanban() {
+  if (!kanbanGlisse) return;
+  if (kanbanGlisse.carte) kanbanGlisse.carte.classList.remove("prise");
+  if (kanbanGlisse.fantome && kanbanGlisse.fantome.parentNode) {
+    kanbanGlisse.fantome.parentNode.removeChild(kanbanGlisse.fantome);
+  }
+  if (kanbanGlisse.colonneMarquee) kanbanGlisse.colonneMarquee.classList.remove("cible");
+  kanbanGlisse = null;
+}
+
+function brancherKanban() {
+  const zone = $("kanban");
+  let appui = null;
+  let minuterie = 0;
+
+  zone.addEventListener("pointerdown", e => {
+    if (kanbanGlisse) return;
+    if (e.button !== undefined && e.button !== 0) return;
+    const carte = e.target.closest ? e.target.closest(".kanban-carte") : null;
+    if (!carte) return;
+    appui = { carte: carte, id: carte.getAttribute("data-id"), x: e.clientX, y: e.clientY, bouge: false };
+    /* Appui long : la fiche se détache et suit le doigt ; un déplacement
+       avant l'échéance (défilement) annule le glissement. */
+    minuterie = setTimeout(() => {
+      if (appui && !appui.bouge) demarrerGlisseKanban(appui);
+    }, 260);
+  });
+
+  zone.addEventListener("pointermove", e => {
+    if (kanbanGlisse) {
+      animerFantomeKanban(e.clientX, e.clientY);
+      marquerColonneKanban(colonneKanban(e.clientX, e.clientY));
+      e.preventDefault();
+      return;
+    }
+    if (!appui) return;
+    const dx = e.clientX - appui.x;
+    const dy = e.clientY - appui.y;
+    if (dx * dx + dy * dy > 100) {
+      appui.bouge = true;
+      clearTimeout(minuterie);
+    }
+  });
+
+  document.addEventListener("pointerup", e => {
+    clearTimeout(minuterie);
+    if (!kanbanGlisse) { appui = null; return; }
+    const colonne = colonneKanban(e.clientX, e.clientY);
+    const id = kanbanGlisse.id;
+    arreterGlisseKanban();
+    appui = null;
+    /* Le relâchement qui suit un glissement ne doit pas ouvrir la
+       fenêtre d'édition : le prochain clic est neutralisé. */
+    kanbanBlocageClic = true;
+    setTimeout(() => { kanbanBlocageClic = false; }, 400);
+    if (colonne) deplacerKanban(id, colonne.getAttribute("data-statut"));
+  });
+
+  document.addEventListener("pointercancel", () => {
+    clearTimeout(minuterie);
+    arreterGlisseKanban();
+    appui = null;
+  });
+
+  /* Pendant le glissement, le défilement de la planche est suspendu. */
+  zone.addEventListener("touchmove", e => {
+    if (kanbanGlisse) e.preventDefault();
+  }, { passive: false });
+
+  zone.addEventListener("click", e => {
+    if (kanbanBlocageClic) { kanbanBlocageClic = false; return; }
+    const carte = e.target.closest ? e.target.closest(".kanban-carte") : null;
+    if (carte) ouvrirAction(carte.getAttribute("data-id"));
+  });
+}
+
 /* ---------- Rendu : vue Réunions ---------- */
 
 function renduReunions() {
@@ -626,6 +915,8 @@ function remplirDatalists() {
 function renduComplet() {
   renduAccueil();
   renduActions();
+  rendreGantt();
+  rendreKanban();
   renduReunions();
   renduKpis();
   renduRevues();
@@ -645,6 +936,7 @@ function ouvrirAction(id) {
   $("f-a-secteur").value = a ? a.secteur || "" : "";
   $("f-a-resp").value = a ? a.resp || "" : "";
   $("f-a-ech").value = a ? a.ech || "" : "";
+  $("f-a-debut").value = a ? a.debut || "" : "";
   $("f-a-statut").value = a && STATUTS[a.statut] ? a.statut : "a-faire";
   $("f-a-prio").checked = a ? !!a.prio : false;
   $("f-a-notes").value = a ? a.notes || "" : "";
@@ -666,6 +958,7 @@ function enregistrerAction() {
   a.secteur = val("f-a-secteur").trim();
   a.resp = val("f-a-resp").trim();
   a.ech = val("f-a-ech");
+  a.debut = val("f-a-debut");
   a.statut = STATUTS[val("f-a-statut")] ? val("f-a-statut") : "a-faire";
   a.prio = $("f-a-prio").checked;
   a.notes = val("f-a-notes");
@@ -947,6 +1240,8 @@ function brancherEvenements() {
 
   $("acc-ajout").onclick = () => ouvrirAction(null);
   $("act-ajout").onclick = () => ouvrirAction(null);
+  $("gantt-ajout").onclick = () => ouvrirAction(null);
+  $("kanban-ajout").onclick = () => ouvrirAction(null);
   $("reu-ajout").onclick = () => ouvrirReunion(null);
   $("kpi-ajout").onclick = () => ouvrirKpi(null);
   $("rev-ajout").onclick = ouvrirRevue;
@@ -980,6 +1275,13 @@ function brancherEvenements() {
     else if (b.dataset.op === "prio") basculerPrio(b.dataset.id);
     else if (b.dataset.op === "suppr") supprimerAction(b.dataset.id);
   });
+  /* v1.0.5 : un appui sur une ligne du Gantt ouvre la modification. */
+  $("gantt").addEventListener("click", e => {
+    const ligne = e.target.closest ? e.target.closest(".gantt-ligne") : null;
+    if (ligne) ouvrirAction(ligne.getAttribute("data-id"));
+  });
+  /* v1.0.5 : planche du Kanban (appui bref, glissement, appui long). */
+  brancherKanban();
   $("reu-liste").addEventListener("click", async e => {
     const b = boutonListe(e);
     if (!b) return;
