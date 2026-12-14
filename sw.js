@@ -1,5 +1,5 @@
-const CACHE = "notion-1.0.18";
-const NOTES = "Archive : au standard de Gestion des tâches, une action marquée « Fait » rejoint l'Archive (la colonne Fait du Kanban disparaît) et s'y rouvre par « Rouvrir » ; les actions déjà soldées y sont rattrapées.";
+const CACHE = "notion-1.0.19";
+const NOTES = "Récurrence : au standard de Gestion des tâches, une action peut être récurrente (chaque semaine, deux semaines, mois) ; soldée, elle crée son occurrence suivante, échéance décalée de la période, sous-tâches à refaire et récurrence propagée.";
 const ASSETS = ["./", "./index.html", "./css/style.css", "./js/app.js", "./sw.js", "./manifest.webmanifest", "./icon.svg"];
 const CDN = /(^|\.)(cdn\.jsdelivr\.net|unpkg\.com|tessdata\.projectnaptha\.com)$/;
 
