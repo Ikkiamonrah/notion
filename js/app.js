@@ -96,6 +96,12 @@
    « Fait » est archivée : elle rejoint l'Archive (date du jour),
    quitte les vues actives et s'y rouvre par « Rouvrir » ; les actions
    soldées d'avant le chantier sont rattrapées au chargement. */
+/* v1.0.20 : vue Actions : le bouton « + Ajouter une action » passe en
+   tête de vue (plus besoin de faire défiler jusqu'au bas de la liste),
+   les trois filtres tiennent sur une ligne et la recherche partage
+   la ligne du bouton d'ajout ; les vues Gantt et Kanban s'étendent
+   sur toute la largeur de page (colonnes du Kanban en largeur égale,
+   hors empilement portrait). */
 /* v1.0.19 : récurrence des actions au standard de Gestion des tâches :
    récurrence (chaque semaine, deux semaines, mois) choisie dans la
    fenêtre de l'action, badge ↻ sur les fiches actives, l'Archive et le
@@ -103,7 +109,7 @@
    active et à faire avec l'échéance décalée de la période, ses
    sous-tâches rendues à faire et la récurrence propagée. */
 const APP = "Notion";
-const APPV = "1.0.19";
+const APPV = "1.0.20";
 const DATA_KEY = "notion-v1";
 const THEME_KEY = "notion-theme";
 const GH_KEY = "notion-gh";
@@ -610,6 +616,10 @@ const VUES = ["accueil", "actions", "gantt", "kanban", "reunions", "kpis", "mast
 function showVue(v) {
   if (VUES.indexOf(v) === -1) v = "accueil";
   vueActive = v;
+  /* v1.0.20 : Gantt et Kanban occupent toute la largeur de page ; les
+     autres vues gardent la colonne de lecture. */
+  const m = document.querySelector("main");
+  if (m) m.classList.toggle("vue-large", v === "gantt" || v === "kanban");
   for (const s of document.querySelectorAll("main .vue")) s.classList.toggle("cachee", s.id !== "vue-" + v);
   for (const b of document.querySelectorAll("nav button")) b.classList.toggle("act", b.dataset.vue === v);
 }
