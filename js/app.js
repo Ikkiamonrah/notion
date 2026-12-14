@@ -96,14 +96,24 @@
    « Fait » est archivée : elle rejoint l'Archive (date du jour),
    quitte les vues actives et s'y rouvre par « Rouvrir » ; les actions
    soldées d'avant le chantier sont rattrapées au chargement. */
+/* v1.0.19 : récurrence des actions au standard de Gestion des tâches :
+   récurrence (chaque semaine, deux semaines, mois) choisie dans la
+   fenêtre de l'action, badge ↻ sur les fiches actives, l'Archive et le
+   Kanban, et occurrence suivante créée à la soldation : la copie repart
+   active et à faire avec l'échéance décalée de la période, ses
+   sous-tâches rendues à faire et la récurrence propagée. */
 const APP = "Notion";
-const APPV = "1.0.18";
+const APPV = "1.0.19";
 const DATA_KEY = "notion-v1";
 const THEME_KEY = "notion-theme";
 const GH_KEY = "notion-gh";
 const IA_KEY = "notion-ia";
 
 const STATUTS = { "a-faire": "À faire", "encours": "En cours", "attente": "En attente", "fait": "Fait" };
+/* v1.0.19 : récurrences au standard de Gestion des tâches, identifiants
+   repris à l'identique (hebdo, 2sem, mensuel) pour une conversion
+   future de la boucle Gestion des tâches → Notion. */
+const RECURRENCES = [{ id: "", label: "Sans récurrence", court: "" }, { id: "hebdo", label: "Chaque semaine", court: "semaine" }, { id: "2sem", label: "Toutes les deux semaines", court: "2 semaines" }, { id: "mensuel", label: "Chaque mois", court: "mois" }];
 /* v1.0.8 : sections de processus du bilan hebdomadaire, standard du rapport
    hebdomadaire AIV (1.1 à 1.8) ; un fait marquant y est classé à la saisie. */
 const FAITS_SECTIONS = [
@@ -203,6 +213,7 @@ function etatDepuis(donnees) {
       const b = Object.assign({}, a, {
         archivee: !!a.archivee,
         dateArchive: dateValide(a.dateArchive) ? a.dateArchive : "",
+        recurrence: (a.recurrence === "hebdo" || a.recurrence === "2sem" || a.recurrence === "mensuel") ? a.recurrence : "",
         sousTaches: (Array.isArray(a.sousTaches) ? a.sousTaches : []).map(s => ({
           t: String((s && s.t) || "").trim(), f: !!(s && s.f)
         })).filter(s => s.t)
@@ -712,6 +723,14 @@ function basculerSousTache(id, index) {
   renduComplet();
 }
 
+/* v1.0.19 : badge de récurrence au standard de Gestion des tâches ;
+   porté par les fiches actives, l'Archive et le Kanban. */
+function badgeRecurrence(a) {
+  const r = RECURRENCES.find(x => x.id === ((a && a.recurrence) || ""));
+  if (!r || !r.id) return "";
+  return '<span class="badge recurrence" title="Action récurrente : ' + r.label.toLowerCase() + '">↻ ' + r.court + "</span>";
+}
+
 function carteAction(a, compacte, archive) {
   const t = todayISO();
   /* v1.0.9 : une fiche archivée ne porte jamais l'accent du retard ni
@@ -727,6 +746,8 @@ function carteAction(a, compacte, archive) {
   if (morceaux.length) h += '<div class="meta">' + morceaux.join(" · ") + "</div>";
   h += '<div><span class="badge ' + esc(a.statut || "a-faire") + '">' + esc(STATUTS[a.statut] || a.statut || "À faire") + "</span>";
   if (a.ech) h += ' <span class="ech' + (retard ? " retard" : "") + '"> · ' + (retard ? "En retard : " : "Échéance : ") + esc(fmtDate(a.ech)) + "</span>";
+  /* v1.0.19 : badge de récurrence après l'échéance, actif et Archive. */
+  h += " " + badgeRecurrence(a);
   h += "</div>";
   if (a.notes) h += '<div class="notes">' + esc(a.notes) + "</div>";
   /* v1.0.9 : la date d'archivage est portée par la fiche, comme dans
@@ -1010,6 +1031,8 @@ function carteKanban(a) {
   const progression = progressionSousTaches(a);
   if (progression.total) h += '<span class="badge sous-taches-badge">' + progression.faites + "/" + progression.total + "</span>";
   if (a.ech) h += '<span class="badge' + (retard ? " ko" : "") + '">' + (retard ? "En retard : " : "Échéance : ") + esc(fmtDate(a.ech)) + "</span>";
+  /* v1.0.19 : badge de récurrence après l'échéance, comme sur la fiche. */
+  h += badgeRecurrence(a);
   h += "</div>";
   /* v1.0.6 : le site est précédé de sa pastille de couleur. */
   const morceaux = [];
@@ -1049,6 +1072,9 @@ function colonneKanban(x, y) {
 function deplacerKanban(id, statutCible) {
   const a = state.actions.find(x => x.id === id);
   if (!a || !STATUTS[statutCible] || a.statut === statutCible) return;
+  /* v1.0.19 : mener une fiche récurrente à « Fait » crée l'occurrence
+     suivante avant la soldation, au standard de Gestion des tâches. */
+  const occurrence = statutCible === "fait" && a.recurrence ? creerOccurrenceSuivante(a) : null;
   a.statut = statutCible;
   /* v1.0.18 : par sécurité, une fiche menée à « Fait » serait soldée et
      archivée ; la colonne n'existe plus sur la planche. */
@@ -1058,7 +1084,7 @@ function deplacerKanban(id, statutCible) {
   }
   sauvegarder();
   renduComplet();
-  toast("Action déplacée vers « " + STATUTS[statutCible] + " ».");
+  if (!occurrence) toast("Action déplacée vers « " + STATUTS[statutCible] + " ».");
 }
 
 function demarrerGlisseKanban(appui) {
@@ -1412,6 +1438,9 @@ function ouvrirAction(id) {
   $("f-a-resp").value = a ? a.resp || "" : "";
   $("f-a-ech").value = a ? a.ech || "" : "";
   $("f-a-debut").value = a ? a.debut || "" : "";
+  /* v1.0.19 : récurrence de l'action, au standard de Gestion des
+     tâches ; vide par défaut pour une action nouvelle. */
+  $("f-a-recurrence").value = a && RECURRENCES.some(r => r.id === a.recurrence) ? a.recurrence : "";
   $("f-a-statut").value = a && STATUTS[a.statut] ? a.statut : "a-faire";
   $("f-a-prio").checked = a ? !!a.prio : false;
   $("f-a-notes").value = a ? a.notes || "" : "";
@@ -1430,12 +1459,19 @@ function enregistrerAction() {
   let a;
   if (actionId) a = state.actions.find(x => x.id === actionId);
   else { a = { id: uid(), cree: todayISO() }; state.actions.push(a); }
+  /* v1.0.19 : l'occurrence suivante n'est créée que si l'action passe à
+     « Fait » à cet enregistrement ; une action déjà soldée en reste
+     là, au standard de Gestion des tâches. */
+  const etaitFait = a.statut === "fait";
   a.titre = titre;
   a.site = val("f-a-site").trim();
   a.secteur = val("f-a-secteur").trim();
   a.resp = val("f-a-resp").trim();
   a.ech = val("f-a-ech");
   a.debut = val("f-a-debut");
+  /* v1.0.19 : récurrence choisie dans la fenêtre, normalisée ;
+     identifiants au standard de Gestion des tâches. */
+  a.recurrence = RECURRENCES.some(r => r.id === val("f-a-recurrence")) ? val("f-a-recurrence") : "";
   a.statut = STATUTS[val("f-a-statut")] ? val("f-a-statut") : "a-faire";
   /* v1.0.18 : une action enregistrée « Fait » est archivée, standard de
      Gestion des tâches ; la date d'archivage absente prend la date du
@@ -1449,10 +1485,13 @@ function enregistrerAction() {
   /* v1.0.15 : sous-tâches lues « une par ligne », standard de Gestion des
      tâches ; une liste vidée dans la fenêtre retire les sous-tâches. */
   a.sousTaches = lireSousTaches(val("f-a-soustaches"));
+  /* v1.0.19 : solder une action récurrente crée l'occurrence suivante
+     avant la sauvegarde et le rendu. */
+  const occurrence = a.statut === "fait" && !etaitFait && a.recurrence ? creerOccurrenceSuivante(a) : null;
   fermerAction();
   sauvegarder();
   renduComplet();
-  toast("Action enregistrée.");
+  if (!occurrence) toast("Action enregistrée.");
 }
 async function supprimerAction(id) {
   const a = state.actions.find(x => x.id === id);
@@ -1462,6 +1501,42 @@ async function supprimerAction(id) {
   sauvegarder();
   renduComplet();
   toast("Action supprimée.");
+}
+/* v1.0.19 : occurrence suivante d'une action récurrente soldée, au
+   standard de Gestion des tâches : la copie repart active et à faire
+   avec l'échéance décalée de la période (sept jours, deux semaines ou
+   un mois) à partir de l'échéance soldée ou, à défaut, du jour ; ses
+   sous-tâches sont rendues à faire et la récurrence est propagée. */
+function creerOccurrenceSuivante(a) {
+  const r = RECURRENCES.find(x => x.id === a.recurrence);
+  if (!r || !r.id) return null;
+  const base = dateValide(a.ech) ? a.ech : todayISO();
+  const d = new Date(base + "T00:00:00Z");
+  let prochaine = "";
+  if (r.id === "hebdo") d.setUTCDate(d.getUTCDate() + 7);
+  else if (r.id === "2sem") d.setUTCDate(d.getUTCDate() + 14);
+  else if (r.id === "mensuel") d.setUTCMonth(d.getUTCMonth() + 1);
+  prochaine = d.toISOString().slice(0, 10);
+  const occurrence = {
+    id: uid(),
+    titre: a.titre,
+    site: a.site || "",
+    secteur: a.secteur || "",
+    resp: a.resp || "",
+    ech: prochaine,
+    debut: "",
+    statut: "a-faire",
+    prio: !!a.prio,
+    recurrence: a.recurrence,
+    notes: a.notes || "",
+    cree: todayISO(),
+    sousTaches: (Array.isArray(a.sousTaches) ? a.sousTaches : []).map(s => ({ t: s.t, f: false })),
+    archivee: false,
+    dateArchive: ""
+  };
+  state.actions.push(occurrence);
+  toast("Action récurrente (" + r.label.toLowerCase() + ") : occurrence suivante créée, échéance le " + fmtDate(prochaine) + ".");
+  return occurrence;
 }
 function basculerFait(id) {
   const a = state.actions.find(x => x.id === id);
@@ -1477,12 +1552,16 @@ function basculerFait(id) {
     renduComplet();
     toast("Action rouverte.");
   } else {
+    /* v1.0.19 : solder une action récurrente crée l'occurrence
+       suivante avant la mutation, au standard de Gestion des tâches ;
+       rouvrir n'engendre jamais d'occurrence. */
+    const occurrence = a.recurrence ? creerOccurrenceSuivante(a) : null;
     a.statut = "fait";
     a.archivee = true;
     a.dateArchive = todayISO();
     sauvegarder();
     renduComplet();
-    toast("Action soldée et archivée.");
+    if (!occurrence) toast("Action soldée et archivée.");
   }
 }
 function basculerPrio(id) {
@@ -1498,6 +1577,9 @@ function basculerPrio(id) {
 function changerStatut(id, statut) {
   const a = state.actions.find(x => x.id === id);
   if (!a || !STATUTS[statut] || a.statut === statut) return;
+  /* v1.0.19 : passer une action récurrente à « Fait » crée l'occurrence
+     suivante avant la mutation, au standard de Gestion des tâches. */
+  const occurrence = statut === "fait" && a.recurrence ? creerOccurrenceSuivante(a) : null;
   a.statut = statut;
   /* v1.0.18 : passer une action à « Fait » depuis le sélecteur la
      solde et l'archive, standard de Gestion des tâches. */
@@ -1507,7 +1589,7 @@ function changerStatut(id, statut) {
   }
   sauvegarder();
   renduComplet();
-  toast(statut === "fait" ? "Action soldée et archivée." : "Statut mis à jour : " + STATUTS[statut] + ".");
+  if (!occurrence) toast(statut === "fait" ? "Action soldée et archivée." : "Statut mis à jour : " + STATUTS[statut] + ".");
 }
 
 /* v1.0.9 : archivage au standard de Gestion des tâches : l'action quitte
