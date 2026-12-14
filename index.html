@@ -46,7 +46,10 @@
     <!-- Vue Actions -->
     <section class="vue cachee" id="vue-actions">
       <h2>Plans d'action</h2>
-      <div class="filtres">
+      <!-- v1.0.20 : barre en tête de vue : les trois filtres sur une
+           ligne, la recherche partage la ligne du bouton d'ajout
+           (plus besoin de faire défiler jusqu'au bas de la liste). -->
+      <div class="filtres filtres-actions">
         <select id="act-f-statut">
           <option value="tous">Tous les statuts</option>
           <option value="ouvertes">Ouvertes</option>
@@ -57,11 +60,9 @@
         <select id="act-f-site"><option value="">Tous les sites</option></select>
         <select id="act-f-resp"><option value="">Tous les responsables</option></select>
         <input type="text" id="act-f-texte" placeholder="Rechercher…" spellcheck="false" autocomplete="off" />
-      </div>
-      <div id="act-liste"></div>
-      <div class="ligne-boutons" style="margin-top:14px">
         <button id="act-ajout" class="btn-ajout btn-plein">+ Ajouter une action</button>
       </div>
+      <div id="act-liste"></div>
     </section>
 
     <!-- Vue Gantt -->

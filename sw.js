@@ -1,5 +1,5 @@
-const CACHE = "notion-1.0.19";
-const NOTES = "Récurrence : au standard de Gestion des tâches, une action peut être récurrente (chaque semaine, deux semaines, mois) ; soldée, elle crée son occurrence suivante, échéance décalée de la période, sous-tâches à refaire et récurrence propagée.";
+const CACHE = "notion-1.0.20";
+const NOTES = "Actions : le bouton d'ajout passe en tête de vue, les trois filtres tiennent sur une ligne et la recherche partage la ligne du bouton ; Gantt et Kanban occupent toute la largeur de page.";
 const ASSETS = ["./", "./index.html", "./css/style.css", "./js/app.js", "./sw.js", "./manifest.webmanifest", "./icon.svg"];
 const CDN = /(^|\.)(cdn\.jsdelivr\.net|unpkg\.com|tessdata\.projectnaptha\.com)$/;
 

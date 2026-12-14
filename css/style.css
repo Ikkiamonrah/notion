@@ -301,6 +301,28 @@ span.case.cochee::after { content: "✓"; color: #fff; font-size: 0.75em; font-w
 .filtres .plein { grid-column: 1 / -1; }
 .filtres select, .filtres input { padding: 9px 10px; font-size: 13.5px; }
 
+/* ---------- v1.0.20 : barre des plans d'action, vues pleine largeur ---------- */
+
+/* Vue Actions : les trois filtres tiennent sur une ligne, la recherche
+   partage la ligne du bouton d'ajout, en tête de vue ; sur smartphone
+   étroit, les filtres se replient sur deux colonnes et la recherche
+   reste accouplée au bouton d'ajout. */
+.filtres.filtres-actions { grid-template-columns: repeat(3, 1fr); }
+.filtres-actions input[type="text"] { grid-column: span 2; }
+.filtres-actions .btn-ajout { grid-column: span 1; }
+@media (max-width: 620px) {
+  .filtres.filtres-actions { grid-template-columns: 1fr 1fr; }
+  .filtres-actions #act-f-resp { grid-column: 1 / -1; }
+  .filtres-actions input[type="text"] { grid-column: auto; }
+}
+
+/* Gantt et Kanban occupent toute la largeur de page ; hors empilement
+   portrait du Kanban, les colonnes s'étirent à largeur égale. */
+main.vue-large { max-width: none; }
+@media (orientation: landscape), (min-width: 1100px) {
+  main.vue-large .kanban-colonne { flex: 1 1 0; max-width: none; }
+}
+
 /* ---------- Formulaire ---------- */
 .grille-form { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
 .grille-form .plein { grid-column: 1 / -1; }
