@@ -96,6 +96,12 @@
    « Fait » est archivée : elle rejoint l'Archive (date du jour),
    quitte les vues actives et s'y rouvre par « Rouvrir » ; les actions
    soldées d'avant le chantier sont rattrapées au chargement. */
+/* v1.0.23 : Outils CI : les feuilles du « 5 pourquoi » et du « SWOT »
+   sont désormais SAUVEGARDÉES dans les données (clé ci, reprises par
+   l'export JSON et la synchronisation GitHub) et restaurées à
+   l'ouverture de chaque outil ; la vue Outils CI occupe toute la
+   largeur de page et, en paysage, les fenêtres des outils
+   s'élargissent pour mieux utiliser la zone disponible. */
 /* v1.0.22 : Outils CI : deuxième outil, le « SWOT » — une tuile ouvre
    la matrice 2×2 au format de la trame AIV (Strengths/Forces en haut
    à gauche, Weaknesses/Faiblesses en haut à droite,
@@ -121,7 +127,7 @@
    active et à faire avec l'échéance décalée de la période, ses
    sous-tâches rendues à faire et la récurrence propagée. */
 const APP = "Notion";
-const APPV = "1.0.22";
+const APPV = "1.0.23";
 const DATA_KEY = "notion-v1";
 const THEME_KEY = "notion-theme";
 const GH_KEY = "notion-gh";
@@ -216,7 +222,29 @@ function fmtNombre(v) {
 
 /* ---------- État ---------- */
 
-let state = { actions: [], reunions: [], kpis: [], masterplan: [], sites: [], faits: [] };
+/* v1.0.23 : feuilles des outils CI conservées dans les données.
+   Champs des deux feuilles, dans l'ordre de saisie ; l'identifiant du
+   champ du DOM se compose en préfixant « f-5p- » ou « f-sw- ». */
+const CI_5P_CHAMPS = ["probleme", "q1", "q2", "q3", "q4", "q5", "action"];
+const CI_SWOT_CHAMPS = ["perimetre", "forces", "faiblesses", "opportunites", "menaces"];
+
+/* Normalisation : textes libres repris tels quels (les quadrants du
+   SWOT gardent leurs lignes, les textes ne sont PAS trimés), absents
+   ou illisibles = chaînes vides ; les feuilles survivent ainsi au
+   rechargement, à l'export JSON et à la synchronisation GitHub. */
+function normaliserCi(c) {
+  const s = (o, k) => String((o && typeof o === "object" && o[k]) || "");
+  const cinq = (c && typeof c === "object" && c["5p"]) || {};
+  const swot = (c && typeof c === "object" && c.swot) || {};
+  const lire = (champs, o) => {
+    const r = {};
+    champs.forEach(k => { r[k] = s(o, k); });
+    return r;
+  };
+  return { "5p": lire(CI_5P_CHAMPS, cinq), swot: lire(CI_SWOT_CHAMPS, swot) };
+}
+
+let state = { actions: [], reunions: [], kpis: [], masterplan: [], sites: [], faits: [], ci: normaliserCi() };
 
 function etatDepuis(donnees) {
   const d = donnees && typeof donnees === "object" ? donnees : {};
@@ -286,7 +314,8 @@ function etatDepuis(donnees) {
       date: dateValide(f.date) ? f.date : "",
       section: FAITS_SECTIONS.some(s => s.id === f.section) ? f.section : "",
       texte: f.texte.trim()
-    })) : []
+    })) : [],
+    ci: normaliserCi(d.ci)
   };
 }
 
@@ -629,9 +658,11 @@ function showVue(v) {
   if (VUES.indexOf(v) === -1) v = "accueil";
   vueActive = v;
   /* v1.0.20 : Gantt et Kanban occupent toute la largeur de page ; les
-     autres vues gardent la colonne de lecture. */
+     autres vues gardent la colonne de lecture. v1.0.23 : la vue
+     Outils CI occupe toute la largeur aussi (les tuiles s'étirent,
+     la zone disponible est mieux utilisée en paysage). */
   const m = document.querySelector("main");
-  if (m) m.classList.toggle("vue-large", v === "gantt" || v === "kanban");
+  if (m) m.classList.toggle("vue-large", v === "gantt" || v === "kanban" || v === "ci");
   for (const s of document.querySelectorAll("main .vue")) s.classList.toggle("cachee", s.id !== "vue-" + v);
   for (const b of document.querySelectorAll("nav button")) b.classList.toggle("act", b.dataset.vue === v);
 }
@@ -1995,12 +2026,23 @@ async function copierRapport() {
 /* Feuille « 5 pourquoi » : décrire le problème constaté, remonter la
    chaîne des causes par cinq « pourquoi », puis poser l'action
    corrective sur la cause racine. La feuille se copie dans le
-   presse-papiers (standard du bilan hebdomadaire) ; les champs
-   gardent leur contenu le temps de la session, rien n'est écrit dans
-   les données. */
+   presse-papiers (standard du bilan hebdomadaire) ; depuis la v1.0.23
+   elle est SAUVEGARDÉE dans les données (clé ci) et restaurée à
+   l'ouverture, chaque saisie enregistre aussitôt. */
 const CI_5P_NIVEAUX = 5;
 
+/* v1.0.23 : restauration de la feuille sauvegardée dans les champs. */
+function ecrireCi5p() {
+  CI_5P_CHAMPS.forEach(k => { $("f-5p-" + k).value = state.ci["5p"][k]; });
+}
+/* v1.0.23 : lecture des champs vers les données puis sauvegarde. */
+function lireCi5p() {
+  CI_5P_CHAMPS.forEach(k => { state.ci["5p"][k] = val("f-5p-" + k); });
+  sauvegarder();
+}
+
 function ouvrirCi5p() {
+  ecrireCi5p();
   $("modal-ci-5p").classList.add("open");
   $("f-5p-probleme").focus();
 }
@@ -2035,8 +2077,9 @@ async function copierCi5p() {
    Opportunities/Opportunités en bas à gauche, Threats/Menaces en bas
    à droite ; en-têtes bilingues, liserés bleu, vert et orange,
    Faiblesses neutre. Un périmètre, un quadrant à renseigner par
-   lignes ; la feuille se copie dans le presse-papiers, rien n'est
-   écrit dans les données. */
+   lignes ; la feuille se copie dans le presse-papiers et, depuis la
+   v1.0.23, elle est SAUVEGARDÉE dans les données (clé ci) et
+   restaurée à l'ouverture, chaque saisie enregistre aussitôt. */
 const CI_SWOT_QUADRANTS = [
   { id: "forces", en: "Strengths", fr: "Forces" },
   { id: "faiblesses", en: "Weaknesses", fr: "Faiblesses" },
@@ -2044,7 +2087,18 @@ const CI_SWOT_QUADRANTS = [
   { id: "menaces", en: "Threats", fr: "Menaces" }
 ];
 
+/* v1.0.23 : restauration de la feuille sauvegardée dans les champs. */
+function ecrireCiSwot() {
+  CI_SWOT_CHAMPS.forEach(k => { $("f-sw-" + k).value = state.ci.swot[k]; });
+}
+/* v1.0.23 : lecture des champs vers les données puis sauvegarde. */
+function lireCiSwot() {
+  CI_SWOT_CHAMPS.forEach(k => { state.ci.swot[k] = val("f-sw-" + k); });
+  sauvegarder();
+}
+
 function ouvrirCiSwot() {
+  ecrireCiSwot();
   $("modal-ci-swot").classList.add("open");
   $("f-sw-perimetre").focus();
 }
@@ -2343,6 +2397,11 @@ function brancherEvenements() {
   $("f-sw-copier").onclick = copierCiSwot;
   $("f-sw-fermer").onclick = fermerCiSwot;
   $("modal-ci-swot").addEventListener("click", e => { if (e.target.id === "modal-ci-swot") fermerCiSwot(); });
+  /* v1.0.23 : les feuilles des outils CI sont sauvegardées à chaque
+     saisie (clé ci des données) et restaurées à l'ouverture de
+     l'outil. */
+  for (const k of CI_5P_CHAMPS) $("f-5p-" + k).addEventListener("input", lireCi5p);
+  for (const k of CI_SWOT_CHAMPS) $("f-sw-" + k).addEventListener("input", lireCiSwot);
   $("modal-mp").addEventListener("click", e => { if (e.target.id === "modal-mp") fermerMp(); });
 
   for (const id of ["act-f-statut", "act-f-site", "act-f-resp"]) $(id).addEventListener("change", renduActions);
