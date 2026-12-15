@@ -96,6 +96,10 @@
    « Fait » est archivée : elle rejoint l'Archive (date du jour),
    quitte les vues actives et s'y rouvre par « Rouvrir » ; les actions
    soldées d'avant le chantier sont rattrapées au chargement. */
+/* v1.0.30 : correction smartphone — en portrait étroit, les cinq
+   boutons de la fenêtre de réunion se replient sur deux rangées
+   compactes, libellés entiers (la ligne unique reste la règle sur
+   écran plus large). */
 /* v1.0.29 : vue Aujourd'hui : le bouton « + Ajouter une action »
    monte en tête de vue, à droite des compteurs, légèrement
    compressés pour lui laisser la place ; le bouton du bas de la vue
@@ -165,7 +169,7 @@
    active et à faire avec l'échéance décalée de la période, ses
    sous-tâches rendues à faire et la récurrence propagée. */
 const APP = "Notion";
-const APPV = "1.0.29";
+const APPV = "1.0.30";
 const DATA_KEY = "notion-v1";
 const THEME_KEY = "notion-theme";
 const GH_KEY = "notion-gh";
