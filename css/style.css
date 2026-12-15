@@ -616,7 +616,8 @@ main.vue-large { max-width: none; }
 }
 
 /* ---------- v1.0.24 : pleine largeur en paysage, fiches cliquables,
-   portrait compressé, réunions compressées, trames CI ---------- */
+   portrait compressé, trames CI ; v1.0.25 : fiches de comptes rendus
+   détaillées ---------- */
 
 /* En paysage, toutes les vues occupent la pleine largeur de page et les
    fenêtres d'édition d'une action, d'une réunion et du maître plan
@@ -638,18 +639,25 @@ main.vue-large { max-width: none; }
    compactes) : la hauteur consommée par chaque fiche est compressée et
    les défilements se raccourcissent. */
 @media (orientation: portrait) and (max-width: 620px) {
-  .carte.cliquable:not(.reu-ligne) { display: flex; align-items: flex-start; gap: 10px; }
-  .carte.cliquable:not(.reu-ligne) .carte-corps { flex: 1 1 auto; min-width: 0; }
-  .carte.cliquable:not(.reu-ligne) .actions-ligne { flex: 0 0 auto; display: grid; grid-template-columns: repeat(2, auto);
+  .carte.cliquable:not(.reu-carte) { display: flex; align-items: flex-start; gap: 10px; }
+  .carte.cliquable:not(.reu-carte) .carte-corps { flex: 1 1 auto; min-width: 0; }
+  .carte.cliquable:not(.reu-carte) .actions-ligne { flex: 0 0 auto; display: grid; grid-template-columns: repeat(2, auto);
     gap: 5px; margin: 0; align-items: start; justify-content: end; }
-  .carte.cliquable:not(.reu-ligne) .actions-ligne .btn-sec { padding: 5px 9px; font-size: 11.5px; border-radius: 8px; white-space: nowrap; }
-  .carte.cliquable:not(.reu-ligne) .actions-ligne select { height: 28px; padding: 4px 6px; font-size: 11.5px; border-radius: 8px; }
+  .carte.cliquable:not(.reu-carte) .actions-ligne .btn-sec { padding: 5px 9px; font-size: 11.5px; border-radius: 8px; white-space: nowrap; }
+  .carte.cliquable:not(.reu-carte) .actions-ligne select { height: 28px; padding: 4px 6px; font-size: 11.5px; border-radius: 8px; }
 }
 
-/* Liste des comptes rendus compressée : une ligne cliquable par réunion,
-   titre et date seuls. */
-.reu-ligne { display: flex; align-items: baseline; padding: 10px 14px; }
-.reu-ligne .titre { font-size: 14px; }
+/* v1.0.25 : fiche détaillée des comptes rendus enregistrés : titre et
+   date en tête, site et participants en méta, puis le contenu du
+   compte rendu et des décisions (trois lignes affichées chacun, texte
+   complet dans la fenêtre ouverte par un appui). */
+.reu-entete { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
+.reu-entete .titre { font-size: 14px; }
+.reu-entete .ech { font-size: 12px; color: var(--muted); white-space: nowrap; }
+.reu-bloc { margin-top: 8px; }
+.reu-etiquette { display: block; font-size: 10.5px; letter-spacing: .4px; text-transform: uppercase; color: var(--muted); margin-bottom: 2px; }
+.reu-texte { margin: 0; font-size: 13px; line-height: 1.45; white-space: pre-line; overflow: hidden;
+  display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; line-clamp: 3; }
 
 /* Trames enregistrées des outils CI : une ligne par trame sous les
    boutons de la fenêtre, un appui charge la trame. */

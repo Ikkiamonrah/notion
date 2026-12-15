@@ -367,13 +367,16 @@
           <label for="f-r-participants">Participants</label>
           <input type="text" id="f-r-participants" placeholder="Noms séparés par des virgules" spellcheck="false" autocomplete="off" />
         </div>
+        <!-- v1.0.25 : champs élargis : le compte rendu et les décisions
+             tiennent plus de données d'un seul regard (huit et quatre
+             lignes) ; la fiche de liste affiche leur contenu (app.js). -->
         <div class="plein">
           <label for="f-r-notes">Compte rendu</label>
-          <textarea id="f-r-notes" placeholder="Points abordés, informations utiles…"></textarea>
+          <textarea id="f-r-notes" rows="8" placeholder="Points abordés, informations utiles…"></textarea>
         </div>
         <div class="plein">
           <label for="f-r-decisions">Décisions</label>
-          <textarea id="f-r-decisions" placeholder="Décisions prises, une par ligne…"></textarea>
+          <textarea id="f-r-decisions" rows="4" placeholder="Décisions prises, une par ligne…"></textarea>
         </div>
       </div>
       <!-- v1.0.24 : retranscription automatique des notes brutes par l'IA
