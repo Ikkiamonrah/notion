@@ -29,18 +29,21 @@
     <!-- Vue Aujourd'hui -->
     <section class="vue" id="vue-accueil">
       <h2 id="acc-date">Aujourd'hui</h2>
-      <div class="stats-mini">
-        <div><b id="mini-ouvertes">0</b><span>Actions ouvertes</span></div>
-        <div><b id="mini-retard">0</b><span>En retard</span></div>
-        <div><b id="mini-prios">0</b><span>Priorités</span></div>
+      <!-- v1.0.29 : le bouton d'ajout d'une action monte en tête de
+           vue, à droite des compteurs, légèrement compressés pour lui
+           laisser la place (le bouton du bas de la vue disparaît). -->
+      <div class="acc-tete">
+        <div class="stats-mini">
+          <div><b id="mini-ouvertes">0</b><span>Actions ouvertes</span></div>
+          <div><b id="mini-retard">0</b><span>En retard</span></div>
+          <div><b id="mini-prios">0</b><span>Priorités</span></div>
+        </div>
+        <button id="acc-ajout" class="btn-ajout">+ Ajouter une action</button>
       </div>
       <p class="section-titre">Priorités du jour</p>
       <div id="acc-prios"></div>
       <p class="section-titre">Échéances</p>
       <div id="acc-echs"></div>
-      <div class="ligne-boutons" style="margin-top:14px">
-        <button id="acc-ajout" class="btn-ajout btn-plein">+ Ajouter une action</button>
-      </div>
     </section>
 
     <!-- Vue Actions -->

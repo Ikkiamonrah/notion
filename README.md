@@ -6,7 +6,7 @@ Application web progressive (PWA) de pilotage du quotidien professionnel : prior
 
 ## Fonctionnalités
 
-- Vue Aujourd'hui : date du jour, compteurs (actions ouvertes, en retard, priorités), priorités du jour et échéances immédiates avec mise en avant des retards, sans répétition d'une action déjà affichée en priorité
+- Vue Aujourd'hui : date du jour, bouton d'ajout d'une action en tête de vue à droite des compteurs (légèrement compressés), compteurs (actions ouvertes, en retard, priorités), priorités du jour et échéances immédiates avec mise en avant des retards, sans répétition d'une action déjà affichée en priorité
 - Plans d'action : barre en tête de vue (les trois filtres sur une ligne, la recherche partage la ligne du bouton d'ajout, plus besoin de faire défiler pour ajouter), fiche complète (titre, site, secteur, responsable, statut, récurrence, début du Gantt et échéance sur la même ligne, priorité du jour, notes, sous-tâches cochables saisies une par ligne), fenêtre de saisie élargie en paysage, fiches cliquables (un appui hors boutons ouvre la fenêtre de modification), boutons des fiches à droite en portrait étroit (corps à gauche, hauteur compressée, défilements raccourcis), filtres par statut, site, responsable et recherche libre, tri automatique (retards d'abord, puis priorités, puis échéances croissantes), statut modifiable en un geste depuis la fiche, récurrence au standard de Gestion des tâches (chaque semaine, deux semaines, mois ; badge sur la fiche et le Kanban, occurrence suivante créée à la soldation), soldation en un geste (l'action soldée rejoint l'Archive), statut « Annulé » à la création et à l'édition (une action annulée rejoint l'Archive avec la date du jour, sans créer d'occurrence, et se rouvre depuis l'Archive), réouverture depuis l'Archive
 - Gantt : actions ouvertes tracées de leur date de début (à défaut, leur date de création) jusqu'à leur échéance, graduées par semaine avec trait du jour, titre et dates en clair au-dessus de chaque barre, un appui sur une ligne ouvre la fiche, la vue occupe toute la largeur de page
 - Kanban : actions ouvertes réparties en colonnes par statut (à faire, en cours, en attente) étirées à la pleine largeur de page, fiches déplaçables d'une colonne à l'autre en un appui long suivi d'un glissement (le statut est mis à jour), un appui sur une fiche ouvre la fiche, filtres rapides par priorité du jour et par échéance (dépassée, aujourd'hui, sous 7 jours, sans échéance) appliqués à toutes les colonnes, les actions soldées rejoignent l'Archive plutôt qu'une colonne
@@ -23,8 +23,8 @@ Application web progressive (PWA) de pilotage du quotidien professionnel : prior
 
 Seules les deux dernières mises à jour sont conservées ici pour simplifier la lecture.
 
+- 1.0.29 : vue Aujourd'hui : le bouton d'ajout d'une action passe en tête de vue, à droite des compteurs, légèrement compressés
 - 1.0.28 : comptes rendus : à l'édition d'un compte rendu, tous les boutons de la fenêtre sont regroupés en bas sur une même ligne, toujours visible
-- 1.0.27 : comptes rendus : à l'ouverture d'un compte rendu enregistré, la hauteur des champs Compte rendu et Décisions s'adapte au texte enregistré
 
 ## Installation
 

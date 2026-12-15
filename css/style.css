@@ -672,3 +672,15 @@ main.vue-large { max-width: none; }
 #modal-reunion .grille-form { flex: 1 1 auto; overflow-y: auto; }
 #modal-reunion .ligne-boutons { flex-wrap: nowrap; flex-shrink: 0; }
 #modal-reunion .ligne-boutons button { min-width: 0; }
+
+/* v1.0.29 : vue Aujourd'hui — le bouton d'ajout d'une action siège en
+   tête de vue, à droite des compteurs, légèrement compressés pour lui
+   laisser la place (le bouton du bas de la vue disparaît). */
+.acc-tete { display: flex; align-items: stretch; gap: 10px; margin-bottom: 14px; }
+.acc-tete .stats-mini { flex: 1 1 auto; min-width: 0; margin-bottom: 0; padding: 10px 6px; }
+.acc-tete .stats-mini b { font-size: 14.5px; }
+.acc-tete .stats-mini span { font-size: 10.5px; margin-top: 1px; }
+.acc-tete .btn-ajout { flex: 0 0 auto; white-space: nowrap; }
+@media (max-width: 480px) {
+  .acc-tete .btn-ajout { font-size: 13px; padding: 10px 10px; }
+}
