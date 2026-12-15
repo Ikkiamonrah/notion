@@ -1,5 +1,5 @@
-const CACHE = "notion-1.0.21";
-const NOTES = "Outils CI : premier outil, le « 5 pourquoi » — une tuile ouvre une feuille à renseigner (problème constaté, cinq pourquoi, action corrective) copiable dans le presse-papiers.";
+const CACHE = "notion-1.0.22";
+const NOTES = "Outils CI : deuxième outil, le « SWOT » — une tuile ouvre la matrice 2×2 au format de la trame (forces, faiblesses, opportunités, menaces, en-têtes bilingues), une ligne par item, copiable dans le presse-papiers.";
 const ASSETS = ["./", "./index.html", "./css/style.css", "./js/app.js", "./sw.js", "./manifest.webmanifest", "./icon.svg"];
 const CDN = /(^|\.)(cdn\.jsdelivr\.net|unpkg\.com|tessdata\.projectnaptha\.com)$/;
 

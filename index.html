@@ -172,6 +172,12 @@
           <span class="ci-tuile-icone"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg></span>
           <span class="ci-tuile-texte"><b>5 pourquoi</b><span>Décrire le problème, demander cinq fois « pourquoi », poser l'action corrective sur la cause racine.</span></span>
         </button>
+        <!-- v1.0.22 : deuxième outil CI, le « SWOT » (matrice forces,
+             faiblesses, opportunités, menaces au format de la trame). -->
+        <button class="ci-tuile" id="ci-swot">
+          <span class="ci-tuile-icone"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg></span>
+          <span class="ci-tuile-texte"><b>SWOT</b><span>Matrice 2×2 : forces, faiblesses, opportunités, menaces — un périmètre, une ligne par item.</span></span>
+        </button>
       </div>
     </section>
 
@@ -574,6 +580,43 @@
       <div class="ligne-boutons" style="margin-top:14px">
         <button id="f-5p-copier" class="btn-primaire" style="flex:1">Copier</button>
         <button id="f-5p-fermer" class="btn-sec" style="flex:1">Fermer</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Fenêtre SWOT (v1.0.22, deuxième outil CI, matrice au format de
+       la trame : Forces haut-gauche, Faiblesses haut-droite,
+       Opportunités bas-gauche, Menaces bas-droite) -->
+  <div class="modale" id="modal-ci-swot" role="dialog" aria-modal="true" aria-labelledby="f-sw-titre-fen">
+    <div class="modale-contenu">
+      <h3 id="f-sw-titre-fen">SWOT</h3>
+      <div class="grille-form">
+        <div class="plein">
+          <label for="f-sw-perimetre">Périmètre</label>
+          <input type="text" id="f-sw-perimetre" placeholder="Ex. : SWOT service – Production" spellcheck="false" autocomplete="off" />
+        </div>
+      </div>
+      <div class="swot-grille">
+        <div class="swot-quadrant q-forces">
+          <div class="swot-entete"><b>Strengths/Forces</b><span>Atouts internes</span></div>
+          <textarea id="f-sw-forces" rows="3" placeholder="Une ligne par item"></textarea>
+        </div>
+        <div class="swot-quadrant q-faiblesses">
+          <div class="swot-entete"><b>Weaknesses/Faiblesses</b><span>Points faibles internes</span></div>
+          <textarea id="f-sw-faiblesses" rows="3" placeholder="Une ligne par item"></textarea>
+        </div>
+        <div class="swot-quadrant q-opportunites">
+          <div class="swot-entete"><b>Opportunities/Opportunités</b><span>Leviers externes</span></div>
+          <textarea id="f-sw-opportunites" rows="3" placeholder="Une ligne par item"></textarea>
+        </div>
+        <div class="swot-quadrant q-menaces">
+          <div class="swot-entete"><b>Threats/Menaces</b><span>Risques externes</span></div>
+          <textarea id="f-sw-menaces" rows="3" placeholder="Une ligne par item"></textarea>
+        </div>
+      </div>
+      <div class="ligne-boutons" style="margin-top:14px">
+        <button id="f-sw-copier" class="btn-primaire" style="flex:1">Copier</button>
+        <button id="f-sw-fermer" class="btn-sec" style="flex:1">Fermer</button>
       </div>
     </div>
   </div>

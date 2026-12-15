@@ -340,6 +340,25 @@ main.vue-large { max-width: none; }
 .ci-tuile-texte b { display: block; font-size: 14px; margin-bottom: 3px; }
 .ci-tuile-texte span { font-size: 12px; color: var(--muted); line-height: 1.45; }
 
+/* ---------- v1.0.22 : outil CI « SWOT » ---------- */
+
+/* Matrice 2×2 au format de la trame : Forces haut-gauche (bleu),
+   Faiblesses haut-droite (neutre), Opportunités bas-gauche (vert),
+   Menaces bas-droite (orange) ; liseré gauche coloré par quadrant. */
+.swot-grille { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 10px; }
+.swot-quadrant { border: var(--bl); border-radius: 12px; padding: 10px; background: var(--input); }
+.swot-quadrant.q-forces { border-left: 3px solid #0070C0; }
+.swot-quadrant.q-faiblesses { border-left: 3px solid var(--line); }
+.swot-quadrant.q-opportunites { border-left: 3px solid #00B050; }
+.swot-quadrant.q-menaces { border-left: 3px solid #FFC000; }
+.swot-entete { margin-bottom: 7px; }
+.swot-entete b { display: block; font-size: 13px; }
+.swot-entete span { font-size: 11px; color: var(--muted); }
+.swot-quadrant textarea { width: 100%; }
+@media (max-width: 620px) {
+  .swot-grille { grid-template-columns: 1fr; }
+}
+
 /* ---------- Formulaire ---------- */
 .grille-form { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
 .grille-form .plein { grid-column: 1 / -1; }
