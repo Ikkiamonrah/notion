@@ -1,5 +1,5 @@
-const CACHE = "notion-1.0.27";
-const NOTES = "Comptes rendus : à l'ouverture d'un compte rendu enregistré, la hauteur des champs Compte rendu et Décisions s'adapte au texte enregistré.";
+const CACHE = "notion-1.0.28";
+const NOTES = "Comptes rendus : à l'édition d'un compte rendu, tous les boutons sont regroupés en bas de la fenêtre sur une même ligne, toujours visible.";
 const ASSETS = ["./", "./index.html", "./css/style.css", "./js/app.js", "./sw.js", "./manifest.webmanifest", "./icon.svg"];
 const CDN = /(^|\.)(cdn\.jsdelivr\.net|unpkg\.com|tessdata\.projectnaptha\.com)$/;
 

@@ -664,3 +664,11 @@ main.vue-large { max-width: none; }
 .ci-trame:hover { border-color: var(--accent); }
 .ci-trame-texte { flex: 1; min-width: 0; font-size: 13px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .ci-trame .btn-sec { flex: 0 0 auto; padding: 4px 10px; font-size: 12px; border-radius: 8px; }
+
+/* v1.0.28 : fenêtre d'édition d'un compte rendu — le formulaire
+   défile, et tous les boutons sont regroupés en bas de la fenêtre sur
+   une même ligne, toujours visible. */
+#modal-reunion .modale-contenu { display: flex; flex-direction: column; overflow: hidden; }
+#modal-reunion .grille-form { flex: 1 1 auto; overflow-y: auto; }
+#modal-reunion .ligne-boutons { flex-wrap: nowrap; flex-shrink: 0; }
+#modal-reunion .ligne-boutons button { min-width: 0; }

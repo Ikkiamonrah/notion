@@ -387,14 +387,15 @@
       </div>
       <!-- v1.0.24 : retranscription automatique des notes brutes par l'IA
            configurée, et création d'une action depuis la fenêtre. -->
-      <div class="ligne-boutons" style="margin-top:10px">
+      <!-- v1.0.28 : tous les boutons de la fenêtre sont regroupés en bas,
+           sur une même ligne toujours visible (le formulaire défile
+           au-dessus d'elle). -->
+      <div class="ligne-boutons" style="margin-top:14px">
         <button id="f-r-retranscrire" class="btn-sec" style="flex:1">Retranscription IA</button>
         <button id="f-r-action" class="btn-sec" style="flex:1">Créer une action</button>
-      </div>
-      <div class="ligne-boutons" style="margin-top:14px">
         <button id="f-r-enregistrer" class="btn-primaire" style="flex:1">Enregistrer</button>
         <button id="f-r-annuler" class="btn-sec" style="flex:1">Annuler</button>
-        <button id="f-r-supprimer" class="btn-danger-plein cachee" style="width:auto">Supprimer</button>
+        <button id="f-r-supprimer" class="btn-danger-plein cachee" style="flex:1">Supprimer</button>
       </div>
     </div>
   </div>
