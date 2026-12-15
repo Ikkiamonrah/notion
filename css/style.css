@@ -359,6 +359,18 @@ main.vue-large { max-width: none; }
   .swot-grille { grid-template-columns: 1fr; }
 }
 
+/* ---------- v1.0.23 : outils CI en pleine largeur et en paysage ---------- */
+
+/* La vue Outils CI occupe toute la largeur de page (classe vue-large
+   posée par showVue, comme le Gantt et le Kanban : les tuiles
+   s'étirent) ; en paysage, les fenêtres des deux outils s'élargissent
+   pour mieux utiliser la zone disponible (les quadrants du SWOT
+   restent côte à côte). */
+@media (orientation: landscape) {
+  #modal-ci-5p .modale-contenu,
+  #modal-ci-swot .modale-contenu { width: min(880px, 96%); }
+}
+
 /* ---------- Formulaire ---------- */
 .grille-form { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
 .grille-form .plein { grid-column: 1 / -1; }

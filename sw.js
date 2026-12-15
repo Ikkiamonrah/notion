@@ -1,5 +1,5 @@
-const CACHE = "notion-1.0.22";
-const NOTES = "Outils CI : deuxième outil, le « SWOT » — une tuile ouvre la matrice 2×2 au format de la trame (forces, faiblesses, opportunités, menaces, en-têtes bilingues), une ligne par item, copiable dans le presse-papiers.";
+const CACHE = "notion-1.0.23";
+const NOTES = "Outils CI : les feuilles du « 5 pourquoi » et du « SWOT » sont sauvegardées dans les données et restaurées à l'ouverture ; la vue Outils CI occupe toute la largeur de page et ses fenêtres s'élargissent en paysage.";
 const ASSETS = ["./", "./index.html", "./css/style.css", "./js/app.js", "./sw.js", "./manifest.webmanifest", "./icon.svg"];
 const CDN = /(^|\.)(cdn\.jsdelivr\.net|unpkg\.com|tessdata\.projectnaptha\.com)$/;
 
