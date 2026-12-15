@@ -96,6 +96,21 @@
    « Fait » est archivée : elle rejoint l'Archive (date du jour),
    quitte les vues actives et s'y rouvre par « Rouvrir » ; les actions
    soldées d'avant le chantier sont rattrapées au chargement. */
+/* v1.0.24 : ergonomie paysage et consolidation des vues : toutes les vues
+   occupent la pleine largeur de page en paysage (fenêtres d'édition d'une
+   action, d'une réunion et du maître plan élargies aussi, champs début
+   et échéance d'une action sur la même ligne) ; fiches des vues
+   Aujourd'hui et Actions cliquables (elles s'ouvrent en modification) et,
+   en portrait étroit, leurs boutons passent à droite pour compresser la
+   hauteur ; réunions : champ participants, retranscription automatique
+   du compte rendu par l'IA configurée, liste compressée titre et date ;
+   maître plan : colonnes de semaines de largeur standardisée, unité par
+   projet portée par l'indicateur (plus de kg codés en dur), export
+   Excel ; nouveau statut « Annulé » (il archive comme « Fait », sans
+   occurrence), badge « Fait » de l'Archive adouci ; le menu « Activité »
+   est retiré pour le moment (les faits marquants restent dans les
+   données) ; les trames des outils CI renseignées peuvent être
+   enregistrées, rechargées et supprimées. */
 /* v1.0.23 : Outils CI : les feuilles du « 5 pourquoi » et du « SWOT »
    sont désormais SAUVEGARDÉES dans les données (clé ci, reprises par
    l'export JSON et la synchronisation GitHub) et restaurées à
@@ -127,13 +142,19 @@
    active et à faire avec l'échéance décalée de la période, ses
    sous-tâches rendues à faire et la récurrence propagée. */
 const APP = "Notion";
-const APPV = "1.0.23";
+const APPV = "1.0.24";
 const DATA_KEY = "notion-v1";
 const THEME_KEY = "notion-theme";
 const GH_KEY = "notion-gh";
 const IA_KEY = "notion-ia";
 
-const STATUTS = { "a-faire": "À faire", "encours": "En cours", "attente": "En attente", "fait": "Fait" };
+/* v1.0.24 : statut « Annulé » : au standard de Gestion des tâches
+   « Terminée et Annulée archivent », une action annulée rejoint l'Archive
+   avec la date du jour, sans créer d'occurrence ; « Annulé » n'ajoute
+   pas de colonne au Kanban et ne figure pas dans le filtre de statut de
+   la vue Actions (les annulées vivent dans l'Archive, comme les
+   soldées). */
+const STATUTS = { "a-faire": "À faire", "encours": "En cours", "attente": "En attente", "fait": "Fait", "annule": "Annulé" };
 /* v1.0.19 : récurrences au standard de Gestion des tâches, identifiants
    repris à l'identique (hebdo, 2sem, mensuel) pour une conversion
    future de la boucle Gestion des tâches → Notion. */
@@ -232,6 +253,9 @@ const CI_SWOT_CHAMPS = ["perimetre", "forces", "faiblesses", "opportunites", "me
    SWOT gardent leurs lignes, les textes ne sont PAS trimés), absents
    ou illisibles = chaînes vides ; les feuilles survivent ainsi au
    rechargement, à l'export JSON et à la synchronisation GitHub. */
+/* v1.0.24 : trames enregistrées des outils CI : chaque trame conserve
+   l'outil, un titre, sa date et les champs saisis ; les feuilles vivantes
+   restent par ailleurs (saisie continue, clé ci). */
 function normaliserCi(c) {
   const s = (o, k) => String((o && typeof o === "object" && o[k]) || "");
   const cinq = (c && typeof c === "object" && c["5p"]) || {};
@@ -241,7 +265,16 @@ function normaliserCi(c) {
     champs.forEach(k => { r[k] = s(o, k); });
     return r;
   };
-  return { "5p": lire(CI_5P_CHAMPS, cinq), swot: lire(CI_SWOT_CHAMPS, swot) };
+  const enregistrees = (c && typeof c === "object" && Array.isArray(c.enregistrees) ? c.enregistrees : [])
+    .filter(t => t && typeof t === "object" && (t.outil === "5p" || t.outil === "swot"))
+    .map(t => ({
+      id: typeof t.id === "string" && t.id ? t.id : uid(),
+      outil: t.outil === "swot" ? "swot" : "5p",
+      titre: String(t.titre || "").trim(),
+      date: dateValide(t.date) ? t.date : todayISO(),
+      donnees: lire(t.outil === "swot" ? CI_SWOT_CHAMPS : CI_5P_CHAMPS, t.donnees)
+    }));
+  return { "5p": lire(CI_5P_CHAMPS, cinq), swot: lire(CI_SWOT_CHAMPS, swot), enregistrees: enregistrees };
 }
 
 let state = { actions: [], reunions: [], kpis: [], masterplan: [], sites: [], faits: [], ci: normaliserCi() };
@@ -266,14 +299,18 @@ function etatDepuis(donnees) {
       });
       /* v1.0.18 : au standard de Gestion des tâches, une action « fait »
          est archivée : rattrapage des actions soldées d'avant le chantier,
-         la date d'archivage absente prend la date du jour. */
-      if (b.statut === "fait") {
+         la date d'archivage absente prend la date du jour.
+         v1.0.24 : l'invariant s'étend au statut « Annulé ». */
+      if (b.statut === "fait" || b.statut === "annule") {
         b.archivee = true;
         if (!b.dateArchive) b.dateArchive = todayISO();
       }
       return b;
     }) : [],
-    reunions: Array.isArray(d.reunions) ? d.reunions.filter(r => r && typeof r === "object") : [],
+    /* v1.0.24 : participants de la réunion repris et normalisés en
+       chaîne, les autres champs restent tels quels. */
+    reunions: Array.isArray(d.reunions) ? d.reunions.filter(r => r && typeof r === "object")
+      .map(r => Object.assign({}, r, { participants: String(r.participants || "") })) : [],
     kpis: Array.isArray(d.kpis) ? d.kpis.filter(k => k && typeof k === "object").map(k => {
       const c = Object.assign({}, k);
       c.valeurs = Array.isArray(k.valeurs) ? k.valeurs.filter(v => v && typeof v === "object") : [];
@@ -287,6 +324,8 @@ function etatDepuis(donnees) {
       numero: String(p.numero || "").trim(),
       titre: String(p.titre || "").trim(),
       indicateur: String(p.indicateur || "").trim(),
+      /* v1.0.24 : unité du projet (€, kg, m²…) portée par la ligne. */
+      unite: String(p.unite || "").trim(),
       savingPot: String(p.savingPot || "").trim(),
       savingReal: String(p.savingReal || "").trim(),
       savingExt: String(p.savingExt || "").trim(),
@@ -582,7 +621,7 @@ function iaContexte() {
   const t = todayISO();
   const lignes = ["Date : " + dateLongue() + "."];
   /* v1.0.9 : les actions archivées ne nourrissent pas le contexte de l'assistant. */
-  const ouvertes = state.actions.filter(a => a.statut !== "fait" && !a.archivee);
+  const ouvertes = state.actions.filter(a => estActive(a));
   lignes.push("Actions ouvertes : " + ouvertes.length + ".");
   for (const a of ouvertes.slice(0, 20)) {
     let l = "- " + a.titre;
@@ -652,7 +691,11 @@ async function iaEnvoyer() {
 /* ---------- Navigation entre vues ---------- */
 
 let vueActive = "accueil";
-const VUES = ["accueil", "actions", "gantt", "kanban", "reunions", "kpis", "masterplan", "faits", "archives", "ci", "ia"];
+/* v1.0.24 : le menu « Activité » (faits marquants) est retiré pour le
+   moment : les faits déjà consignés restent dans les données (clé
+   faits, préservée par la normalisation et l'export JSON) et la vue
+   pourra être rétablie sans perte. */
+const VUES = ["accueil", "actions", "gantt", "kanban", "reunions", "kpis", "masterplan", "archives", "ci", "ia"];
 
 function showVue(v) {
   if (VUES.indexOf(v) === -1) v = "accueil";
@@ -669,10 +712,19 @@ function showVue(v) {
 
 /* ---------- Rendu : vue Aujourd'hui ---------- */
 
+/* v1.0.24 : une action du jeu actif n'est ni soldée, ni annulée, ni
+   archivée : les vues actives, les compteurs, le Gantt, le Kanban et le
+   contexte de l'assistant partagent ce filtre. */
+function estActive(a) {
+  return a.statut !== "fait" && a.statut !== "annule" && !a.archivee;
+}
+
 function actionsTriees(liste) {
   const t = todayISO();
   return liste.slice().sort((a, b) => {
-    const fa = a.statut === "fait" ? 1 : 0, fb = b.statut === "fait" ? 1 : 0;
+    /* v1.0.24 : une action annulée rejoint le groupe des soldées en fin
+       de tri (elle est archivée de toute façon). */
+    const fa = (a.statut === "fait" || a.statut === "annule") ? 1 : 0, fb = (b.statut === "fait" || b.statut === "annule") ? 1 : 0;
     if (fa !== fb) return fa - fb;
     const ra = a.ech && a.ech < t && !fa ? 0 : 1, rb = b.ech && b.ech < t && !fb ? 0 : 1;
     if (ra !== rb) return ra - rb;
@@ -787,15 +839,22 @@ function badgeRecurrence(a) {
 function carteAction(a, compacte, archive) {
   const t = todayISO();
   /* v1.0.9 : une fiche archivée ne porte jamais l'accent du retard ni
-     l'étoile des priorités : elle est hors du jeu actif. */
-  const retard = a.ech && a.ech < t && a.statut !== "fait" && !archive;
+     l'étoile des priorités : elle est hors du jeu actif. v1.0.24 : une
+     action annulée est hors du jeu actif au même titre qu'une soldée. */
+  const horsJeu = a.statut === "fait" || a.statut === "annule";
+  const retard = a.ech && a.ech < t && !horsJeu && !archive;
   /* v1.0.6 : le site est précédé de sa pastille de couleur. */
   const morceaux = [];
   if (a.site) morceaux.push(puceSite(a.site) + esc(a.site));
   if (a.secteur) morceaux.push(esc(a.secteur));
   if (a.resp) morceaux.push(esc(a.resp));
-  let h = '<div class="carte">';
-  h += '<b class="titre">' + esc(a.titre) + (a.prio && a.statut !== "fait" && !archive ? ' <span class="prio">★ priorité</span>' : "") + "</b>";
+  /* v1.0.24 : la fiche active porte son identifiant et la classe
+     cliquable (un appui hors boutons, sélecteur et cases ouvre la
+     fenêtre de modification) ; le contenu est enveloppé dans un corps
+     pour le partage portrait corps à gauche / boutons à droite. */
+  let h = '<div class="carte' + (archive ? "" : " cliquable") + '" data-id="' + esc(a.id) + '">';
+  h += '<div class="carte-corps">';
+  h += '<b class="titre">' + esc(a.titre) + (a.prio && !horsJeu && !archive ? ' <span class="prio">★ priorité</span>' : "") + "</b>";
   if (morceaux.length) h += '<div class="meta">' + morceaux.join(" · ") + "</div>";
   h += '<div><span class="badge ' + esc(a.statut || "a-faire") + '">' + esc(STATUTS[a.statut] || a.statut || "À faire") + "</span>";
   if (a.ech) h += ' <span class="ech' + (retard ? " retard" : "") + '"> · ' + (retard ? "En retard : " : "Échéance : ") + esc(fmtDate(a.ech)) + "</span>";
@@ -809,13 +868,15 @@ function carteAction(a, compacte, archive) {
   /* v1.0.15 : étapes cochables de l'action, sous les notes, standard de
      Gestion des tâches ; visibles et cochables aussi sur l'Archive. */
   h += sousTachesCarte(a);
+  h += "</div>";
   h += '<div class="actions-ligne">';
   if (archive) {
     h += '<button class="btn-sec" data-op="edit" data-id="' + esc(a.id) + '">Modifier</button>';
     /* v1.0.18 : une action soldée se rouvre (elle quitte l'Archive et
        repasse à faire) ; une action archivée sans être soldée se
-       restaure, statut conservé. */
-    if (a.statut === "fait") h += '<button class="btn-sec" data-op="fait" data-id="' + esc(a.id) + '">↩ Rouvrir</button>';
+       restaure, statut conservé. v1.0.24 : une action annulée se rouvre
+       de la même façon. */
+    if (a.statut === "fait" || a.statut === "annule") h += '<button class="btn-sec" data-op="fait" data-id="' + esc(a.id) + '">↩ Rouvrir</button>';
     else h += '<button class="btn-sec" data-op="restaurer" data-id="' + esc(a.id) + '">Restaurer</button>';
     h += '<button class="btn-sec" data-op="suppr" data-id="' + esc(a.id) + '">Supprimer</button>';
   } else {
@@ -838,7 +899,7 @@ function renduAccueil() {
   const t = todayISO();
   $("acc-date").textContent = dateLongue();
   /* v1.0.9 : les actions archivées ne comptent ni ne s'affichent ici. */
-  const ouvertes = state.actions.filter(a => a.statut !== "fait" && !a.archivee);
+  const ouvertes = state.actions.filter(a => estActive(a));
   $("mini-ouvertes").textContent = String(ouvertes.length);
   $("mini-retard").textContent = String(ouvertes.filter(a => a.ech && a.ech < t).length);
   $("mini-prios").textContent = String(ouvertes.filter(a => a.prio).length);
@@ -880,7 +941,7 @@ function renduActions() {
   const texte = $("act-f-texte").value.trim().toLowerCase();
   let liste = state.actions.filter(a => {
     if (a.archivee) return false;
-    if (statut === "ouvertes" && a.statut === "fait") return false;
+    if (statut === "ouvertes" && (a.statut === "fait" || a.statut === "annule")) return false;
     if (statut !== "tous" && statut !== "ouvertes" && a.statut !== statut) return false;
     if (site && a.site !== site) return false;
     if (resp && a.resp !== resp) return false;
@@ -962,7 +1023,7 @@ function debutEffectif(a) {
 function rendreGantt() {
   const cont = $("gantt");
   /* v1.0.9 : les actions archivées ne se tracent pas sur le Gantt. */
-  const ouvertes = state.actions.filter(a => a.statut !== "fait" && !a.archivee);
+  const ouvertes = state.actions.filter(a => estActive(a));
   if (!ouvertes.length) {
     cont.innerHTML = '<p class="aide">Aucune action ouverte à afficher sur le Gantt.</p>';
     cont.style.removeProperty("--semaines");
@@ -1063,7 +1124,7 @@ function actionDansEcheance(a, filtre) {
 function statutsKanban() {
   /* v1.0.18 : au standard de Gestion des tâches, « Fait » n'est plus une
      colonne de la planche : une action soldée rejoint l'Archive. */
-  return Object.keys(STATUTS).filter(s => s !== "fait").map(id => ({ id: id, label: STATUTS[id] }));
+  return Object.keys(STATUTS).filter(s => s !== "fait" && s !== "annule").map(id => ({ id: id, label: STATUTS[id] }));
 }
 
 function statutKanbanDe(a) {
@@ -1074,9 +1135,9 @@ function statutKanbanDe(a) {
    échéance rouge si dépassée), ligne site et responsable. */
 function carteKanban(a) {
   const t = todayISO();
-  const retard = a.ech && a.ech < t && a.statut !== "fait";
+  const retard = a.ech && a.ech < t && a.statut !== "fait" && a.statut !== "annule";
   let h = '<div class="kanban-carte" data-id="' + esc(a.id) + '">';
-  h += '<div class="kanban-carte-titre">' + esc(a.titre) + (a.prio && a.statut !== "fait" ? ' <span class="prio">★</span>' : "") + "</div>";
+  h += '<div class="kanban-carte-titre">' + esc(a.titre) + (a.prio && a.statut !== "fait" && a.statut !== "annule" ? ' <span class="prio">★</span>' : "") + "</div>";
   h += '<div class="kanban-badges">';
   if (a.secteur) h += '<span class="badge">' + esc(a.secteur) + "</span>";
   /* v1.0.15 : progression des sous-tâches (faites/total) sur la fiche du
@@ -1260,17 +1321,13 @@ function brancherKanban() {
 
 function renduReunions() {
   const liste = state.reunions.slice().sort((a, b) => (a.date < b.date ? 1 : a.date > b.date ? -1 : 0));
+  /* v1.0.24 : liste compressée : une ligne par compte rendu, titre et
+     date seuls ; un appui sur la ligne ouvre la fenêtre (modification,
+     suppression et création d'action y restent accessibles). */
   $("reu-liste").innerHTML = liste.length ? liste.map(r => {
-    let h = '<div class="carte">';
+    let h = '<div class="carte reu-ligne cliquable" data-id="' + esc(r.id) + '">';
     h += '<b class="titre">' + esc(r.titre || "Compte rendu") + " <span class='ech'> · " + esc(fmtDate(r.date)) + "</span></b>";
-    if (r.site) h += '<div class="meta">' + puceSite(r.site) + esc(r.site) + "</div>";
-    if (r.notes) h += '<div class="notes">' + esc(r.notes) + "</div>";
-    if (r.decisions) h += '<div class="notes"><span class="prio">Décisions :</span> ' + esc(r.decisions) + "</div>";
-    h += '<div class="actions-ligne">';
-    h += '<button class="btn-sec" data-op="action" data-id="' + esc(r.id) + '">Créer une action</button>';
-    h += '<button class="btn-sec" data-op="edit" data-id="' + esc(r.id) + '">Modifier</button>';
-    h += '<button class="btn-sec" data-op="suppr" data-id="' + esc(r.id) + '">Supprimer</button>';
-    h += "</div></div>";
+    h += "</div>";
     return h;
   }).join("") : '<div class="vue-vide"><b>Aucun compte rendu</b>Consignez chaque réunion : points abordés et décisions prises.</div>';
 }
@@ -1374,9 +1431,11 @@ function renduMasterplan() {
   h += '<th class="mp-n" rowspan="2">N°</th>';
   h += '<th class="mp-projet" rowspan="2">Projets</th>';
   h += '<th rowspan="2">Indicateurs</th>';
-  h += '<th rowspan="2">Saving<br>potentiel<br>(kg/an)</th>';
-  h += '<th rowspan="2">Saving<br>réalisé<br>à date (kg)</th>';
-  h += '<th rowspan="2">Saving<br>extrapolé<br>(kg/an)</th>';
+  /* v1.0.24 : l'unité est portée par chaque projet (plus de kg codés
+     en dur dans les en-têtes). */
+  h += '<th rowspan="2">Saving<br>potentiel</th>';
+  h += '<th rowspan="2">Saving<br>réalisé<br>à date</th>';
+  h += '<th rowspan="2">Saving<br>extrapolé</th>';
   h += '<th rowspan="2">Date de fin<br>de projet</th>';
   h += '<th rowspan="2">Remarques</th>';
   h += '<th rowspan="2">Pilote</th>';
@@ -1397,7 +1456,7 @@ function renduMasterplan() {
     h += "<tr>";
     h += '<td class="mp-n">' + esc(p.numero) + "</td>";
     h += '<td class="mp-projet">' + esc(p.titre) + "</td>";
-    h += '<td class="mp-indicateur">' + esc(p.indicateur) + "</td>";
+    h += '<td class="mp-indicateur">' + esc(p.indicateur) + (p.unite ? " (" + esc(p.unite) + ")" : "") + "</td>";
     h += '<td class="mp-nb">' + esc(p.savingPot) + "</td>";
     h += '<td class="mp-nb">' + esc(p.savingReal) + "</td>";
     h += '<td class="mp-nb">' + esc(p.savingExt) + "</td>";
@@ -1474,7 +1533,6 @@ function renduComplet() {
   renduMasterplan();
   remplirDatalists();
   rendreSitesCouleurs();
-  renduFaits();
 }
 
 /* ---------- Fenêtres Action ---------- */
@@ -1528,8 +1586,10 @@ function enregistrerAction() {
   a.statut = STATUTS[val("f-a-statut")] ? val("f-a-statut") : "a-faire";
   /* v1.0.18 : une action enregistrée « Fait » est archivée, standard de
      Gestion des tâches ; la date d'archivage absente prend la date du
-     jour, une action archivée reste archivée. */
-  if (a.statut === "fait") {
+     jour, une action archivée reste archivée.
+     v1.0.24 : le statut « Annulé » archive de la même façon, sans
+     créer d'occurrence. */
+  if (a.statut === "fait" || a.statut === "annule") {
     a.archivee = true;
     if (!a.dateArchive) a.dateArchive = todayISO();
   }
@@ -1596,8 +1656,9 @@ function basculerFait(id) {
   if (!a) return;
   /* v1.0.18 : au standard de Gestion des tâches, solder une action
      l'archive avec la date du jour ; la rouvrir la désarchive et la
-     repasse à faire. */
-  if (a.statut === "fait") {
+     repasse à faire. v1.0.24 : une action annulée se rouvre de la même
+     façon. */
+  if (a.statut === "fait" || a.statut === "annule") {
     a.statut = "a-faire";
     a.archivee = false;
     a.dateArchive = "";
@@ -1635,14 +1696,16 @@ function changerStatut(id, statut) {
   const occurrence = statut === "fait" && a.recurrence ? creerOccurrenceSuivante(a) : null;
   a.statut = statut;
   /* v1.0.18 : passer une action à « Fait » depuis le sélecteur la
-     solde et l'archive, standard de Gestion des tâches. */
-  if (statut === "fait") {
+     solde et l'archive, standard de Gestion des tâches.
+     v1.0.24 : le statut « Annulé » archive de la même façon, sans
+     occurrence. */
+  if (statut === "fait" || statut === "annule") {
     a.archivee = true;
     a.dateArchive = todayISO();
   }
   sauvegarder();
   renduComplet();
-  if (!occurrence) toast(statut === "fait" ? "Action soldée et archivée." : "Statut mis à jour : " + STATUTS[statut] + ".");
+  if (!occurrence) toast(statut === "fait" ? "Action soldée et archivée." : statut === "annule" ? "Action annulée et archivée." : "Statut mis à jour : " + STATUTS[statut] + ".");
 }
 
 /* v1.0.9 : archivage au standard de Gestion des tâches : l'action quitte
@@ -1679,6 +1742,7 @@ function ouvrirReunion(id) {
   $("f-r-date").value = r ? r.date || todayISO() : todayISO();
   $("f-r-titre").value = r ? r.titre || "" : "";
   $("f-r-site").value = r ? r.site || "" : "";
+  $("f-r-participants").value = r ? r.participants || "" : "";
   $("f-r-notes").value = r ? r.notes || "" : "";
   $("f-r-decisions").value = r ? r.decisions || "" : "";
   $("f-r-supprimer").classList.toggle("cachee", !r);
@@ -1697,6 +1761,8 @@ function enregistrerReunion() {
   r.date = val("f-r-date") || todayISO();
   r.titre = titre;
   r.site = val("f-r-site").trim();
+  /* v1.0.24 : participants de la réunion, texte libre. */
+  r.participants = val("f-r-participants").trim();
   r.notes = val("f-r-notes");
   r.decisions = val("f-r-decisions");
   fermerReunion();
@@ -1712,6 +1778,29 @@ async function supprimerReunion(id) {
   sauvegarder();
   renduComplet();
   toast("Compte rendu supprimé.");
+}
+/* v1.0.24 : retranscription automatique : l'IA configurée dans les
+   Réglages restructure les notes brutes de la réunion en compte rendu
+   propre, le résultat remplace le champ « Compte rendu ». */
+async function retranscrireReunion() {
+  const notes = val("f-r-notes").trim();
+  if (!notes) { toast("Consignez d'abord les notes brutes de la réunion."); return; }
+  if (!iaConfig().key) { toast("Renseignez d'abord la clé API dans les Réglages."); return; }
+  const b = $("f-r-retranscrire");
+  const libelle = b.textContent;
+  b.disabled = true;
+  b.textContent = "Retranscription…";
+  try {
+    const rep = await iaAppel("Voici les notes brutes prises pendant une réunion :\n\n" + notes +
+      "\n\nRédige le compte rendu de cette réunion : un texte professionnel structuré, sans introduction ni commentaire, avec les points classés par thème, les informations clés et les décisions ou actions décidées mises en évidence. Réponds uniquement par le compte rendu.");
+    $("f-r-notes").value = String(rep).trim();
+    toast("Retranscription intégrée au compte rendu.");
+  } catch (e) {
+    toast("Retranscription impossible : vérifiez la clé API et la connexion.");
+  } finally {
+    b.disabled = false;
+    b.textContent = libelle;
+  }
 }
 function actionDepuisReunion(id) {
   const r = state.reunions.find(x => x.id === id);
@@ -1794,6 +1883,7 @@ function ouvrirMp(id) {
   $("f-mp-numero").value = p ? p.numero : "";
   $("f-mp-titre").value = p ? p.titre : "";
   $("f-mp-indicateur").value = p ? p.indicateur : "";
+  $("f-mp-unite").value = p ? p.unite || "" : "";
   $("f-mp-saving-pot").value = p ? p.savingPot : "";
   $("f-mp-saving-real").value = p ? p.savingReal : "";
   $("f-mp-saving-ext").value = p ? p.savingExt : "";
@@ -1820,6 +1910,9 @@ function enregistrerMp() {
   p.numero = val("f-mp-numero").trim();
   p.titre = titre;
   p.indicateur = val("f-mp-indicateur").trim();
+  /* v1.0.24 : unité du projet (€, kg, m²…) portée par la ligne et
+     affichée avec l'indicateur et les économies. */
+  p.unite = val("f-mp-unite");
   p.savingPot = val("f-mp-saving-pot").trim();
   p.savingReal = val("f-mp-saving-real").trim();
   p.savingExt = val("f-mp-saving-ext").trim();
@@ -1844,182 +1937,38 @@ async function supprimerMp(id) {
   renduComplet();
   toast("Projet supprimé.");
 }
-
-/* ---------- Vue Faits marquants et bilan hebdomadaire (v1.0.8) ---------- */
-
-/* Semaine affichée dans la vue (lundi ISO) : la semaine en cours par
-   défaut, déplacée par les boutons de navigation. */
-let faitsLundi = lundiDe(new Date());
-
-function decalerFaits(semaines) {
-  const d = new Date(faitsLundi);
-  d.setDate(d.getDate() + semaines * 7);
-  faitsLundi = lundiDe(d);
-  renduFaits();
-}
-
-function faitsDeLaSemaine() {
-  const debut = isoDe(faitsLundi);
-  const fin = isoDe(new Date(faitsLundi.getFullYear(), faitsLundi.getMonth(), faitsLundi.getDate() + 6, 12));
-  return state.faits.filter(f => f.date && f.date >= debut && f.date <= fin);
-}
-
-function renduFaits() {
-  const deux = n => (n < 10 ? "0" : "") + n;
-  const ns = numeroSemaine(faitsLundi);
-  const fin = new Date(faitsLundi.getFullYear(), faitsLundi.getMonth(), faitsLundi.getDate() + 6, 12);
-  $("faits-titre").textContent = "S" + deux(ns) + " — du " + deux(faitsLundi.getDate()) + "/" + deux(faitsLundi.getMonth() + 1) +
-    " au " + deux(fin.getDate()) + "/" + deux(fin.getMonth() + 1);
-  const faits = faitsDeLaSemaine();
-  let html = "";
-  for (const s of FAITS_SECTIONS.concat([{ id: "", num: "—", nom: "Non classé" }])) {
-    const items = faits.filter(f => f.section === s.id);
-    if (!items.length && s.id === "") continue;
-    html += '<div class="faits-section"><b class="faits-section-titre">' + esc(s.num + " " + s.nom) + "</b>";
-    if (!items.length) {
-      html += '<p class="aide" style="margin:4px 0 0">Aucun fait marquant cette semaine.</p>';
-    } else {
-      html += items.map(f =>
-        '<div class="fait"><span class="fait-date">' + esc(fmtDate(f.date)) + '</span>' +
-        '<span class="fait-texte">' + esc(f.texte) + "</span>" +
-        '<span class="actions-ligne fait-boutons">' +
-        '<button class="btn-sec" data-op="edit" data-id="' + esc(f.id) + '">Modifier</button>' +
-        '<button class="btn-sec" data-op="suppr" data-id="' + esc(f.id) + '">Supprimer</button></span></div>'
-      ).join("");
-    }
-    html += "</div>";
+/* v1.0.24 : export Excel du maître plan : fichier SpreadsheetML 2003
+   (une feuille « Masterplan », en-têtes puis une ligne par projet
+   triée par numéro), téléchargé comme exporterSauvegarde le fait pour
+   la sauvegarde JSON. */
+function exporterMasterplan() {
+  const liste = state.masterplan.slice().sort((a, b) => (a.numero < b.numero ? -1 : a.numero > b.numero ? 1 : 0));
+  if (!liste.length) { toast("Aucun projet à exporter dans le maître plan."); return; }
+  const xml = s => String(s === undefined || s === null ? "" : s)
+    .replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;").replace(/'/g, "&apos;");
+  const cellule = v => '<Cell><Data ss:Type="String">' + xml(v) + "</Data></Cell>";
+  const entetes = ["N°", "Projet", "Indicateur", "Unité", "Saving potentiel", "Saving réalisé à date", "Saving extrapolé", "Date de fin", "Remarques", "Pilote", "Sponsor", "Statut", "Début", "Fin"];
+  let t = '<?xml version="1.0"?>\n<?mso-application progid="Excel.Sheet"?>\n' +
+    '<Workbook xmlns="urn:schemas-microsoft-com:office:spreadsheet" xmlns:ss="urn:schemas-microsoft-com:office:spreadsheet">\n' +
+    '<Worksheet ss:Name="Masterplan">\n<Table>\n';
+  t += "<Row>" + entetes.map(cellule).join("") + "</Row>\n";
+  for (const p of liste) {
+    t += "<Row>" + [
+      p.numero, p.titre, p.indicateur, p.unite, p.savingPot, p.savingReal, p.savingExt,
+      p.dateFin, p.remarques, p.pilote, p.sponsor, STATUTS[p.statut] || p.statut, p.debut, p.fin
+    ].map(cellule).join("") + "</Row>\n";
   }
-  if (!faits.length) {
-    html = '<div class="vue-vide"><b>Aucun fait marquant cette semaine</b>Consignez au fil de l\u2019eau les faits marquants : ils consolideront le bilan hebdomadaire en un geste.</div>' + html;
-  }
-  $("faits-liste").innerHTML = html;
+  t += "</Table>\n</Worksheet>\n</Workbook>";
+  const blob = new Blob([t], { type: "application/vnd.ms-excel" });
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = "masterplan-notion.xls";
+  a.click();
+  URL.revokeObjectURL(a.href);
+  toast("Maître plan exporté (Excel).");
 }
 
-/* ---------- Fenêtre Fait marquant ---------- */
-
-let faitId = null;
-
-function ouvrirFait(id) {
-  const f = id ? state.faits.find(x => x.id === id) : null;
-  faitId = f ? f.id : null;
-  $("f-f-titre-fen").textContent = f ? "Modifier le fait marquant" : "Nouveau fait marquant";
-  $("f-f-section").innerHTML = FAITS_SECTIONS.map(s =>
-    '<option value="' + esc(s.id) + '">' + esc(s.num + " " + s.nom) + "</option>").join("");
-  $("f-f-section").value = f ? (f.section || FAITS_SECTIONS[0].id) : "production";
-  $("f-f-date").value = f ? f.date || todayISO() : todayISO();
-  $("f-f-texte").value = f ? f.texte : "";
-  $("modal-fait").classList.add("open");
-  $("f-f-texte").focus();
-}
-function fermerFait() { $("modal-fait").classList.remove("open"); faitId = null; }
-
-function enregistrerFait() {
-  const texte = val("f-f-texte").trim();
-  if (!texte) { toast("Le fait marquant est requis : décrivez le fait, le chiffre ou l'événement."); return; }
-  const fait = {
-    id: faitId || uid(),
-    date: val("f-f-date") || todayISO(),
-    section: FAITS_SECTIONS.some(s => s.id === val("f-f-section")) ? val("f-f-section") : "",
-    texte: texte
-  };
-  if (faitId) {
-    const i = state.faits.findIndex(f => f.id === faitId);
-    if (i !== -1) state.faits[i] = fait; else state.faits.push(fait);
-  } else {
-    state.faits.push(fait);
-  }
-  /* La vue suit le fait enregistré : la semaine affichée passe à celle
-     de la date saisie si le fait tombe ailleurs. */
-  if (dateValide(fait.date)) faitsLundi = lundiDe(new Date(fait.date + "T12:00"));
-  fermerFait();
-  sauvegarder();
-  renduComplet();
-  toast("Fait marquant enregistré.");
-}
-
-async function supprimerFait(id) {
-  const f = state.faits.find(x => x.id === id);
-  if (!f) return;
-  if (!(await confirmer("Supprimer le fait marquant", "Le fait du " + esc(fmtDate(f.date || todayISO())) + " sera définitivement supprimé. Continuer ?"))) return;
-  state.faits = state.faits.filter(x => x.id !== id);
-  sauvegarder();
-  renduComplet();
-  toast("Fait marquant supprimé.");
-}
-
-/* ---------- Bilan hebdomadaire consolidé ---------- */
-
-/* Rapport texte de la semaine affichée : faits groupés par processus
-   (sections sans fait omises), indicateurs à leur dernière valeur, points
-   d'attention (actions en retard ouvertes) et priorités de la semaine
-   suivante. Standard du bilan hebdomadaire AIV. */
-function rapportFaits() {
-  const deux = n => (n < 10 ? "0" : "") + n;
-  const ns = numeroSemaine(faitsLundi);
-  const fin = new Date(faitsLundi.getFullYear(), faitsLundi.getMonth(), faitsLundi.getDate() + 6, 12);
-  const faits = faitsDeLaSemaine();
-  const auj = todayISO();
-  const lignes = [];
-  lignes.push("BILAN HEBDOMADAIRE — S" + deux(ns) + " " + anneeISO(faitsLundi) +
-    " (du " + deux(faitsLundi.getDate()) + "/" + deux(faitsLundi.getMonth() + 1) +
-    " au " + deux(fin.getDate()) + "/" + deux(fin.getMonth() + 1) + ")");
-  lignes.push("");
-  lignes.push("FAITS MARQUANTS ET INDICATEURS CLÉS");
-  if (!faits.length) lignes.push("(aucun fait marquant saisi cette semaine)");
-  for (const s of FAITS_SECTIONS) {
-    const items = faits.filter(f => f.section === s.id);
-    if (!items.length) continue;
-    lignes.push(s.num + " " + s.nom);
-    for (const f of items) lignes.push("- " + (f.date ? deux(+f.date.slice(8, 10)) + "/" + deux(+f.date.slice(5, 7)) + " : " : "") + f.texte);
-  }
-  const nonClasses = faits.filter(f => !f.section);
-  if (nonClasses.length) {
-    lignes.push("Divers");
-    for (const f of nonClasses) lignes.push("- " + (f.date ? deux(+f.date.slice(8, 10)) + "/" + deux(+f.date.slice(5, 7)) + " : " : "") + f.texte);
-  }
-  if (state.kpis.length) {
-    lignes.push("Indicateurs");
-    for (const k of state.kpis) {
-      const pts = (k.valeurs || []).slice().sort((a, b) => (a.date < b.date ? -1 : 1));
-      const der = pts[pts.length - 1];
-      lignes.push("- " + k.nom + " : " + (der ? fmtNombre(der.val) + (k.unite ? " " + k.unite : "") + " au " + fmtDate(der.date) : "aucune mesure") +
-        (k.objectif !== null && k.objectif !== undefined && k.objectif !== "" ? " (objectif " + fmtNombre(k.objectif) + (k.unite ? " " + k.unite : "") + ")" : ""));
-    }
-  }
-  /* v1.0.9 : le bilan ignore les actions archivées. */
-  const retards = state.actions.filter(a => a.statut !== "fait" && !a.archivee && a.ech && a.ech < auj);
-  lignes.push("");
-  lignes.push("POINTS D'ATTENTION");
-  if (!retards.length) lignes.push("(aucune action en retard)");
-  for (const a of retards) lignes.push("- " + a.titre + " — échéance dépassée depuis le " + fmtDate(a.ech) + (a.site ? " (" + a.site + ")" : ""));
-  const prios = actionsTriees(state.actions.filter(a => a.statut !== "fait" && !a.archivee && a.prio));
-  lignes.push("");
-  lignes.push("PRIORITÉS DE LA SEMAINE S+1");
-  if (!prios.length) lignes.push("(aucune priorité définie)");
-  for (const a of prios) {
-    let l = "- " + a.titre;
-    if (a.ech) l += " — échéance " + fmtDate(a.ech);
-    if (a.site) l += " (" + a.site + ")";
-    lignes.push(l);
-  }
-  return lignes.join("\n");
-}
-
-function ouvrirRapport() {
-  $("rap-texte").value = rapportFaits();
-  $("modal-rapport").classList.add("open");
-}
-
-async function copierRapport() {
-  const texte = $("rap-texte").value;
-  try {
-    await navigator.clipboard.writeText(texte);
-    toast("Rapport copié dans le presse-papiers.");
-  } catch (e) {
-    $("rap-texte").select();
-    toast("Copie automatique impossible : le texte est sélectionné, copiez-le manuellement.");
-  }
-}
 
 /* ---------- Outils CI : 5 pourquoi (v1.0.21) ---------- */
 
@@ -2043,6 +1992,9 @@ function lireCi5p() {
 
 function ouvrirCi5p() {
   ecrireCi5p();
+  /* v1.0.24 : les trames enregistrées de l'outil se listent sous les
+     boutons de la fenêtre. */
+  rendreTramesCi("5p");
   $("modal-ci-5p").classList.add("open");
   $("f-5p-probleme").focus();
 }
@@ -2099,6 +2051,7 @@ function lireCiSwot() {
 
 function ouvrirCiSwot() {
   ecrireCiSwot();
+  rendreTramesCi("swot");
   $("modal-ci-swot").classList.add("open");
   $("f-sw-perimetre").focus();
 }
@@ -2129,6 +2082,73 @@ async function copierCiSwot() {
   } catch (e) {
     toast("Copie automatique impossible sur cet appareil.");
   }
+}
+
+/* ---------- v1.0.24 : trames enregistrées des outils CI ---------- */
+
+/* Une trame enregistrée conserve l'outil, un titre, sa date et les champs
+   saisis ; le titre reprend le problème (5 pourquoi) ou le périmètre
+   (SWOT), à défaut du nom de l'outil, avec la date du jour. Les trames
+   vivent dans les données (clé ci.enregistrees) et survivent donc au
+   rechargement, à l'export JSON et à la synchronisation GitHub. */
+function prefixeCi(outil) { return outil === "swot" ? "f-sw-" : "f-5p-"; }
+function champsCi(outil) { return outil === "swot" ? CI_SWOT_CHAMPS : CI_5P_CHAMPS; }
+
+function enregistrerTrameCi(outil) {
+  const champs = champsCi(outil);
+  const pre = prefixeCi(outil);
+  if (champs.every(k => !val(pre + k).trim())) {
+    toast(outil === "swot" ? "Renseignez au moins un quadrant avant d'enregistrer." : "Renseignez d'abord le problème constaté.");
+    return;
+  }
+  const nom = outil === "swot" ? "SWOT" : "5 pourquoi";
+  const cle = outil === "swot" ? "perimetre" : "probleme";
+  const titreBrut = val(pre + cle).trim();
+  const t = {
+    id: uid(),
+    outil: outil,
+    titre: (titreBrut ? titreBrut : nom) + " — " + fmtDate(todayISO()),
+    date: todayISO(),
+    donnees: {}
+  };
+  champs.forEach(k => { t.donnees[k] = val(pre + k); });
+  state.ci.enregistrees.unshift(t);
+  sauvegarder();
+  rendreTramesCi(outil);
+  toast("Trame enregistrée.");
+}
+
+function chargerTrameCi(outil, id) {
+  const t = state.ci.enregistrees.find(x => x.outil === outil && x.id === id);
+  if (!t) return;
+  const pre = prefixeCi(outil);
+  champsCi(outil).forEach(k => { $(pre + k).value = t.donnees[k] || ""; });
+  /* La trame chargée devient la feuille courante (clé ci) aussitôt. */
+  if (outil === "swot") lireCiSwot(); else lireCi5p();
+  toast("Trame chargée.");
+}
+
+function supprimerTrameCi(outil, id) {
+  state.ci.enregistrees = state.ci.enregistrees.filter(t => !(t.outil === outil && t.id === id));
+  sauvegarder();
+  rendreTramesCi(outil);
+  toast("Trame supprimée.");
+}
+
+/* Liste des trames enregistrées d'un outil sous les boutons de sa
+   fenêtre : une ligne par trame (titre et date), un appui charge la
+   trame dans les champs, le bouton la supprime. */
+function rendreTramesCi(outil) {
+  const cont = $(outil === "swot" ? "sw-trames" : "c5-trames");
+  const liste = state.ci.enregistrees.filter(t => t.outil === outil);
+  if (!liste.length) { cont.innerHTML = ""; return; }
+  let h = '<p class="aide" style="margin:10px 0 6px">Trames enregistrées (un appui charge la trame) :</p>';
+  for (const t of liste) {
+    h += '<div class="ci-trame" data-id="' + esc(t.id) + '">' +
+      '<span class="ci-trame-texte"><b>' + esc(t.titre) + "</b> <span class='ech'> · " + esc(fmtDate(t.date)) + "</span></span>" +
+      '<button class="btn-sec" data-op="suppr" data-id="' + esc(t.id) + '">Supprimer</button></div>';
+  }
+  cont.innerHTML = h;
 }
 
 /* ---------- Fenêtre Réglages ---------- */
@@ -2180,6 +2200,15 @@ function sousTacheCliquee(e) {
   return e.target.closest ? e.target.closest("[data-soustache]") : null;
 }
 
+/* v1.0.24 : appui sur une fiche cliquable (vues Aujourd'hui, Actions et
+   Réunions) hors bouton, sélecteur et case de sous-tâche : la fiche
+   concernée est renvoyée, sinon null. */
+function carteCliquee(e) {
+  if (!e.target || !e.target.closest) return null;
+  if (e.target.closest("button, select, .case")) return null;
+  return e.target.closest(".carte.cliquable");
+}
+
 function brancherEvenements() {
   $("btn-reglages").onclick = ouvrirReglages;
   $("btn-fermer-reglages").onclick = fermerReglages;
@@ -2210,9 +2239,9 @@ function brancherEvenements() {
   document.addEventListener("keydown", e => {
     if (e.key !== "Escape") return;
     if (confirmReso) { cloturerConfirm(false); return; }
-    for (const id of ["modal-action", "modal-reunion", "modal-kpi", "modal-mp", "modal-fait", "modal-rapport", "modal-ci-5p", "modal-ci-swot"]) {
+    for (const id of ["modal-action", "modal-reunion", "modal-kpi", "modal-mp", "modal-ci-5p", "modal-ci-swot"]) {
       const m = $(id);
-      if (m.classList.contains("open")) { if (id === "modal-action") actionId = null; if (id === "modal-reunion") reunionId = null; if (id === "modal-kpi") kpiId = null; if (id === "modal-mp") mpId = null; if (id === "modal-fait") faitId = null; m.classList.remove("open"); return; }
+      if (m.classList.contains("open")) { if (id === "modal-action") actionId = null; if (id === "modal-reunion") reunionId = null; if (id === "modal-kpi") kpiId = null; if (id === "modal-mp") mpId = null; m.classList.remove("open"); return; }
     }
     if ($("modal-reglages").classList.contains("open")) fermerReglages();
   });
@@ -2267,31 +2296,16 @@ function brancherEvenements() {
   $("kpi-ajout").onclick = () => ouvrirKpi(null);
   /* v1.0.16 : vue Masterplan : projets du maître plan CI. */
   $("mp-ajout").onclick = () => ouvrirMp(null);
+  /* v1.0.24 : export Excel du maître plan. */
+  $("mp-export").onclick = exporterMasterplan;
 
-  /* v1.0.8 : vue Faits marquants et bilan hebdomadaire. */
-  $("faits-ajout").onclick = () => ouvrirFait(null);
-  $("faits-prec").onclick = () => decalerFaits(-1);
-  $("faits-suiv").onclick = () => decalerFaits(1);
-  $("faits-maintenant").onclick = () => { faitsLundi = lundiDe(new Date()); renduFaits(); };
-  $("faits-rapport").onclick = ouvrirRapport;
-  $("faits-liste").addEventListener("click", async e => {
-    const b = boutonListe(e);
-    if (!b) return;
-    if (b.dataset.op === "edit") ouvrirFait(b.dataset.id);
-    else if (b.dataset.op === "suppr") supprimerFait(b.dataset.id);
-  });
-  $("f-f-enregistrer").onclick = enregistrerFait;
-  $("f-f-annuler").onclick = fermerFait;
-  $("modal-fait").addEventListener("click", e => { if (e.target.id === "modal-fait") fermerFait(); });
-  $("rap-copier").onclick = copierRapport;
-  $("rap-fermer").onclick = () => $("modal-rapport").classList.remove("open");
-  $("modal-rapport").addEventListener("click", e => { if (e.target.id === "modal-rapport") $("modal-rapport").classList.remove("open"); });
-
+  /* v1.0.24 : appui sur une fiche hors boutons, sélecteurs et cases : la
+     fenêtre de modification s'ouvre (vues Aujourd'hui et Actions). */
   $("acc-prios").addEventListener("click", async e => {
     const st = sousTacheCliquee(e);
     if (st) { basculerSousTache(st.dataset.id, Number(st.dataset.soustache)); return; }
     const b = boutonListe(e);
-    if (!b) return;
+    if (!b) { const c = carteCliquee(e); if (c) ouvrirAction(c.getAttribute("data-id")); return; }
     if (b.dataset.op === "edit") ouvrirAction(b.dataset.id);
     else if (b.dataset.op === "fait") basculerFait(b.dataset.id);
     else if (b.dataset.op === "prio") basculerPrio(b.dataset.id);
@@ -2302,7 +2316,7 @@ function brancherEvenements() {
     const st = sousTacheCliquee(e);
     if (st) { basculerSousTache(st.dataset.id, Number(st.dataset.soustache)); return; }
     const b = boutonListe(e);
-    if (!b) return;
+    if (!b) { const c = carteCliquee(e); if (c) ouvrirAction(c.getAttribute("data-id")); return; }
     if (b.dataset.op === "edit") ouvrirAction(b.dataset.id);
     else if (b.dataset.op === "fait") basculerFait(b.dataset.id);
     else if (b.dataset.op === "prio") basculerPrio(b.dataset.id);
@@ -2313,7 +2327,7 @@ function brancherEvenements() {
     const st = sousTacheCliquee(e);
     if (st) { basculerSousTache(st.dataset.id, Number(st.dataset.soustache)); return; }
     const b = boutonListe(e);
-    if (!b) return;
+    if (!b) { const c = carteCliquee(e); if (c) ouvrirAction(c.getAttribute("data-id")); return; }
     if (b.dataset.op === "edit") ouvrirAction(b.dataset.id);
     else if (b.dataset.op === "fait") basculerFait(b.dataset.id);
     else if (b.dataset.op === "prio") basculerPrio(b.dataset.id);
@@ -2350,9 +2364,11 @@ function brancherEvenements() {
   });
   /* v1.0.5 : planche du Kanban (appui bref, glissement, appui long). */
   brancherKanban();
+  /* v1.0.24 : la liste des comptes rendus est compressée : un appui sur
+     une ligne ouvre la fenêtre (modifier, supprimer, créer une action). */
   $("reu-liste").addEventListener("click", async e => {
     const b = boutonListe(e);
-    if (!b) return;
+    if (!b) { const c = carteCliquee(e); if (c) ouvrirReunion(c.getAttribute("data-id")); return; }
     if (b.dataset.op === "action") actionDepuisReunion(b.dataset.id);
     else if (b.dataset.op === "edit") ouvrirReunion(b.dataset.id);
     else if (b.dataset.op === "suppr") supprimerReunion(b.dataset.id);
@@ -2377,6 +2393,10 @@ function brancherEvenements() {
   $("f-r-enregistrer").onclick = enregistrerReunion;
   $("f-r-annuler").onclick = fermerReunion;
   $("f-r-supprimer").onclick = () => { const id = reunionId; fermerReunion(); supprimerReunion(id); };
+  /* v1.0.24 : retranscription IA du compte rendu et création d'action
+     depuis la fenêtre de réunion. */
+  $("f-r-retranscrire").onclick = retranscrireReunion;
+  $("f-r-action").onclick = () => actionDepuisReunion(reunionId);
   $("f-k-enregistrer").onclick = enregistrerKpi;
   $("f-k-annuler").onclick = fermerKpi;
   $("f-k-supprimer").onclick = () => { const id = kpiId; fermerKpi(); supprimerKpi(id); };
@@ -2402,6 +2422,22 @@ function brancherEvenements() {
      l'outil. */
   for (const k of CI_5P_CHAMPS) $("f-5p-" + k).addEventListener("input", lireCi5p);
   for (const k of CI_SWOT_CHAMPS) $("f-sw-" + k).addEventListener("input", lireCiSwot);
+  /* v1.0.24 : trames enregistrées : bouton d'enregistrement, appui sur
+     une ligne pour la charger, bouton de suppression par ligne. */
+  $("f-5p-enregistrer").onclick = () => enregistrerTrameCi("5p");
+  $("f-sw-enregistrer").onclick = () => enregistrerTrameCi("swot");
+  $("c5-trames").addEventListener("click", e => {
+    const b = boutonListe(e);
+    if (b && b.dataset.op === "suppr") { supprimerTrameCi("5p", b.dataset.id); return; }
+    const ligne = e.target.closest ? e.target.closest(".ci-trame") : null;
+    if (ligne) chargerTrameCi("5p", ligne.getAttribute("data-id"));
+  });
+  $("sw-trames").addEventListener("click", e => {
+    const b = boutonListe(e);
+    if (b && b.dataset.op === "suppr") { supprimerTrameCi("swot", b.dataset.id); return; }
+    const ligne = e.target.closest ? e.target.closest(".ci-trame") : null;
+    if (ligne) chargerTrameCi("swot", ligne.getAttribute("data-id"));
+  });
   $("modal-mp").addEventListener("click", e => { if (e.target.id === "modal-mp") fermerMp(); });
 
   for (const id of ["act-f-statut", "act-f-site", "act-f-resp"]) $(id).addEventListener("change", renduActions);
