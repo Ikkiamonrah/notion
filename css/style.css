@@ -620,14 +620,16 @@ main.vue-large { max-width: none; }
    détaillées ---------- */
 
 /* En paysage, toutes les vues occupent la pleine largeur de page et les
-   fenêtres d'édition d'une action, d'une réunion et du maître plan
-   s'élargissent (comme les fenêtres des outils CI depuis la v1.0.23)
-   pour mieux utiliser la zone disponible. */
+   fenêtres d'édition d'une action et du maître plan s'élargissent
+   (comme les fenêtres des outils CI depuis la v1.0.23) ; depuis la
+   v1.0.26, la fenêtre d'une réunion occupe la largeur de la page. */
 @media (orientation: landscape) {
   main { max-width: none; }
   #modal-action .modale-contenu,
-  #modal-reunion .modale-contenu,
   #modal-mp .modale-contenu { width: min(880px, 96%); }
+  /* v1.0.26 : la fenêtre d'une réunion occupe la largeur de la page en
+     paysage : le compte rendu et les décisions s'y lisent en entier. */
+  #modal-reunion .modale-contenu { width: 96%; }
 }
 
 /* Fiches cliquables des vues Aujourd'hui, Actions et Réunions : un
@@ -647,17 +649,13 @@ main.vue-large { max-width: none; }
   .carte.cliquable:not(.reu-carte) .actions-ligne select { height: 28px; padding: 4px 6px; font-size: 11.5px; border-radius: 8px; }
 }
 
-/* v1.0.25 : fiche détaillée des comptes rendus enregistrés : titre et
-   date en tête, site et participants en méta, puis le contenu du
-   compte rendu et des décisions (trois lignes affichées chacun, texte
-   complet dans la fenêtre ouverte par un appui). */
+/* v1.0.26 : fiche de liste allégée des comptes rendus : la date, le
+   sujet et les participants seuls restent affichés ; le contenu du
+   compte rendu et des décisions se lit dans la fenêtre ouverte par
+   un appui sur la fiche. */
 .reu-entete { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
 .reu-entete .titre { font-size: 14px; }
 .reu-entete .ech { font-size: 12px; color: var(--muted); white-space: nowrap; }
-.reu-bloc { margin-top: 8px; }
-.reu-etiquette { display: block; font-size: 10.5px; letter-spacing: .4px; text-transform: uppercase; color: var(--muted); margin-bottom: 2px; }
-.reu-texte { margin: 0; font-size: 13px; line-height: 1.45; white-space: pre-line; overflow: hidden;
-  display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; line-clamp: 3; }
 
 /* Trames enregistrées des outils CI : une ligne par trame sous les
    boutons de la fenêtre, un appui charge la trame. */

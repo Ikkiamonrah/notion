@@ -1,5 +1,5 @@
-const CACHE = "notion-1.0.25";
-const NOTES = "Comptes rendus : la fiche de liste affiche le titre, la date, le site, les participants et le contenu du compte rendu et des décisions ; les champs de saisie de la fenêtre sont élargis.";
+const CACHE = "notion-1.0.26";
+const NOTES = "Comptes rendus : la fiche de liste n'affiche plus que la date, le sujet et les participants ; un appui ouvre la fenêtre, qui occupe la largeur de la page en paysage.";
 const ASSETS = ["./", "./index.html", "./css/style.css", "./js/app.js", "./sw.js", "./manifest.webmanifest", "./icon.svg"];
 const CDN = /(^|\.)(cdn\.jsdelivr\.net|unpkg\.com|tessdata\.projectnaptha\.com)$/;
 
