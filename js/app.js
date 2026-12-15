@@ -96,6 +96,13 @@
    « Fait » est archivée : elle rejoint l'Archive (date du jour),
    quitte les vues actives et s'y rouvre par « Rouvrir » ; les actions
    soldées d'avant le chantier sont rattrapées au chargement. */
+/* v1.0.22 : Outils CI : deuxième outil, le « SWOT » — une tuile ouvre
+   la matrice 2×2 au format de la trame AIV (Strengths/Forces en haut
+   à gauche, Weaknesses/Faiblesses en haut à droite,
+   Opportunities/Opportunités en bas à gauche, Threats/Menaces en bas à
+   droite, codes couleurs bleu, vert et orange, Faiblesses neutre) :
+   un périmètre, un quadrant à renseigner par lignes, copie de la
+   feuille dans le presse-papiers, à la manière du 5 pourquoi. */
 /* v1.0.21 : Outils CI : premier outil, le « 5 pourquoi » — une tuile
    dans la vue Outils CI ouvre une feuille à renseigner (problème
    constaté, cinq « pourquoi », action corrective) copiable dans le
@@ -114,7 +121,7 @@
    active et à faire avec l'échéance décalée de la période, ses
    sous-tâches rendues à faire et la récurrence propagée. */
 const APP = "Notion";
-const APPV = "1.0.21";
+const APPV = "1.0.22";
 const DATA_KEY = "notion-v1";
 const THEME_KEY = "notion-theme";
 const GH_KEY = "notion-gh";
@@ -2021,6 +2028,55 @@ async function copierCi5p() {
   }
 }
 
+/* ---------- Outils CI : SWOT (v1.0.22) ---------- */
+
+/* Matrice « SWOT » au format de la trame AIV : Strengths/Forces en
+   haut à gauche, Weaknesses/Faiblesses en haut à droite,
+   Opportunities/Opportunités en bas à gauche, Threats/Menaces en bas
+   à droite ; en-têtes bilingues, liserés bleu, vert et orange,
+   Faiblesses neutre. Un périmètre, un quadrant à renseigner par
+   lignes ; la feuille se copie dans le presse-papiers, rien n'est
+   écrit dans les données. */
+const CI_SWOT_QUADRANTS = [
+  { id: "forces", en: "Strengths", fr: "Forces" },
+  { id: "faiblesses", en: "Weaknesses", fr: "Faiblesses" },
+  { id: "opportunites", en: "Opportunities", fr: "Opportunités" },
+  { id: "menaces", en: "Threats", fr: "Menaces" }
+];
+
+function ouvrirCiSwot() {
+  $("modal-ci-swot").classList.add("open");
+  $("f-sw-perimetre").focus();
+}
+function fermerCiSwot() {
+  $("modal-ci-swot").classList.remove("open");
+}
+function texteCiSwot() {
+  const perimetre = val("f-sw-perimetre").trim();
+  const L = [perimetre ? "SWOT — " + perimetre : "SWOT"];
+  CI_SWOT_QUADRANTS.forEach(q => {
+    const lignes = val("f-sw-" + q.id).split("\n").map(s => s.trim()).filter(Boolean);
+    L.push("");
+    L.push(q.en + "/" + q.fr + " :");
+    if (lignes.length) lignes.forEach(l => L.push("- " + l));
+    else L.push("(non renseigné)");
+  });
+  return L.join("\n");
+}
+async function copierCiSwot() {
+  if (CI_SWOT_QUADRANTS.every(q => !val("f-sw-" + q.id).trim())) {
+    toast("Renseignez au moins un quadrant avant de la copier.");
+    $("f-sw-forces").focus();
+    return;
+  }
+  try {
+    await navigator.clipboard.writeText(texteCiSwot());
+    toast("Matrice SWOT copiée dans le presse-papiers.");
+  } catch (e) {
+    toast("Copie automatique impossible sur cet appareil.");
+  }
+}
+
 /* ---------- Fenêtre Réglages ---------- */
 
 function ouvrirReglages() {
@@ -2100,7 +2156,7 @@ function brancherEvenements() {
   document.addEventListener("keydown", e => {
     if (e.key !== "Escape") return;
     if (confirmReso) { cloturerConfirm(false); return; }
-    for (const id of ["modal-action", "modal-reunion", "modal-kpi", "modal-mp", "modal-fait", "modal-rapport", "modal-ci-5p"]) {
+    for (const id of ["modal-action", "modal-reunion", "modal-kpi", "modal-mp", "modal-fait", "modal-rapport", "modal-ci-5p", "modal-ci-swot"]) {
       const m = $(id);
       if (m.classList.contains("open")) { if (id === "modal-action") actionId = null; if (id === "modal-reunion") reunionId = null; if (id === "modal-kpi") kpiId = null; if (id === "modal-mp") mpId = null; if (id === "modal-fait") faitId = null; m.classList.remove("open"); return; }
     }
@@ -2280,6 +2336,13 @@ function brancherEvenements() {
   $("f-5p-copier").onclick = copierCi5p;
   $("f-5p-fermer").onclick = fermerCi5p;
   $("modal-ci-5p").addEventListener("click", e => { if (e.target.id === "modal-ci-5p") fermerCi5p(); });
+  /* v1.0.22 : outil CI « SWOT » : la tuile ouvre la matrice, la copie
+     reprend le périmètre et les quadrants renseignés, clic hors
+     contenu et Échap referment sans rien effacer. */
+  $("ci-swot").onclick = ouvrirCiSwot;
+  $("f-sw-copier").onclick = copierCiSwot;
+  $("f-sw-fermer").onclick = fermerCiSwot;
+  $("modal-ci-swot").addEventListener("click", e => { if (e.target.id === "modal-ci-swot") fermerCiSwot(); });
   $("modal-mp").addEventListener("click", e => { if (e.target.id === "modal-mp") fermerMp(); });
 
   for (const id of ["act-f-statut", "act-f-site", "act-f-resp"]) $(id).addEventListener("change", renduActions);
