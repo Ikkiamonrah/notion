@@ -96,6 +96,11 @@
    « Fait » est archivée : elle rejoint l'Archive (date du jour),
    quitte les vues actives et s'y rouvre par « Rouvrir » ; les actions
    soldées d'avant le chantier sont rattrapées au chargement. */
+/* v1.0.21 : Outils CI : premier outil, le « 5 pourquoi » — une tuile
+   dans la vue Outils CI ouvre une feuille à renseigner (problème
+   constaté, cinq « pourquoi », action corrective) copiable dans le
+   presse-papiers, à la manière du bilan hebdomadaire ; la feuille
+   n'est pas enregistrée dans les données. */
 /* v1.0.20 : vue Actions : le bouton « + Ajouter une action » passe en
    tête de vue (plus besoin de faire défiler jusqu'au bas de la liste),
    les trois filtres tiennent sur une ligne et la recherche partage
@@ -109,7 +114,7 @@
    active et à faire avec l'échéance décalée de la période, ses
    sous-tâches rendues à faire et la récurrence propagée. */
 const APP = "Notion";
-const APPV = "1.0.20";
+const APPV = "1.0.21";
 const DATA_KEY = "notion-v1";
 const THEME_KEY = "notion-theme";
 const GH_KEY = "notion-gh";
@@ -1978,6 +1983,44 @@ async function copierRapport() {
   }
 }
 
+/* ---------- Outils CI : 5 pourquoi (v1.0.21) ---------- */
+
+/* Feuille « 5 pourquoi » : décrire le problème constaté, remonter la
+   chaîne des causes par cinq « pourquoi », puis poser l'action
+   corrective sur la cause racine. La feuille se copie dans le
+   presse-papiers (standard du bilan hebdomadaire) ; les champs
+   gardent leur contenu le temps de la session, rien n'est écrit dans
+   les données. */
+const CI_5P_NIVEAUX = 5;
+
+function ouvrirCi5p() {
+  $("modal-ci-5p").classList.add("open");
+  $("f-5p-probleme").focus();
+}
+function fermerCi5p() {
+  $("modal-ci-5p").classList.remove("open");
+}
+function texteCi5p() {
+  const L = ["5 pourquoi"];
+  L.push("Problème : " + (val("f-5p-probleme").trim() || "(à renseigner)"));
+  for (let k = 1; k <= CI_5P_NIVEAUX; k++) L.push("Pourquoi " + k + " : " + val("f-5p-q" + k).trim());
+  L.push("Action corrective : " + val("f-5p-action").trim());
+  return L.join("\n");
+}
+async function copierCi5p() {
+  if (!val("f-5p-probleme").trim()) {
+    toast("Renseignez d'abord le problème constaté.");
+    $("f-5p-probleme").focus();
+    return;
+  }
+  try {
+    await navigator.clipboard.writeText(texteCi5p());
+    toast("Feuille 5 pourquoi copiée dans le presse-papiers.");
+  } catch (e) {
+    toast("Copie automatique impossible sur cet appareil.");
+  }
+}
+
 /* ---------- Fenêtre Réglages ---------- */
 
 function ouvrirReglages() {
@@ -2057,7 +2100,7 @@ function brancherEvenements() {
   document.addEventListener("keydown", e => {
     if (e.key !== "Escape") return;
     if (confirmReso) { cloturerConfirm(false); return; }
-    for (const id of ["modal-action", "modal-reunion", "modal-kpi", "modal-mp", "modal-fait", "modal-rapport"]) {
+    for (const id of ["modal-action", "modal-reunion", "modal-kpi", "modal-mp", "modal-fait", "modal-rapport", "modal-ci-5p"]) {
       const m = $(id);
       if (m.classList.contains("open")) { if (id === "modal-action") actionId = null; if (id === "modal-reunion") reunionId = null; if (id === "modal-kpi") kpiId = null; if (id === "modal-mp") mpId = null; if (id === "modal-fait") faitId = null; m.classList.remove("open"); return; }
     }
@@ -2230,6 +2273,13 @@ function brancherEvenements() {
   $("f-mp-enregistrer").onclick = enregistrerMp;
   $("f-mp-annuler").onclick = fermerMp;
   $("f-mp-supprimer").onclick = () => { const id = mpId; fermerMp(); supprimerMp(id); };
+  /* v1.0.21 : outil CI « 5 pourquoi » : la tuile ouvre la feuille, la
+     copie reprend les champs renseignés, clic hors contenu et Échap
+     referment sans rien effacer. */
+  $("ci-5p").onclick = ouvrirCi5p;
+  $("f-5p-copier").onclick = copierCi5p;
+  $("f-5p-fermer").onclick = fermerCi5p;
+  $("modal-ci-5p").addEventListener("click", e => { if (e.target.id === "modal-ci-5p") fermerCi5p(); });
   $("modal-mp").addEventListener("click", e => { if (e.target.id === "modal-mp") fermerMp(); });
 
   for (const id of ["act-f-statut", "act-f-site", "act-f-resp"]) $(id).addEventListener("change", renduActions);
