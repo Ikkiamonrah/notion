@@ -96,6 +96,10 @@
    « Fait » est archivée : elle rejoint l'Archive (date du jour),
    quitte les vues actives et s'y rouvre par « Rouvrir » ; les actions
    soldées d'avant le chantier sont rattrapées au chargement. */
+/* v1.0.28 : fenêtre d'édition d'un compte rendu : tous les boutons
+   (Retranscription IA, Créer une action, Enregistrer, Annuler,
+   Supprimer) sont regroupés en bas de la fenêtre sur une même ligne,
+   toujours visible : le formulaire défile au-dessus d'elle. */
 /* v1.0.27 : comptes rendus de réunion : à l'ouverture d'un compte rendu
    enregistré, la hauteur des champs Compte rendu et Décisions s'adapte
    au texte (le champ épouse son contenu, sans défilement interne ; les
@@ -157,7 +161,7 @@
    active et à faire avec l'échéance décalée de la période, ses
    sous-tâches rendues à faire et la récurrence propagée. */
 const APP = "Notion";
-const APPV = "1.0.27";
+const APPV = "1.0.28";
 const DATA_KEY = "notion-v1";
 const THEME_KEY = "notion-theme";
 const GH_KEY = "notion-gh";
