@@ -1,5 +1,5 @@
-const CACHE = "notion-1.0.23";
-const NOTES = "Outils CI : les feuilles du « 5 pourquoi » et du « SWOT » sont sauvegardées dans les données et restaurées à l'ouverture ; la vue Outils CI occupe toute la largeur de page et ses fenêtres s'élargissent en paysage.";
+const CACHE = "notion-1.0.24";
+const NOTES = "Paysage : toutes les vues en pleine largeur, fenêtres d'action, réunion et maître plan élargies, début et échéance sur la même ligne ; fiches cliquables, boutons à droite en portrait ; réunions : participants, retranscription IA, liste compressée ; maître plan : unité par projet, colonnes de semaines égales, export Excel ; statut Annulé ; badge Fait adouci ; menu Activité retiré pour le moment ; trames des outils CI enregistrables.";
 const ASSETS = ["./", "./index.html", "./css/style.css", "./js/app.js", "./sw.js", "./manifest.webmanifest", "./icon.svg"];
 const CDN = /(^|\.)(cdn\.jsdelivr\.net|unpkg\.com|tessdata\.projectnaptha\.com)$/;
 

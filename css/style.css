@@ -254,7 +254,10 @@ span.case.cochee::after { content: "✓"; color: #fff; font-size: 0.75em; font-w
   border-radius: 8px; padding: 2px 8px; border: var(--bl); background: var(--input); color: var(--muted); }
 .badge.encours { color: #facc15; border-color: rgba(250, 204, 20, .35); }
 .badge.attente { color: #60a5fa; border-color: rgba(96, 165, 250, .35); }
-.badge.fait { color: #22c55e; border-color: rgba(34, 197, 94, .35); }
+/* v1.0.24 : badge « Fait » adouci (le vert plein marquait trop l'Archive)
+   et badge « Annulé » discret du même ton. */
+.badge.fait { color: var(--muted); border-color: var(--line); background: transparent; }
+.badge.annule { color: var(--muted); border-color: var(--line); background: transparent; }
 .badge.ok { color: #22c55e; border-color: rgba(34, 197, 94, .35); }
 
 /* v1.0.6 : couleur par site, personnalisable dans les Réglages. La pastille
@@ -268,18 +271,9 @@ span.case.cochee::after { content: "✓"; color: #fff; font-size: 0.75em; font-w
   border: var(--bl); border-radius: 8px; background: var(--input); cursor: pointer; }
 .site-couleur span { font-size: 14px; overflow-wrap: anywhere; }
 
-/* v1.0.8 : vue Faits marquants et fenêtre de bilan hebdomadaire. */
-.faits-barre { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin: 0 0 14px; }
-.faits-barre #faits-titre { margin: 0 6px; font-size: 15px; white-space: nowrap; }
-.faits-barre .btn-sec { padding: 6px 10px; font-size: 13px; }
-.faits-section { margin-bottom: 14px; }
-.faits-section-titre { display: block; margin-bottom: 2px; font-size: 13.5px; }
-.fait { display: flex; align-items: baseline; gap: 8px; padding: 6px 0; border-bottom: var(--bl); flex-wrap: wrap; }
-.fait:last-child { border-bottom: none; }
-.fait-date { font-size: 12px; color: var(--muted); white-space: nowrap; }
-.fait-texte { flex: 1; min-width: 220px; }
-.fait-boutons { margin-top: 0; gap: 6px; }
-.fait-boutons .btn-sec { padding: 5px 10px; font-size: 12.5px; border-radius: 10px; }
+/* v1.0.8 : vue Faits marquants retirée à la v1.0.24 (menu « Activité »
+   suspendu, les données restent conservées) : le bloc de styles est
+   retiré avec elle. */
 .badge.ko { color: #e5484d; border-color: rgba(229, 72, 77, .35); }
 /* v1.0.15 : progression des sous-tâches (faites/total) sur le Kanban. */
 .badge.sous-taches-badge { background: rgba(139, 92, 246, 0.15); color: var(--accenttx); }
@@ -564,7 +558,9 @@ main.vue-large { max-width: none; }
   color: var(--muted); background: var(--panel); font-weight: 600; }
 .mp-table thead th.mp-n, .mp-table thead th.mp-projet { z-index: 4; }
 .mp-mois { text-align: center; border-bottom: none; }
-.mp-semaine { min-width: 30px; padding: 4px 2px; text-align: center; font-size: 9.5px; }
+/* v1.0.24 : largeur standardisée : toutes les colonnes de semaines ont
+   la même largeur, fixe. */
+.mp-semaine { width: 32px; min-width: 32px; padding: 4px 1px; text-align: center; font-size: 9.5px; }
 .mp-semaine.mp-auj { color: var(--accenttx); font-weight: 700;
   box-shadow: inset 0 -2px 0 var(--accent); }
 .mp-n, .mp-projet { position: sticky; z-index: 1; background: var(--panel); }
@@ -577,7 +573,7 @@ main.vue-large { max-width: none; }
 .mp-nb { text-align: right; font-variant-numeric: tabular-nums; }
 .mp-col-actions { text-align: center; }
 .mp-col-actions .btn-sec { height: 26px; padding: 3px 9px; font-size: 11px; }
-.mp-cellule { min-width: 30px; padding: 0; height: 34px;
+.mp-cellule { width: 32px; min-width: 32px; padding: 0; height: 34px;
   background: repeating-linear-gradient(45deg, transparent, transparent 3px,
     var(--card) 3px, var(--card) 6px); }
 .mp-cellule.mp-courante { box-shadow: inset 0 0 0 1px var(--accent);
@@ -606,14 +602,59 @@ main.vue-large { max-width: none; }
   nav button svg { width: 20px; height: 20px; }
   nav button.act { background: rgba(139, 92, 246, .16); border-radius: 10px; }
 }
-/* Portrait étroit : onze boutons se partageaient une seule rangée
-   d'environ 35 px, libellés tronqués et côte à côte. Le bandeau passe
-   sur deux rangées (six boutons puis cinq), chaque menu garde son
-   libellé complet en retrait d'ellipse, et la marge basse du corps
-   grandit pour ne rien masquer sous le bandeau plus haut. */
+/* Portrait étroit : dix boutons (le menu « Activité » est retiré à la
+   v1.0.24) se partageaient une seule rangée d'environ 35 px, libellés
+   tronqués et côte à côte. Le bandeau passe sur deux rangées (six
+   boutons puis quatre), chaque menu garde son libellé complet en
+   retrait d'ellipse, et la marge basse du corps grandit pour ne rien
+   masquer sous le bandeau plus haut. */
 @media (orientation: portrait) and (max-width: 620px) {
   body { padding-bottom: calc(112px + env(safe-area-inset-bottom)); }
   nav { flex-wrap: wrap; }
   nav button { flex: 1 1 16.6%; min-width: 0; padding: 7px 0 10px; }
   nav button span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
 }
+
+/* ---------- v1.0.24 : pleine largeur en paysage, fiches cliquables,
+   portrait compressé, réunions compressées, trames CI ---------- */
+
+/* En paysage, toutes les vues occupent la pleine largeur de page et les
+   fenêtres d'édition d'une action, d'une réunion et du maître plan
+   s'élargissent (comme les fenêtres des outils CI depuis la v1.0.23)
+   pour mieux utiliser la zone disponible. */
+@media (orientation: landscape) {
+  main { max-width: none; }
+  #modal-action .modale-contenu,
+  #modal-reunion .modale-contenu,
+  #modal-mp .modale-contenu { width: min(880px, 96%); }
+}
+
+/* Fiches cliquables des vues Aujourd'hui, Actions et Réunions : un
+   appui hors boutons ouvre la fiche en modification. */
+.carte.cliquable { cursor: pointer; }
+
+/* Portrait étroit : le corps de la fiche et ses boutons se partagent la
+   largeur (corps à gauche, boutons à droite sur deux colonnes
+   compactes) : la hauteur consommée par chaque fiche est compressée et
+   les défilements se raccourcissent. */
+@media (orientation: portrait) and (max-width: 620px) {
+  .carte.cliquable:not(.reu-ligne) { display: flex; align-items: flex-start; gap: 10px; }
+  .carte.cliquable:not(.reu-ligne) .carte-corps { flex: 1 1 auto; min-width: 0; }
+  .carte.cliquable:not(.reu-ligne) .actions-ligne { flex: 0 0 auto; display: grid; grid-template-columns: repeat(2, auto);
+    gap: 5px; margin: 0; align-items: start; justify-content: end; }
+  .carte.cliquable:not(.reu-ligne) .actions-ligne .btn-sec { padding: 5px 9px; font-size: 11.5px; border-radius: 8px; white-space: nowrap; }
+  .carte.cliquable:not(.reu-ligne) .actions-ligne select { height: 28px; padding: 4px 6px; font-size: 11.5px; border-radius: 8px; }
+}
+
+/* Liste des comptes rendus compressée : une ligne cliquable par réunion,
+   titre et date seuls. */
+.reu-ligne { display: flex; align-items: baseline; padding: 10px 14px; }
+.reu-ligne .titre { font-size: 14px; }
+
+/* Trames enregistrées des outils CI : une ligne par trame sous les
+   boutons de la fenêtre, un appui charge la trame. */
+.ci-trame { display: flex; align-items: center; gap: 8px; padding: 7px 10px; border: var(--bl);
+  border-radius: 10px; background: var(--card); margin-bottom: 6px; cursor: pointer; }
+.ci-trame:hover { border-color: var(--accent); }
+.ci-trame-texte { flex: 1; min-width: 0; font-size: 13px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.ci-trame .btn-sec { flex: 0 0 auto; padding: 4px 10px; font-size: 12px; border-radius: 8px; }
