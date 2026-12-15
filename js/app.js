@@ -96,6 +96,11 @@
    « Fait » est archivée : elle rejoint l'Archive (date du jour),
    quitte les vues actives et s'y rouvre par « Rouvrir » ; les actions
    soldées d'avant le chantier sont rattrapées au chargement. */
+/* v1.0.27 : comptes rendus de réunion : à l'ouverture d'un compte rendu
+   enregistré, la hauteur des champs Compte rendu et Décisions s'adapte
+   au texte (le champ épouse son contenu, sans défilement interne ; les
+   tailles de saisie de la v1.0.25 restent le plancher) ; la
+   retranscription IA réadapte le champ Compte rendu. */
 /* v1.0.26 : comptes rendus de réunion : la fiche de liste est allégée
    (la date, le sujet et les participants seuls restent affichés) ; un
    appui ouvre la fenêtre, qui occupe la largeur de la page en paysage,
@@ -152,7 +157,7 @@
    active et à faire avec l'échéance décalée de la période, ses
    sous-tâches rendues à faire et la récurrence propagée. */
 const APP = "Notion";
-const APPV = "1.0.26";
+const APPV = "1.0.27";
 const DATA_KEY = "notion-v1";
 const THEME_KEY = "notion-theme";
 const GH_KEY = "notion-gh";
@@ -1749,6 +1754,15 @@ function restaurerAction(id) {
 
 let reunionId = null;
 
+/* v1.0.27 : hauteur d'un champ texte portée à son contenu : le texte
+   enregistré se lit en entier, sans défilement interne ; la hauteur
+   revient au minimum du champ (rows) si le texte est plus court. */
+function adapterHauteurChamp(ta) {
+  if (!ta) return;
+  ta.style.height = "auto";
+  ta.style.height = ta.scrollHeight + "px";
+}
+
 function ouvrirReunion(id) {
   reunionId = id || null;
   const r = id ? state.reunions.find(x => x.id === id) : null;
@@ -1761,6 +1775,10 @@ function ouvrirReunion(id) {
   $("f-r-decisions").value = r ? r.decisions || "" : "";
   $("f-r-supprimer").classList.toggle("cachee", !r);
   $("modal-reunion").classList.add("open");
+  /* v1.0.27 : les champs prennent la hauteur de leur texte (la fenêtre
+     étant ouverte, la mesure est possible). */
+  adapterHauteurChamp($("f-r-notes"));
+  adapterHauteurChamp($("f-r-decisions"));
 }
 function fermerReunion() {
   $("modal-reunion").classList.remove("open");
@@ -1808,6 +1826,8 @@ async function retranscrireReunion() {
     const rep = await iaAppel("Voici les notes brutes prises pendant une réunion :\n\n" + notes +
       "\n\nRédige le compte rendu de cette réunion : un texte professionnel structuré, sans introduction ni commentaire, avec les points classés par thème, les informations clés et les décisions ou actions décidées mises en évidence. Réponds uniquement par le compte rendu.");
     $("f-r-notes").value = String(rep).trim();
+    /* v1.0.27 : le champ réadapte sa hauteur au nouveau texte. */
+    adapterHauteurChamp($("f-r-notes"));
     toast("Retranscription intégrée au compte rendu.");
   } catch (e) {
     toast("Retranscription impossible : vérifiez la clé API et la connexion.");
