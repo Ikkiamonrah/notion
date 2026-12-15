@@ -684,3 +684,14 @@ main.vue-large { max-width: none; }
 @media (max-width: 480px) {
   .acc-tete .btn-ajout { font-size: 13px; padding: 10px 10px; }
 }
+
+/* v1.0.30 : correction smartphone — en portrait étroit, les cinq
+   boutons de la fenêtre de réunion ne tiennent pas lisibles sur une
+   seule ligne : la rangée se replie sur deux lignes compactes,
+   libellés entiers (la ligne unique reste la règle sur écran plus
+   large ; !important passe devant le style="flex:1" posé par la
+   v1.0.28). */
+@media (orientation: portrait) and (max-width: 620px) {
+  #modal-reunion .ligne-boutons { flex-wrap: wrap; gap: 8px; }
+  #modal-reunion .ligne-boutons button { flex: 1 1 auto !important; padding: 9px 10px; font-size: 12.5px; white-space: nowrap; }
+}

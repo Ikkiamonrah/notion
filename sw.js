@@ -1,5 +1,5 @@
-const CACHE = "notion-1.0.29";
-const NOTES = "Vue Aujourd'hui : le bouton d'ajout d'une action passe en tête de vue, à droite des compteurs, légèrement compressés.";
+const CACHE = "notion-1.0.30";
+const NOTES = "Comptes rendus : sur smartphone en portrait, les boutons de la fenêtre s'enchaînent sur deux rangées compactes, libellés entiers.";
 const ASSETS = ["./", "./index.html", "./css/style.css", "./js/app.js", "./sw.js", "./manifest.webmanifest", "./icon.svg"];
 const CDN = /(^|\.)(cdn\.jsdelivr\.net|unpkg\.com|tessdata\.projectnaptha\.com)$/;
 
