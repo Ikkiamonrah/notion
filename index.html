@@ -164,8 +164,15 @@
     <!-- Vue Outils CI (v1.0.12) -->
     <section class="vue cachee" id="vue-ci">
       <h2>Outils CI</h2>
-      <p class="aide" style="margin:0 0 12px">Outils CI : cette vue est réservée aux outils CI, qui seront intégrés au fil des prochaines mises à jour.</p>
-      <div class="vue-vide"><b>Aucun outil CI pour l'instant</b>La vue Outils CI est prête, les outils s'ajouteront ici.</div>
+      <p class="aide" style="margin:0 0 12px">Outils CI : un appui sur une tuile ouvre l'outil ; d'autres s'ajouteront au fil des prochaines mises à jour.</p>
+      <!-- v1.0.21 : premier outil CI, le « 5 pourquoi » (analyse des
+           causes racines) : la tuile ouvre une feuille à renseigner. -->
+      <div class="ci-outils">
+        <button class="ci-tuile" id="ci-5p">
+          <span class="ci-tuile-icone"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg></span>
+          <span class="ci-tuile-texte"><b>5 pourquoi</b><span>Décrire le problème, demander cinq fois « pourquoi », poser l'action corrective sur la cause racine.</span></span>
+        </button>
+      </div>
     </section>
 
     <!-- Vue Assistant IA -->
@@ -526,6 +533,47 @@
       <div class="ligne-boutons" style="margin-top:14px">
         <button id="rap-copier" class="btn-primaire" style="flex:1">Copier</button>
         <button id="rap-fermer" class="btn-sec" style="flex:1">Fermer</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Fenêtre 5 pourquoi (v1.0.21, premier outil CI) -->
+  <div class="modale" id="modal-ci-5p" role="dialog" aria-modal="true" aria-labelledby="f-5p-titre-fen">
+    <div class="modale-contenu">
+      <h3 id="f-5p-titre-fen">5 pourquoi</h3>
+      <div class="grille-form">
+        <div class="plein">
+          <label for="f-5p-probleme">Problème constaté</label>
+          <input type="text" id="f-5p-probleme" placeholder="Décrire le problème constaté" spellcheck="false" autocomplete="off" />
+        </div>
+        <div class="plein">
+          <label for="f-5p-q1">Pourquoi 1 ?</label>
+          <input type="text" id="f-5p-q1" placeholder="Première cause du problème" spellcheck="false" autocomplete="off" />
+        </div>
+        <div class="plein">
+          <label for="f-5p-q2">Pourquoi 2 ?</label>
+          <input type="text" id="f-5p-q2" placeholder="Cause de la cause précédente" spellcheck="false" autocomplete="off" />
+        </div>
+        <div class="plein">
+          <label for="f-5p-q3">Pourquoi 3 ?</label>
+          <input type="text" id="f-5p-q3" placeholder="Cause de la cause précédente" spellcheck="false" autocomplete="off" />
+        </div>
+        <div class="plein">
+          <label for="f-5p-q4">Pourquoi 4 ?</label>
+          <input type="text" id="f-5p-q4" placeholder="Cause de la cause précédente" spellcheck="false" autocomplete="off" />
+        </div>
+        <div class="plein">
+          <label for="f-5p-q5">Pourquoi 5 ?</label>
+          <input type="text" id="f-5p-q5" placeholder="Cause racine" spellcheck="false" autocomplete="off" />
+        </div>
+        <div class="plein">
+          <label for="f-5p-action">Action corrective</label>
+          <input type="text" id="f-5p-action" placeholder="Action sur la cause racine" spellcheck="false" autocomplete="off" />
+        </div>
+      </div>
+      <div class="ligne-boutons" style="margin-top:14px">
+        <button id="f-5p-copier" class="btn-primaire" style="flex:1">Copier</button>
+        <button id="f-5p-fermer" class="btn-sec" style="flex:1">Fermer</button>
       </div>
     </div>
   </div>

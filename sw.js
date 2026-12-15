@@ -1,5 +1,5 @@
-const CACHE = "notion-1.0.20";
-const NOTES = "Actions : le bouton d'ajout passe en tête de vue, les trois filtres tiennent sur une ligne et la recherche partage la ligne du bouton ; Gantt et Kanban occupent toute la largeur de page.";
+const CACHE = "notion-1.0.21";
+const NOTES = "Outils CI : premier outil, le « 5 pourquoi » — une tuile ouvre une feuille à renseigner (problème constaté, cinq pourquoi, action corrective) copiable dans le presse-papiers.";
 const ASSETS = ["./", "./index.html", "./css/style.css", "./js/app.js", "./sw.js", "./manifest.webmanifest", "./icon.svg"];
 const CDN = /(^|\.)(cdn\.jsdelivr\.net|unpkg\.com|tessdata\.projectnaptha\.com)$/;
 

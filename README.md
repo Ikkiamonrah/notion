@@ -15,7 +15,7 @@ Application web progressive (PWA) de pilotage du quotidien professionnel : prior
 - Masterplan : maître plan des projets d'amélioration continue (numéro, projet, indicateur, économies potentielles, réalisées et extrapolées, date de fin, remarques, pilote, sponsor, statut), calendrier hebdomadaire à en-tête deux niveaux (mois puis semaines ISO) avec barres colorées par statut, semaine courante repérée, colonnes N° et Projets figées au défilement, fenêtre de saisie avec création, modification et suppression
 - Activité (faits marquants) : consignation au fil de la semaine classée par processus (Direction, QSE, RH, ADV/Commerce, Production, Logistique, Maintenance, SI), navigation par semaine ISO, bilan hebdomadaire consolidé en un geste (faits groupés, indicateurs, points d'attention, priorités S+1) copiable dans le presse-papiers
 - Archive : actions marquées « Fait » (archivées au standard de Gestion des tâches, date du jour) ou archivées en un geste depuis leur fiche, retirées des vues actives, des compteurs et du bilan hebdomadaire, conservées avec recherche, tri et filtre par site, date d'archivage portée par la fiche, restauration (statut conservé), réouverture des actions soldées (repasse à faire) ou suppression définitive, barre d'outils au visuel de Gestion des tâches (recherche élargie et listes déroulantes alignées sur une ligne flexible)
-- Outils CI : vue dédiée aux outils CI, vide pour l'instant, qui les accueillera au fil des prochaines mises à jour
+- Outils CI : outils d'amélioration continue en tuiles ; « 5 pourquoi » : feuille à renseigner (problème constaté, cinq « pourquoi », action corrective sur la cause racine) copiable dans le presse-papiers
 - Assistant IA (Mistral AI ou Google Gemini) : questions sur vos actions, vos retards, vos indicateurs et votre maître plan, réponses générées à partir de vos données locales, suggestions de questions rapides ; l'onglet IA n'apparaît dans le bandeau que si une clé API est renseignée dans les Réglages
 - Réglages : thème (sombre par défaut au premier lancement), assistant IA (fournisseur, clé API, test de connexion), couleurs des sites (pastille par site, personnalisation enregistrée aussitôt), export et import JSON, synchronisation GitHub, réinitialisation
 - Application installable, fonctionne hors connexion, interface adaptative smartphone, tablette et ordinateur (bandeau de navigation sur deux rangées en portrait étroit, icônes seules et toutes accessibles en paysage smartphone), notifications et confirmations internes, carte de mise à jour avec bouton Recharger, fermeture des fenêtres par la touche Échap, raccourcis d'application (Actions, Indicateurs, Masterplan)
@@ -24,8 +24,8 @@ Application web progressive (PWA) de pilotage du quotidien professionnel : prior
 
 Seules les deux dernières mises à jour sont conservées ici pour simplifier la lecture.
 
+- 1.0.21 : Outils CI : premier outil, le « 5 pourquoi » — une tuile ouvre une feuille à renseigner (problème constaté, cinq « pourquoi », action corrective) copiable dans le presse-papiers
 - 1.0.20 : Actions : le bouton d'ajout passe en tête de vue (les trois filtres sur une ligne, la recherche partage la ligne du bouton d'ajout) ; Gantt et Kanban occupent toute la largeur de page (colonnes du Kanban en largeur égale)
-- 1.0.19 : Récurrence : les actions deviennent récurrentes au standard de Gestion des tâches (chaque semaine, deux semaines, mois), badge ↻ sur la fiche, l'Archive et le Kanban, occurrence suivante créée à la soldation avec l'échéance décalée de la période, les sous-tâches à refaire et la récurrence propagée
 
 ## Installation
 
