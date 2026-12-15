@@ -96,6 +96,11 @@
    « Fait » est archivée : elle rejoint l'Archive (date du jour),
    quitte les vues actives et s'y rouvre par « Rouvrir » ; les actions
    soldées d'avant le chantier sont rattrapées au chargement. */
+/* v1.0.25 : comptes rendus de réunion : la fiche de liste est détaillée
+   (titre et date en tête, site et participants en méta, puis le contenu
+   du compte rendu et des décisions, trois lignes affichées chacun) ; les
+   champs Compte rendu et Décisions de la fenêtre sont élargis (huit et
+   quatre lignes) pour saisir plus de données d'un seul regard. */
 /* v1.0.24 : ergonomie paysage et consolidation des vues : toutes les vues
    occupent la pleine largeur de page en paysage (fenêtres d'édition d'une
    action, d'une réunion et du maître plan élargies aussi, champs début
@@ -142,7 +147,7 @@
    active et à faire avec l'échéance décalée de la période, ses
    sous-tâches rendues à faire et la récurrence propagée. */
 const APP = "Notion";
-const APPV = "1.0.24";
+const APPV = "1.0.25";
 const DATA_KEY = "notion-v1";
 const THEME_KEY = "notion-theme";
 const GH_KEY = "notion-gh";
@@ -1321,12 +1326,21 @@ function brancherKanban() {
 
 function renduReunions() {
   const liste = state.reunions.slice().sort((a, b) => (a.date < b.date ? 1 : a.date > b.date ? -1 : 0));
-  /* v1.0.24 : liste compressée : une ligne par compte rendu, titre et
-     date seuls ; un appui sur la ligne ouvre la fenêtre (modification,
-     suppression et création d'action y restent accessibles). */
+  /* v1.0.25 : fiche détaillée par compte rendu : titre et date en tête,
+     site et participants en méta, puis le contenu du compte rendu et des
+     décisions (trois lignes affichées chacun, texte complet en appui et
+     dans la fenêtre) ; un appui sur la fiche ouvre la fenêtre
+     (modification, suppression et création d'action y restent
+     accessibles). */
   $("reu-liste").innerHTML = liste.length ? liste.map(r => {
-    let h = '<div class="carte reu-ligne cliquable" data-id="' + esc(r.id) + '">';
-    h += '<b class="titre">' + esc(r.titre || "Compte rendu") + " <span class='ech'> · " + esc(fmtDate(r.date)) + "</span></b>";
+    let h = '<div class="carte reu-carte cliquable" data-id="' + esc(r.id) + '">';
+    h += '<div class="reu-entete"><b class="titre">' + esc(r.titre || "Compte rendu") + '</b><span class="ech">' + esc(fmtDate(r.date)) + "</span></div>";
+    const meta = [r.site, r.participants].map(x => (x || "").trim()).filter(Boolean);
+    if (meta.length) h += '<div class="meta">' + meta.map(x => esc(x)).join(" · ") + "</div>";
+    const notes = (r.notes || "").trim();
+    if (notes) h += '<div class="reu-bloc"><span class="reu-etiquette">Compte rendu</span><p class="reu-texte" title="' + esc(notes) + '">' + esc(notes) + "</p></div>";
+    const dec = (r.decisions || "").trim();
+    if (dec) h += '<div class="reu-bloc"><span class="reu-etiquette">Décisions</span><p class="reu-texte" title="' + esc(dec) + '">' + esc(dec) + "</p></div>";
     h += "</div>";
     return h;
   }).join("") : '<div class="vue-vide"><b>Aucun compte rendu</b>Consignez chaque réunion : points abordés et décisions prises.</div>';
