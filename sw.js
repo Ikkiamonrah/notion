@@ -1,5 +1,5 @@
-const CACHE = "notion-1.0.26";
-const NOTES = "Comptes rendus : la fiche de liste n'affiche plus que la date, le sujet et les participants ; un appui ouvre la fenêtre, qui occupe la largeur de la page en paysage.";
+const CACHE = "notion-1.0.27";
+const NOTES = "Comptes rendus : à l'ouverture d'un compte rendu enregistré, la hauteur des champs Compte rendu et Décisions s'adapte au texte enregistré.";
 const ASSETS = ["./", "./index.html", "./css/style.css", "./js/app.js", "./sw.js", "./manifest.webmanifest", "./icon.svg"];
 const CDN = /(^|\.)(cdn\.jsdelivr\.net|unpkg\.com|tessdata\.projectnaptha\.com)$/;
 
