@@ -1,5 +1,5 @@
-const CACHE = "notion-1.0.39";
-const NOTES = "Outils CI : cinquième outil, le « brainstorming » — production d'idées sur un thème (idées émises une par ligne, sélection des idées retenues, plan d'actions).";
+const CACHE = "notion-1.0.40";
+const NOTES = "Fenêtres : la hauteur disponible de la page est utilisée (notamment les fenêtres des cinq outils CI) ; les ascenseurs des zones défilantes se masquent et ne réapparaissent qu'au survol.";
 const ASSETS = ["./", "./index.html", "./css/style.css", "./js/app.js", "./sw.js", "./manifest.webmanifest", "./icon.svg"];
 const CDN = /(^|\.)(cdn\.jsdelivr\.net|unpkg\.com|tessdata\.projectnaptha\.com)$/;
 

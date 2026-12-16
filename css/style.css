@@ -954,3 +954,34 @@ input[type="text"], input[type="password"], input[type="date"], input[type="time
 @media (orientation: landscape) {
   #modal-ci-bs .modale-contenu { width: min(880px, 96%); }
 }
+
+/* v1.0.40 : fenêtres : toutes les fenêtres de l'application (notamment
+   celles des cinq outils CI) utilisent la hauteur disponible de la
+   page : la hauteur maximale des panneaux passe de 86 vh à la hauteur
+   de la page moins une marge de respiration (dvh là où le navigateur
+   le connaît, avec repli sur vh) ; les ascenseurs des zones
+   défilantes des fenêtres (panneau des fenêtres, formulaire des
+   comptes rendus de réunion) se masquent : la gouttière reste
+   réservée mais le pouce est transparent et ne se colore qu'au
+   survol de la zone défilante, sans décalage du contenu (règles
+   propres au bloc, les blocs antérieurs ne sont pas retouchés). */
+.modale-contenu {
+  max-height: calc(100vh - 24px);
+  max-height: calc(100dvh - 24px);
+  scrollbar-width: thin;
+  scrollbar-color: transparent transparent;
+}
+.modale-contenu:hover { scrollbar-color: var(--muted2) transparent; }
+.modale-contenu::-webkit-scrollbar { width: 8px; }
+.modale-contenu::-webkit-scrollbar-track { background: transparent; }
+.modale-contenu::-webkit-scrollbar-thumb { background: transparent; border-radius: 8px; }
+.modale-contenu:hover::-webkit-scrollbar-thumb { background: var(--muted2); }
+#modal-reunion .grille-form {
+  scrollbar-width: thin;
+  scrollbar-color: transparent transparent;
+}
+#modal-reunion .grille-form:hover { scrollbar-color: var(--muted2) transparent; }
+#modal-reunion .grille-form::-webkit-scrollbar { width: 8px; }
+#modal-reunion .grille-form::-webkit-scrollbar-track { background: transparent; }
+#modal-reunion .grille-form::-webkit-scrollbar-thumb { background: transparent; border-radius: 8px; }
+#modal-reunion .grille-form:hover::-webkit-scrollbar-thumb { background: var(--muted2); }
