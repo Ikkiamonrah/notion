@@ -1,5 +1,5 @@
-const CACHE = "notion-1.0.31";
-const NOTES = "Kanban : colonne « En retard » automatique (une tâche non soldée à l'échéance planifiée s'y affiche) ; Aujourd'hui : la tuile de compteurs reprend sa hauteur standard.";
+const CACHE = "notion-1.0.32";
+const NOTES = "Outils CI : troisième outil « Gemba Walk » (relevé terrain : en-tête du constat, grille d'observation par axe, plan d'actions de suivi des écarts) ; Aujourd'hui : tuile de compteurs plus compacte, hauteur stable.";
 const ASSETS = ["./", "./index.html", "./css/style.css", "./js/app.js", "./sw.js", "./manifest.webmanifest", "./icon.svg"];
 const CDN = /(^|\.)(cdn\.jsdelivr\.net|unpkg\.com|tessdata\.projectnaptha\.com)$/;
 

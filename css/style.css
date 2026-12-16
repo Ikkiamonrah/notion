@@ -709,3 +709,36 @@ main.vue-large { max-width: none; }
    tâche non soldée à la date d'échéance planifiée s'y affiche), teinte
    rouge des retards de l'application. */
 .kanban-colonne[data-statut="retard"] { --col: #e5484d; --colbg: rgba(229, 72, 77, 0.07); }
+
+/* v1.0.32 : la tuile de compteurs de la tête de la vue Aujourd'hui se
+   fait plus compacte (padding 8px 6px, valeur 14px, libellé 10px) et
+   sa hauteur ne varie plus : chaque libellé reste sur une seule ligne,
+   rognée en points de suspension si la place manque, et les compteurs
+   se répartissent la largeur restante. */
+.acc-tete .stats-mini { padding: 8px 6px; gap: 6px; }
+.acc-tete .stats-mini div { flex: 1 1 0; min-width: 0; overflow: hidden; }
+.acc-tete .stats-mini b { font-size: 14px; }
+.acc-tete .stats-mini span { font-size: 10px; margin-top: 1px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+/* v1.0.32 : fenêtre du Gemba Walk — un bloc par axe de la grille
+   d'observation, chaque point de contrôle sur une ligne : libellé,
+   statut (OK, écart, remarques, sans objet), constat terrain ; le
+   plan d'actions suit la grille, une ligne par écart. */
+.gw-axe { border: var(--bl); border-radius: 12px; background: var(--card); padding: 10px 12px; margin-bottom: 10px; }
+.gw-axe-entete { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; margin-bottom: 4px; }
+.gw-axe-entete b { font-size: 13.5px; }
+.gw-axe-entete span { font-size: 11px; color: var(--muted2); }
+.gw-point { display: flex; align-items: center; gap: 8px; padding: 7px 0; }
+.gw-point + .gw-point { border-top: 1px solid var(--line); }
+.gw-point-libelle { flex: 1 1 40%; min-width: 0; font-size: 12.5px; line-height: 1.35; }
+.gw-statut { flex: 0 0 auto; width: auto; }
+.gw-point input { flex: 1 1 auto; }
+@media (orientation: portrait) and (max-width: 620px) {
+  .gw-point { flex-wrap: wrap; }
+  .gw-point-libelle { flex: 1 1 100%; }
+  .gw-statut { flex: 1 1 40%; }
+  .gw-point input { flex: 1 1 auto; }
+}
+@media (orientation: landscape) {
+  #modal-ci-gw .modale-contenu { width: min(880px, 96%); }
+}

@@ -166,6 +166,13 @@
           <span class="ci-tuile-icone"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg></span>
           <span class="ci-tuile-texte"><b>SWOT</b><span>Matrice 2×2 : forces, faiblesses, opportunités, menaces — un périmètre, une ligne par item.</span></span>
         </button>
+        <!-- v1.0.32 : troisième outil CI, le « Gemba Walk » (relevé
+             terrain au format de la trame : en-tête du constat, grille
+             d'observation par axe, plan d'actions de suivi des écarts). -->
+        <button class="ci-tuile" id="ci-gw">
+          <span class="ci-tuile-icone"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M1 12s4-7 11-7 11 7 11 7-4 7-11 7-11-7-11-7z"/><circle cx="12" cy="12" r="3"/></svg></span>
+          <span class="ci-tuile-texte"><b>Gemba Walk</b><span>Relevé terrain : en-tête du constat, grille d'observation par axe (statut et constat par point de contrôle), plan d'actions de suivi des écarts.</span></span>
+        </button>
       </div>
     </section>
 
@@ -614,6 +621,65 @@
         <button id="f-sw-fermer" class="btn-sec" style="flex:1">Fermer</button>
       </div>
       <div id="sw-trames"></div>
+    </div>
+  </div>
+
+  <!-- Fenêtre Gemba Walk (v1.0.32, troisième outil CI, fiche de relevé
+       au format de la trame : en-tête du constat, grille d'observation
+       par axe — statut et constat pour chaque point de contrôle — et
+       plan d'actions de suivi des écarts). La grille des seize points
+       est posée par la logique applicative depuis la définition des
+       axes. -->
+  <div class="modale" id="modal-ci-gw" role="dialog" aria-modal="true" aria-labelledby="f-gw-titre-fen">
+    <div class="modale-contenu">
+      <h3 id="f-gw-titre-fen">Gemba Walk</h3>
+      <div class="grille-form">
+        <div>
+          <label for="f-gw-date">Date du constat</label>
+          <input type="date" id="f-gw-date" />
+        </div>
+        <div>
+          <label for="f-gw-heure">Heure</label>
+          <input type="time" id="f-gw-heure" />
+        </div>
+        <div class="plein">
+          <label for="f-gw-secteur">Secteur / Process</label>
+          <select id="f-gw-secteur">
+            <option value="">—</option>
+            <option>Production - Scies</option>
+            <option>Production - Jet d'eau</option>
+            <option>Production - Coupe</option>
+            <option>Production - Façonnage</option>
+            <option>Production - Bureaux</option>
+            <option>Production - VI</option>
+            <option>Logistique</option>
+            <option>Maintenance</option>
+            <option>Contrôle qualité</option>
+          </select>
+        </div>
+        <div class="plein">
+          <label for="f-gw-observateurs">Observateur(s)</label>
+          <input type="text" id="f-gw-observateurs" placeholder="Qui conduit le relevé" spellcheck="false" autocomplete="off" />
+        </div>
+        <div class="plein">
+          <label for="f-gw-collaborateurs">Collaborateur(s) rencontré(s)</label>
+          <input type="text" id="f-gw-collaborateurs" placeholder="Personnes rencontrées sur le terrain" spellcheck="false" autocomplete="off" />
+        </div>
+      </div>
+      <p class="section-titre" style="margin:16px 0 8px">Grille d'observation par axe</p>
+      <div id="gw-grille"></div>
+      <p class="section-titre" style="margin:16px 0 8px">Plan d'actions et suivi des écarts</p>
+      <div class="grille-form">
+        <div class="plein">
+          <textarea id="f-gw-plan" rows="5" placeholder="Une ligne par écart : description ; action ; pilote ; échéance"></textarea>
+        </div>
+      </div>
+      <div class="ligne-boutons" style="margin-top:14px">
+        <button id="f-gw-copier" class="btn-primaire" style="flex:1">Copier</button>
+        <button id="f-gw-enregistrer" class="btn-sec" style="flex:1">Enregistrer</button>
+        <button id="f-gw-fermer" class="btn-sec" style="flex:1">Fermer</button>
+      </div>
+      <div id="gw-trames"></div>
     </div>
   </div>
 
