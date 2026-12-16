@@ -96,6 +96,12 @@
    « Fait » est archivée : elle rejoint l'Archive (date du jour),
    quitte les vues actives et s'y rouvre par « Rouvrir » ; les actions
    soldées d'avant le chantier sont rattrapées au chargement. */
+/* v1.0.37 : vue Archive au standard de la vue Actions (chantier
+   css) : les boutons de chaque fiche archivée passent à droite du
+   contenu (corps à gauche, actions contre le bord droit) à toutes
+   les largeurs, et les tailles de police de la liste s'alignent
+   sur l'échelle uniformisée de la v1.0.36 (titres 14 px, texte
+   courant et boutons 13 px). */
 /* v1.0.36 : uniformisation de la taille des polices dans toute
    l'application (chantier css) : l'échelle se réduit à quatre
    tailles de texte — 11 px pour les libellés annexes, 13 px pour
@@ -212,7 +218,7 @@
    active et à faire avec l'échéance décalée de la période, ses
    sous-tâches rendues à faire et la récurrence propagée. */
 const APP = "Notion";
-const APPV = "1.0.36";
+const APPV = "1.0.37";
 const DATA_KEY = "notion-v1";
 const THEME_KEY = "notion-theme";
 const GH_KEY = "notion-gh";
