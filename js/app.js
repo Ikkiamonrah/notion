@@ -96,6 +96,15 @@
    « Fait » est archivée : elle rejoint l'Archive (date du jour),
    quitte les vues actives et s'y rouvre par « Rouvrir » ; les actions
    soldées d'avant le chantier sont rattrapées au chargement. */
+/* v1.0.32 : outils CI — troisième outil « Gemba Walk » au format de la
+   trame de relevé : en-tête du constat (date, heure, secteur,
+   observateurs, collaborateurs rencontrés), grille d'observation par
+   axe (statut et constat pour chaque point de contrôle) et plan
+   d'actions de suivi des écarts, du même fonctionnement que les deux
+   premiers outils (feuille sauvegardée à chaque saisie, copie dans le
+   presse-papiers, trames enregistrées) ; vue Aujourd'hui — la tuile
+   de compteurs se fait plus compacte et sa hauteur ne varie plus
+   (chaque libellé tient sur une seule ligne). */
 /* v1.0.31 : Kanban — colonne « En retard » automatique en tête de la
    planche : une tâche non soldée à la date d'échéance planifiée s'y
    affiche, quel que soit son statut réel (elle ne s'en retire qu'en la
@@ -175,7 +184,7 @@
    active et à faire avec l'échéance décalée de la période, ses
    sous-tâches rendues à faire et la récurrence propagée. */
 const APP = "Notion";
-const APPV = "1.0.31";
+const APPV = "1.0.32";
 const DATA_KEY = "notion-v1";
 const THEME_KEY = "notion-theme";
 const GH_KEY = "notion-gh";
@@ -282,6 +291,45 @@ function fmtNombre(v) {
 const CI_5P_CHAMPS = ["probleme", "q1", "q2", "q3", "q4", "q5", "action"];
 const CI_SWOT_CHAMPS = ["perimetre", "forces", "faiblesses", "opportunites", "menaces"];
 
+/* v1.0.32 : feuille « Gemba Walk » (troisième outil CI) au format de la
+   trame de relevé : cinq axes d'observation, seize points de contrôle,
+   un statut et un constat terrain par point ; les identifiants du DOM
+   se composent en préfixant « f-gw- » (statuts s1 à s16, constats
+   c1 à c16, plan d'actions d'une ligne par écart). */
+const CI_GW_AXES = [
+  { nom: "Sécurité & Ergonomie", points: [
+    "EPI portés et conformes (lunettes, gants, manchettes, ...)",
+    "Allées de circulation dégagées et sécurisées",
+    "Postures de travail et manutentions sécurisées",
+    "Produits chimiques identifiés et sur rétention",
+    "Présence des FDS sur poste de travail"
+  ] },
+  { nom: "Qualité & Standards", points: [
+    "Fiche de sécurité au poste / fiche d'instruction / mode opératoire présent et appliqué",
+    "Auto-contrôles enregistrés (traçabilité)",
+    "Verres détectés non-conformes isolés",
+    "Identification chariot mise en déchets conforme"
+  ] },
+  { nom: "Matériel & 5S", points: [
+    "Poste propre et rangé (outils à leur place)",
+    "Absence de fuites, bruits anormaux ou dégradations",
+    "Outils de mesure fonctionnels"
+  ] },
+  { nom: "Logistique & Flux", points: [
+    "Stockage produits entrants conformes",
+    "Gestion des en-cours et chariots de produits sortants conformes"
+  ] },
+  { nom: "Climat & Échanges", points: [
+    "Problèmes ou irritants remontés par l'opérateur",
+    "Idées d'amélioration proposées"
+  ] }
+];
+const CI_GW_STATUTS = ["", "OK", "Écart", "Remarques", "N/A"];
+const CI_GW_CHAMPS = ["date", "heure", "secteur", "observateurs", "collaborateurs"]
+  .concat(CI_GW_AXES.reduce((t, a) => t.concat(a.points), []).map((_, i) => "s" + (i + 1)))
+  .concat(CI_GW_AXES.reduce((t, a) => t.concat(a.points), []).map((_, i) => "c" + (i + 1)))
+  .concat(["plan"]);
+
 /* Normalisation : textes libres repris tels quels (les quadrants du
    SWOT gardent leurs lignes, les textes ne sont PAS trimés), absents
    ou illisibles = chaînes vides ; les feuilles survivent ainsi au
@@ -293,21 +341,24 @@ function normaliserCi(c) {
   const s = (o, k) => String((o && typeof o === "object" && o[k]) || "");
   const cinq = (c && typeof c === "object" && c["5p"]) || {};
   const swot = (c && typeof c === "object" && c.swot) || {};
+  /* v1.0.32 : feuille Gemba Walk, même traitement que les deux autres. */
+  const gw = (c && typeof c === "object" && c.gw) || {};
   const lire = (champs, o) => {
     const r = {};
     champs.forEach(k => { r[k] = s(o, k); });
     return r;
   };
+  const champsDe = o => o === "swot" ? CI_SWOT_CHAMPS : o === "gw" ? CI_GW_CHAMPS : CI_5P_CHAMPS;
   const enregistrees = (c && typeof c === "object" && Array.isArray(c.enregistrees) ? c.enregistrees : [])
-    .filter(t => t && typeof t === "object" && (t.outil === "5p" || t.outil === "swot"))
+    .filter(t => t && typeof t === "object" && (t.outil === "5p" || t.outil === "swot" || t.outil === "gw"))
     .map(t => ({
       id: typeof t.id === "string" && t.id ? t.id : uid(),
-      outil: t.outil === "swot" ? "swot" : "5p",
+      outil: t.outil === "swot" ? "swot" : t.outil === "gw" ? "gw" : "5p",
       titre: String(t.titre || "").trim(),
       date: dateValide(t.date) ? t.date : todayISO(),
-      donnees: lire(t.outil === "swot" ? CI_SWOT_CHAMPS : CI_5P_CHAMPS, t.donnees)
+      donnees: lire(champsDe(t.outil), t.donnees)
     }));
-  return { "5p": lire(CI_5P_CHAMPS, cinq), swot: lire(CI_SWOT_CHAMPS, swot), enregistrees: enregistrees };
+  return { "5p": lire(CI_5P_CHAMPS, cinq), swot: lire(CI_SWOT_CHAMPS, swot), gw: lire(CI_GW_CHAMPS, gw), enregistrees: enregistrees };
 }
 
 let state = { actions: [], reunions: [], kpis: [], masterplan: [], sites: [], faits: [], ci: normaliserCi() };
@@ -2159,6 +2210,106 @@ async function copierCiSwot() {
   }
 }
 
+/* ---------- Outils CI : Gemba Walk (v1.0.32) ---------- */
+
+/* Relevé terrain au format de la trame : en-tête du constat (date,
+   heure, secteur, observateurs, collaborateurs rencontrés), grille
+   d'observation par axe (statut et constat pour chacun des seize
+   points de contrôle) et plan d'actions de suivi des écarts (une ligne
+   par écart). Même fonctionnement que les deux premiers outils :
+   feuille sauvegardée à chaque saisie (clé ci), restaurée à
+   l'ouverture, copie dans le presse-papiers, trames enregistrées. */
+
+/* v1.0.32 : restauration de la feuille sauvegardée dans les champs. */
+function ecrireCiGw() {
+  CI_GW_CHAMPS.forEach(k => { $("f-gw-" + k).value = state.ci.gw[k]; });
+}
+/* v1.0.32 : lecture des champs vers les données puis sauvegarde. */
+function lireCiGw() {
+  CI_GW_CHAMPS.forEach(k => { state.ci.gw[k] = val("f-gw-" + k); });
+  sauvegarder();
+}
+
+/* v1.0.32 : grille d'observation posée dans la fenêtre au démarrage :
+   un bloc par axe, chaque point de contrôle sur une ligne (libellé,
+   statut, constat terrain). */
+function rendreGrilleGw() {
+  let h = "";
+  let i = 0;
+  CI_GW_AXES.forEach((a, ia) => {
+    h += '<div class="gw-axe"><div class="gw-axe-entete"><b>' + (ia + 1) + ". " + esc(a.nom) + '</b><span>' + a.points.length + (a.points.length > 1 ? " points" : " point") + "</span></div>";
+    a.points.forEach(p => {
+      i++;
+      h += '<div class="gw-point"><div class="gw-point-libelle">' + esc(p) + "</div>" +
+        '<select id="f-gw-s' + i + '" class="gw-statut">' +
+        CI_GW_STATUTS.map(st => '<option value="' + st + '">' + (st || "—") + "</option>").join("") +
+        "</select>" +
+        '<input type="text" id="f-gw-c' + i + '" placeholder="Constat / observations terrain" spellcheck="false" autocomplete="off" /></div>';
+    });
+    h += "</div>";
+  });
+  $("gw-grille").innerHTML = h;
+}
+
+/* v1.0.32 : au moins un statut, un constat ou une ligne du plan
+   renseigné (l'en-tête seul ne suffit pas : la feuille reste vide). */
+function gwGrilleRenseignee() {
+  return CI_GW_CHAMPS.some(k => (k[0] === "s" || k[0] === "c" || k === "plan") && val("f-gw-" + k).trim());
+}
+
+function ouvrirCiGw() {
+  ecrireCiGw();
+  rendreTramesCi("gw");
+  $("modal-ci-gw").classList.add("open");
+  $("f-gw-secteur").focus();
+}
+function fermerCiGw() {
+  $("modal-ci-gw").classList.remove("open");
+}
+function texteCiGw() {
+  const secteur = val("f-gw-secteur");
+  const d = val("f-gw-date");
+  const L = ["Gemba Walk" + (secteur ? " — " + secteur : "") + (d ? " (" + fmtDate(d) + ")" : "")];
+  const heure = val("f-gw-heure").trim();
+  if (heure) L.push("Heure : " + heure);
+  const obs = val("f-gw-observateurs").trim();
+  if (obs) L.push("Observateur(s) : " + obs);
+  const col = val("f-gw-collaborateurs").trim();
+  if (col) L.push("Collaborateur(s) rencontré(s) : " + col);
+  L.push("");
+  L.push("Grille d'observation par axe :");
+  let i = 0;
+  CI_GW_AXES.forEach((a, ia) => {
+    L.push("");
+    L.push((ia + 1) + ". " + a.nom);
+    a.points.forEach(p => {
+      i++;
+      const st = val("f-gw-s" + i).trim();
+      const cst = val("f-gw-c" + i).trim();
+      L.push("- " + p + " : " + (st || "(non renseigné)") + (cst ? " — " + cst : ""));
+    });
+  });
+  L.push("");
+  L.push("Plan d'actions et suivi des écarts :");
+  const lignes = val("f-gw-plan").split("\n").map(x => x.trim()).filter(Boolean);
+  if (lignes.length) lignes.forEach((l, n) => L.push((n + 1) + ". " + l));
+  else L.push("(aucun écart relevé)");
+  return L.join("\n");
+}
+async function copierCiGw() {
+  if (!gwGrilleRenseignee()) {
+    toast("Renseignez au moins un point de la grille avant de la copier.");
+    $("f-gw-secteur").focus();
+    return;
+  }
+  try {
+    await navigator.clipboard.writeText(texteCiGw());
+    toast("Relevé Gemba Walk copié dans le presse-papiers.");
+  } catch (e) {
+    toast("Copie automatique impossible sur cet appareil.");
+  }
+}
+
 /* ---------- v1.0.24 : trames enregistrées des outils CI ---------- */
 
 /* Une trame enregistrée conserve l'outil, un titre, sa date et les champs
@@ -2166,18 +2317,21 @@ async function copierCiSwot() {
    (SWOT), à défaut du nom de l'outil, avec la date du jour. Les trames
    vivent dans les données (clé ci.enregistrees) et survivent donc au
    rechargement, à l'export JSON et à la synchronisation GitHub. */
-function prefixeCi(outil) { return outil === "swot" ? "f-sw-" : "f-5p-"; }
-function champsCi(outil) { return outil === "swot" ? CI_SWOT_CHAMPS : CI_5P_CHAMPS; }
+/* v1.0.32 : le Gemba Walk rejoint les deux premiers outils (préfixe
+   et champs propres, la clé du titre reprend le secteur). */
+function prefixeCi(outil) { return outil === "swot" ? "f-sw-" : outil === "gw" ? "f-gw-" : "f-5p-"; }
+function champsCi(outil) { return outil === "swot" ? CI_SWOT_CHAMPS : outil === "gw" ? CI_GW_CHAMPS : CI_5P_CHAMPS; }
 
 function enregistrerTrameCi(outil) {
   const champs = champsCi(outil);
   const pre = prefixeCi(outil);
-  if (champs.every(k => !val(pre + k).trim())) {
-    toast(outil === "swot" ? "Renseignez au moins un quadrant avant d'enregistrer." : "Renseignez d'abord le problème constaté.");
+  const vide = outil === "gw" ? !gwGrilleRenseignee() : champs.every(k => !val(pre + k).trim());
+  if (vide) {
+    toast(outil === "swot" ? "Renseignez au moins un quadrant avant d'enregistrer." : outil === "gw" ? "Renseignez au moins un point de la grille avant d'enregistrer." : "Renseignez d'abord le problème constaté.");
     return;
   }
-  const nom = outil === "swot" ? "SWOT" : "5 pourquoi";
-  const cle = outil === "swot" ? "perimetre" : "probleme";
+  const nom = outil === "swot" ? "SWOT" : outil === "gw" ? "Gemba Walk" : "5 pourquoi";
+  const cle = outil === "swot" ? "perimetre" : outil === "gw" ? "secteur" : "probleme";
   const titreBrut = val(pre + cle).trim();
   const t = {
     id: uid(),
@@ -2199,7 +2353,7 @@ function chargerTrameCi(outil, id) {
   const pre = prefixeCi(outil);
   champsCi(outil).forEach(k => { $(pre + k).value = t.donnees[k] || ""; });
   /* La trame chargée devient la feuille courante (clé ci) aussitôt. */
-  if (outil === "swot") lireCiSwot(); else lireCi5p();
+  if (outil === "swot") lireCiSwot(); else if (outil === "gw") lireCiGw(); else lireCi5p();
   toast("Trame chargée.");
 }
 
@@ -2214,7 +2368,7 @@ function supprimerTrameCi(outil, id) {
    fenêtre : une ligne par trame (titre et date), un appui charge la
    trame dans les champs, le bouton la supprime. */
 function rendreTramesCi(outil) {
-  const cont = $(outil === "swot" ? "sw-trames" : "c5-trames");
+  const cont = $(outil === "swot" ? "sw-trames" : outil === "gw" ? "gw-trames" : "c5-trames");
   const liste = state.ci.enregistrees.filter(t => t.outil === outil);
   if (!liste.length) { cont.innerHTML = ""; return; }
   let h = '<p class="aide" style="margin:10px 0 6px">Trames enregistrées (un appui charge la trame) :</p>';
@@ -2314,7 +2468,7 @@ function brancherEvenements() {
   document.addEventListener("keydown", e => {
     if (e.key !== "Escape") return;
     if (confirmReso) { cloturerConfirm(false); return; }
-    for (const id of ["modal-action", "modal-reunion", "modal-kpi", "modal-mp", "modal-ci-5p", "modal-ci-swot"]) {
+    for (const id of ["modal-action", "modal-reunion", "modal-kpi", "modal-mp", "modal-ci-5p", "modal-ci-swot", "modal-ci-gw"]) {
       const m = $(id);
       if (m.classList.contains("open")) { if (id === "modal-action") actionId = null; if (id === "modal-reunion") reunionId = null; if (id === "modal-kpi") kpiId = null; if (id === "modal-mp") mpId = null; m.classList.remove("open"); return; }
     }
@@ -2512,6 +2666,22 @@ function brancherEvenements() {
     if (b && b.dataset.op === "suppr") { supprimerTrameCi("swot", b.dataset.id); return; }
     const ligne = e.target.closest ? e.target.closest(".ci-trame") : null;
     if (ligne) chargerTrameCi("swot", ligne.getAttribute("data-id"));
+  });
+  /* v1.0.32 : outil CI « Gemba Walk » : la grille est posée dans la
+     fenêtre, la tuile l'ouvre, la copie reprend les champs renseignés,
+     clic hors contenu et Échap referment sans rien effacer. */
+  rendreGrilleGw();
+  $("ci-gw").onclick = ouvrirCiGw;
+  $("f-gw-copier").onclick = copierCiGw;
+  $("f-gw-fermer").onclick = fermerCiGw;
+  $("modal-ci-gw").addEventListener("click", e => { if (e.target.id === "modal-ci-gw") fermerCiGw(); });
+  for (const k of CI_GW_CHAMPS) $("f-gw-" + k).addEventListener("input", lireCiGw);
+  $("f-gw-enregistrer").onclick = () => enregistrerTrameCi("gw");
+  $("gw-trames").addEventListener("click", e => {
+    const b = boutonListe(e);
+    if (b && b.dataset.op === "suppr") { supprimerTrameCi("gw", b.dataset.id); return; }
+    const ligne = e.target.closest ? e.target.closest(".ci-trame") : null;
+    if (ligne) chargerTrameCi("gw", ligne.getAttribute("data-id"));
   });
   $("modal-mp").addEventListener("click", e => { if (e.target.id === "modal-mp") fermerMp(); });
 
