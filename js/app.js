@@ -96,6 +96,13 @@
    « Fait » est archivée : elle rejoint l'Archive (date du jour),
    quitte les vues actives et s'y rouvre par « Rouvrir » ; les actions
    soldées d'avant le chantier sont rattrapées au chargement. */
+/* v1.0.33 : outils CI — chaque feuille (5 pourquoi, SWOT, Gemba Walk)
+   gagne un bouton « Effacer » : une confirmation interne s'affiche
+   dès l'appui (« Voulez-vous effacer le formulaire ? »), la feuille
+   se vide et l'effacement est aussitôt sauvegardé ; les trames
+   enregistrées de l'outil restent intactes ; en portrait étroit, la
+   rangée de boutons des trois fenêtres se replie sur deux rangées
+   compactes (standard de la fenêtre de réunion). */
 /* v1.0.32 : outils CI — troisième outil « Gemba Walk » au format de la
    trame de relevé : en-tête du constat (date, heure, secteur,
    observateurs, collaborateurs rencontrés), grille d'observation par
@@ -184,7 +191,7 @@
    active et à faire avec l'échéance décalée de la période, ses
    sous-tâches rendues à faire et la récurrence propagée. */
 const APP = "Notion";
-const APPV = "1.0.32";
+const APPV = "1.0.33";
 const DATA_KEY = "notion-v1";
 const THEME_KEY = "notion-theme";
 const GH_KEY = "notion-gh";
@@ -2380,6 +2387,21 @@ function rendreTramesCi(outil) {
   cont.innerHTML = h;
 }
 
+/* v1.0.33 : bouton « Effacer » de chaque feuille CI (5 pourquoi, SWOT,
+   Gemba Walk). Une confirmation interne s'affiche dès l'appui ; au
+   bouton « Confirmer », tous les champs se vident (les selects
+   retombent sur leur option vide) et le vidage est aussitôt relu par
+   la fonction lire* de l'outil, donc sauvegardé : la feuille reste
+   vierge à la réouverture. Les trames enregistrées de l'outil ne
+   sont pas touchées. */
+async function effacerCi(outil) {
+  if (!(await confirmer("Effacer le formulaire", "Voulez-vous effacer le formulaire ?"))) return;
+  const pre = prefixeCi(outil);
+  champsCi(outil).forEach(k => { $(pre + k).value = ""; });
+  if (outil === "swot") lireCiSwot(); else if (outil === "gw") lireCiGw(); else lireCi5p();
+  toast("Formulaire effacé.");
+}
+
 /* ---------- Fenêtre Réglages ---------- */
 
 function ouvrirReglages() {
@@ -2683,6 +2705,11 @@ function brancherEvenements() {
     const ligne = e.target.closest ? e.target.closest(".ci-trame") : null;
     if (ligne) chargerTrameCi("gw", ligne.getAttribute("data-id"));
   });
+  /* v1.0.33 : bouton « Effacer » des trois feuilles CI, avec
+     confirmation interne avant le vidage. */
+  $("f-5p-effacer").onclick = () => effacerCi("5p");
+  $("f-sw-effacer").onclick = () => effacerCi("swot");
+  $("f-gw-effacer").onclick = () => effacerCi("gw");
   $("modal-mp").addEventListener("click", e => { if (e.target.id === "modal-mp") fermerMp(); });
 
   for (const id of ["act-f-statut", "act-f-site", "act-f-resp"]) $(id).addEventListener("change", renduActions);
