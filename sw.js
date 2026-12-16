@@ -1,5 +1,5 @@
-const CACHE = "notion-1.0.35";
-const NOTES = "Actions : boutons de chaque fiche placés à droite du contenu (corps à gauche, actions à droite) pour réduire la hauteur des fiches et afficher plus de tâches à l'écran.";
+const CACHE = "notion-1.0.36";
+const NOTES = "Uniformisation : quatre tailles de police dans toute l'application (11, 13, 14 et 16 px), texte courant et tous les contrôles alignés à 13 px, titres à 14 px, libellés annexes à 11 px.";
 const ASSETS = ["./", "./index.html", "./css/style.css", "./js/app.js", "./sw.js", "./manifest.webmanifest", "./icon.svg"];
 const CDN = /(^|\.)(cdn\.jsdelivr\.net|unpkg\.com|tessdata\.projectnaptha\.com)$/;
 

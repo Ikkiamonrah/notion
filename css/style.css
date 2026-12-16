@@ -794,3 +794,101 @@ main.vue-large { max-width: none; }
   #act-liste .carte.cliquable .carte-corps { flex: 1 1 auto; min-width: 0; }
   #act-liste .carte.cliquable .actions-ligne { flex: 0 0 auto; margin: 0; justify-content: flex-end; align-items: flex-start; }
 }
+
+/* v1.0.36 : uniformisation de la taille des polices dans TOUTE
+   l'application. L'échelle se réduit à quatre tailles de texte :
+   11 px pour les libellés annexes (badges, compteurs, capitales
+   techniques, navigation du bas), 13 px pour le texte courant et
+   tous les contrôles (champs, listes, boutons, toasts, aide) et
+   14 px pour les titres (fiches, tuiles, colonnes, compteurs) ;
+   s'y ajoutent les 16 px des titres de vues et de fenêtres et les
+   grandeurs d'affichage conservées (corps de base 15, marque 17,
+   valeur d'indicateur 19, numéro de mise à jour 20, scorecard 22
+   et 26). Les règles reprennent les sélecteurs exacts des tailles
+   ad hoc (9.5, 10, 10.5, 11.5, 12, 12.5, 13.5, 14.5, 15.5) : la
+   position en fin de fichier l'emporte à spécificité égale, y
+   compris dans les replis portrait antérieurs (les media n'ajoutent
+   pas de spécificité), SANS retoucher les blocs des versions
+   précédentes. La vue Actions retrouve les tailles standard : les
+   gains structurels des versions précédentes (padding, marges,
+   boutons à droite) restent acquis. */
+.btn-reglages-haut { font-size: 13px; }
+.modale-contenu label { font-size: 13px; }
+input[type="text"], input[type="password"], input[type="date"], input[type="time"], input[type="number"], select, textarea { font-size: 13px; }
+.coche-auto label { font-size: 13px; }
+.aide { font-size: 13px; }
+.setrow { font-size: 13px; }
+.setrow .sr-t span { font-size: 13px; }
+.btn-primaire { font-size: 13px; }
+.btn-sec { font-size: 13px; }
+.btn-danger-plein { font-size: 13px; }
+.btn-ajout { font-size: 13px; }
+.site-couleur span { font-size: 13px; }
+.carte .meta { font-size: 13px; }
+.carte .actions-ligne .btn-sec { font-size: 13px; }
+.carte .actions-ligne select { font-size: 13px; }
+.ech { font-size: 13px; }
+.prio { font-size: 13px; }
+.acc-encart span { font-size: 13px; }
+.filtres select, .filtres input { font-size: 13px; }
+.ci-tuile-texte span { font-size: 13px; }
+.grille-form label { font-size: 13px; }
+.kpi-delta { font-size: 13px; }
+.kpi-histo { font-size: 13px; }
+.upNotes { font-size: 13px; }
+.upCard .btn { font-size: 13px; }
+.ia-q { font-size: 13px; }
+.ia-r { font-size: 13px; }
+#toast { font-size: 13px; }
+.barre-outils input[type="search"] { font-size: 13px; }
+.gantt-semaine { font-size: 11px; }
+.gantt-dates { font-size: 13px; }
+.kanban-titre { font-size: 11px; }
+.kanban-carte-titre { font-size: 14px; }
+.kanban-meta { font-size: 13px; }
+.score-nom { font-size: 13px; }
+.score-unite { font-size: 13px; }
+.score-delta { font-size: 13px; }
+.score-objectif { font-size: 13px; }
+.mp-table { font-size: 13px; }
+.mp-table thead th { font-size: 11px; }
+.mp-semaine { font-size: 11px; }
+.mp-n { font-size: 13px; }
+.mp-col-actions .btn-sec { font-size: 13px; }
+.carte.cliquable:not(.reu-carte) .actions-ligne .btn-sec { font-size: 13px; }
+.carte.cliquable:not(.reu-carte) .actions-ligne select { font-size: 13px; }
+.reu-entete .ech { font-size: 13px; }
+.ci-trame .btn-sec { font-size: 13px; }
+.gw-axe-entete b { font-size: 13px; }
+.gw-point-libelle { font-size: 13px; }
+#modal-reunion .ligne-boutons button { font-size: 13px; }
+@media (orientation: portrait) and (max-width: 620px) {
+  #modal-ci-5p .ligne-boutons button,
+  #modal-ci-swot .ligne-boutons button,
+  #modal-ci-gw .ligne-boutons button { font-size: 13px; }
+}
+.stats-mini b { font-size: 14px; }
+.acc-tete .stats-mini b { font-size: 14px; }
+.acc-tete .stats-mini span { font-size: 11px; }
+.stats-mini span { font-size: 11px; }
+.vue-vide b { font-size: 14px; }
+.upHead { font-size: 14px; }
+.upOld { font-size: 14px; }
+.carte b.titre { font-size: 14px; }
+#act-liste .carte b.titre { font-size: 14px; }
+#act-liste .carte .meta { font-size: 13px; }
+#act-liste .carte .notes { font-size: 13px; }
+#act-liste .carte .sous-tache { font-size: 13px; }
+#act-liste .carte .actions-ligne .btn-sec { font-size: 13px; }
+#act-liste .carte .actions-ligne select { font-size: 13px; }
+#act-liste .carte.cliquable .actions-ligne .btn-sec { font-size: 13px; }
+#act-liste .carte.cliquable .actions-ligne select { font-size: 13px; }
+@media (max-width: 480px) {
+  nav button { font-size: 11px; }
+}
+@media (orientation: landscape) and (max-height: 550px) and (max-width: 1099px) {
+  nav button { font-size: 11px; }
+}
+@media (min-width: 1100px) {
+  nav button { font-size: 13px; }
+}
