@@ -892,3 +892,24 @@ input[type="text"], input[type="password"], input[type="date"], input[type="time
 @media (min-width: 1100px) {
   nav button { font-size: 13px; }
 }
+
+/* v1.0.37 : vue Archive au standard de la vue Actions (demande
+   « Uniformiser le positionnement des boutons + taille de la
+   police du menu Archive en prenant pour standard le menu
+   Actions ») : les fiches archivées adoptent le partage corps à
+   gauche / boutons à droite de la vue Actions, à TOUTES les
+   largeurs (les fiches de l'Archive ne sont pas cliquables : le
+   repli portrait de la v1.0.24 ne les concernait pas, aucune media
+   n'est nécessaire) ; les tailles de police reprennent l'échelle
+   uniformisée de la v1.0.36, ancrées sur les sélecteurs propres de
+   la liste pour que la vue Archive suive le standard de la vue
+   Actions (titre 14 px, méta et notes 13 px, boutons 13 px).
+   Aucun bloc antérieur n'est retouché, la position en fin de
+   fichier l'emporte à spécificité supérieure. */
+#arch-liste .carte { display: flex; align-items: flex-start; gap: 10px; }
+#arch-liste .carte .carte-corps { flex: 1 1 auto; min-width: 0; }
+#arch-liste .carte .actions-ligne { flex: 0 0 auto; margin: 0; justify-content: flex-end; align-items: flex-start; }
+#arch-liste .carte b.titre { font-size: 14px; }
+#arch-liste .carte .meta { font-size: 13px; }
+#arch-liste .carte .notes { font-size: 13px; }
+#arch-liste .carte .actions-ligne .btn-sec { font-size: 13px; }
