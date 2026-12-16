@@ -96,6 +96,12 @@
    « Fait » est archivée : elle rejoint l'Archive (date du jour),
    quitte les vues actives et s'y rouvre par « Rouvrir » ; les actions
    soldées d'avant le chantier sont rattrapées au chargement. */
+/* v1.0.34 : vue Actions — les fiches de tâches se compressent en
+   hauteur (padding et marges réduits, libellés un cran plus petits,
+   ligne d'actions resserrée) pour afficher plus de tâches à l'écran ;
+   la compression est propre à la liste de la vue Actions, les
+   fiches des autres vues gardent le standard, et le partage portrait
+   corps à gauche / boutons à droite est préservé. */
 /* v1.0.33 : outils CI — chaque feuille (5 pourquoi, SWOT, Gemba Walk)
    gagne un bouton « Effacer » : une confirmation interne s'affiche
    dès l'appui (« Voulez-vous effacer le formulaire ? »), la feuille
@@ -191,7 +197,7 @@
    active et à faire avec l'échéance décalée de la période, ses
    sous-tâches rendues à faire et la récurrence propagée. */
 const APP = "Notion";
-const APPV = "1.0.33";
+const APPV = "1.0.34";
 const DATA_KEY = "notion-v1";
 const THEME_KEY = "notion-theme";
 const GH_KEY = "notion-gh";
