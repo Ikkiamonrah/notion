@@ -278,7 +278,7 @@
    active et à faire avec l'échéance décalée de la période, ses
    sous-tâches rendues à faire et la récurrence propagée. */
 const APP = "Notion";
-const APPV = "1.0.48";
+const APPV = "1.0.49";
 const DATA_KEY = "notion-v1";
 const THEME_KEY = "notion-theme";
 const GH_KEY = "notion-gh";
@@ -1679,6 +1679,13 @@ function renduKpis() {
 function mpMoisEtiquette(lundi) {
   return lundi.toLocaleDateString("fr-FR", { month: "short" }).replace(".", "") + "-" + String(lundi.getFullYear()).slice(2);
 }
+/* v1.0.49 : étiquette de mois court, sans l'année (sept), pour un mois
+   ne couvrant qu'une seule semaine du calendrier : l'étiquette complète
+   « sept-26 » ne tient pas dans la largeur standard d'une colonne de
+   semaine et élargissait cette seule colonne. */
+function mpMoisCourt(lundi) {
+  return lundi.toLocaleDateString("fr-FR", { month: "short" }).replace(".", "");
+}
 
 function renduMasterplan() {
   const cont = $("mp-tableau");
@@ -1730,7 +1737,10 @@ function renduMasterplan() {
     let j = i;
     while (j + 1 < semaines.length && semaines[j + 1].lundi.getMonth() === semaines[i].lundi.getMonth() &&
       semaines[j + 1].lundi.getFullYear() === semaines[i].lundi.getFullYear()) j++;
-    h += '<th class="mp-mois" colspan="' + (j - i + 1) + '">' + esc(mpMoisEtiquette(semaines[i].lundi)) + "</th>";
+    /* v1.0.49 : un mois isolé (une seule semaine) porte l'étiquette
+       courte sans l'année, pour ne pas élargir sa colonne. */
+    const nbSemMois = j - i + 1;
+    h += '<th class="mp-mois" colspan="' + nbSemMois + '">' + esc(nbSemMois === 1 ? mpMoisCourt(semaines[i].lundi) : mpMoisEtiquette(semaines[i].lundi)) + "</th>";
     i = j + 1;
   }
   h += "</tr><tr>";
