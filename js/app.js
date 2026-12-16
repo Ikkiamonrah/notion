@@ -96,6 +96,13 @@
    « Fait » est archivée : elle rejoint l'Archive (date du jour),
    quitte les vues actives et s'y rouvre par « Rouvrir » ; les actions
    soldées d'avant le chantier sont rattrapées au chargement. */
+/* v1.0.38 : quatrième outil CI, le « 6M » (diagramme des causes) :
+   l'effet constaté en tête, six familles de causes — matière,
+   machine, main-d'œuvre, méthode, milieu, mesure, une cause par
+   ligne — et un plan d'actions ; même fonctionnement que les trois
+   premiers outils (feuille sauvegardée à chaque saisie, restaurée à
+   l'ouverture, copie dans le presse-papiers, trames enregistrées,
+   bouton Effacer, Échap et clic hors contenu). */
 /* v1.0.37 : vue Archive au standard de la vue Actions (chantier
    css) : les boutons de chaque fiche archivée passent à droite du
    contenu (corps à gauche, actions contre le bord droit) à toutes
@@ -218,7 +225,7 @@
    active et à faire avec l'échéance décalée de la période, ses
    sous-tâches rendues à faire et la récurrence propagée. */
 const APP = "Notion";
-const APPV = "1.0.37";
+const APPV = "1.0.38";
 const DATA_KEY = "notion-v1";
 const THEME_KEY = "notion-theme";
 const GH_KEY = "notion-gh";
@@ -364,6 +371,21 @@ const CI_GW_CHAMPS = ["date", "heure", "secteur", "observateurs", "collaborateur
   .concat(CI_GW_AXES.reduce((t, a) => t.concat(a.points), []).map((_, i) => "c" + (i + 1)))
   .concat(["plan"]);
 
+/* v1.0.38 : feuille « 6M » (quatrième outil CI, diagramme des
+   causes) : effet constaté, six familles de causes (matière,
+   machine, main-d'œuvre, méthode, milieu, mesure, une cause par
+   ligne) et plan d'actions ; les identifiants du DOM se composent
+   en préfixant « f-6m- ». */
+const CI_6M_BRANCHES = [
+  { id: "matiere", nom: "Matière", sous: "Matières, produits, pièces" },
+  { id: "machine", nom: "Machine", sous: "Équipements, outillage, réglages" },
+  { id: "mainoeuvre", nom: "Main-d'œuvre", sous: "Compétences, effectif, organisation" },
+  { id: "methode", nom: "Méthode", sous: "Modes opératoires, procédures, standards" },
+  { id: "milieu", nom: "Milieu", sous: "Environnement, conditions de travail" },
+  { id: "mesure", nom: "Mesure", sous: "Mesures, contrôles, moyens de mesure" }
+];
+const CI_6M_CHAMPS = ["effet"].concat(CI_6M_BRANCHES.map(b => b.id)).concat(["plan"]);
+
 /* Normalisation : textes libres repris tels quels (les quadrants du
    SWOT gardent leurs lignes, les textes ne sont PAS trimés), absents
    ou illisibles = chaînes vides ; les feuilles survivent ainsi au
@@ -377,22 +399,24 @@ function normaliserCi(c) {
   const swot = (c && typeof c === "object" && c.swot) || {};
   /* v1.0.32 : feuille Gemba Walk, même traitement que les deux autres. */
   const gw = (c && typeof c === "object" && c.gw) || {};
+  /* v1.0.38 : feuille 6M, même traitement que les trois autres. */
+  const sixm = (c && typeof c === "object" && c["6m"]) || {};
   const lire = (champs, o) => {
     const r = {};
     champs.forEach(k => { r[k] = s(o, k); });
     return r;
   };
-  const champsDe = o => o === "swot" ? CI_SWOT_CHAMPS : o === "gw" ? CI_GW_CHAMPS : CI_5P_CHAMPS;
+  const champsDe = o => o === "swot" ? CI_SWOT_CHAMPS : o === "gw" ? CI_GW_CHAMPS : o === "6m" ? CI_6M_CHAMPS : CI_5P_CHAMPS;
   const enregistrees = (c && typeof c === "object" && Array.isArray(c.enregistrees) ? c.enregistrees : [])
-    .filter(t => t && typeof t === "object" && (t.outil === "5p" || t.outil === "swot" || t.outil === "gw"))
+    .filter(t => t && typeof t === "object" && (t.outil === "5p" || t.outil === "swot" || t.outil === "gw" || t.outil === "6m"))
     .map(t => ({
       id: typeof t.id === "string" && t.id ? t.id : uid(),
-      outil: t.outil === "swot" ? "swot" : t.outil === "gw" ? "gw" : "5p",
+      outil: t.outil === "swot" ? "swot" : t.outil === "gw" ? "gw" : t.outil === "6m" ? "6m" : "5p",
       titre: String(t.titre || "").trim(),
       date: dateValide(t.date) ? t.date : todayISO(),
       donnees: lire(champsDe(t.outil), t.donnees)
     }));
-  return { "5p": lire(CI_5P_CHAMPS, cinq), swot: lire(CI_SWOT_CHAMPS, swot), gw: lire(CI_GW_CHAMPS, gw), enregistrees: enregistrees };
+  return { "5p": lire(CI_5P_CHAMPS, cinq), swot: lire(CI_SWOT_CHAMPS, swot), gw: lire(CI_GW_CHAMPS, gw), "6m": lire(CI_6M_CHAMPS, sixm), enregistrees: enregistrees };
 }
 
 let state = { actions: [], reunions: [], kpis: [], masterplan: [], sites: [], faits: [], ci: normaliserCi() };
@@ -2344,6 +2368,71 @@ async function copierCiGw() {
   }
 }
 
+/* ---------- Outils CI : 6M (v1.0.38) ---------- */
+
+/* Diagramme des causes « 6M » : l'effet constaté en tête, six
+   familles de causes (matière, machine, main-d'œuvre, méthode,
+   milieu, mesure, une cause par ligne) et un plan d'actions (une
+   ligne par action). Même fonctionnement que les trois premiers
+   outils : feuille sauvegardée à chaque saisie (clé ci), restaurée
+   à l'ouverture, copie dans le presse-papiers, trames enregistrées. */
+
+/* v1.0.38 : restauration de la feuille sauvegardée dans les champs. */
+function ecrireCi6m() {
+  CI_6M_CHAMPS.forEach(k => { $("f-6m-" + k).value = state.ci["6m"][k]; });
+}
+/* v1.0.38 : lecture des champs vers les données puis sauvegarde. */
+function lireCi6m() {
+  CI_6M_CHAMPS.forEach(k => { state.ci["6m"][k] = val("f-6m-" + k); });
+  sauvegarder();
+}
+
+/* v1.0.38 : au moins une famille de causes ou une ligne du plan
+   renseignée (l'effet seul ne suffit pas : la feuille reste vide). */
+function sixmRenseignee() {
+  return CI_6M_CHAMPS.some(k => k !== "effet" && val("f-6m-" + k).trim());
+}
+
+function ouvrirCi6m() {
+  ecrireCi6m();
+  rendreTramesCi("6m");
+  $("modal-ci-6m").classList.add("open");
+  $("f-6m-effet").focus();
+}
+function fermerCi6m() {
+  $("modal-ci-6m").classList.remove("open");
+}
+function texteCi6m() {
+  const effet = val("f-6m-effet").trim();
+  const L = [effet ? "6M — " + effet : "6M"];
+  CI_6M_BRANCHES.forEach(b => {
+    const lignes = val("f-6m-" + b.id).split("\n").map(s => s.trim()).filter(Boolean);
+    L.push("");
+    L.push(b.nom + " :");
+    if (lignes.length) lignes.forEach(l => L.push("- " + l));
+    else L.push("(non renseigné)");
+  });
+  L.push("");
+  L.push("Plan d'actions :");
+  const lignes = val("f-6m-plan").split("\n").map(x => x.trim()).filter(Boolean);
+  if (lignes.length) lignes.forEach((l, n) => L.push((n + 1) + ". " + l));
+  else L.push("(aucune action définie)");
+  return L.join("\n");
+}
+async function copierCi6m() {
+  if (!sixmRenseignee()) {
+    toast("Renseignez au moins une famille de causes avant de la copier.");
+    $("f-6m-effet").focus();
+    return;
+  }
+  try {
+    await navigator.clipboard.writeText(texteCi6m());
+    toast("Diagramme 6M copié dans le presse-papiers.");
+  } catch (e) {
+    toast("Copie automatique impossible sur cet appareil.");
+  }
+}
+
 /* ---------- v1.0.24 : trames enregistrées des outils CI ---------- */
 
 /* Une trame enregistrée conserve l'outil, un titre, sa date et les champs
@@ -2352,20 +2441,22 @@ async function copierCiGw() {
    vivent dans les données (clé ci.enregistrees) et survivent donc au
    rechargement, à l'export JSON et à la synchronisation GitHub. */
 /* v1.0.32 : le Gemba Walk rejoint les deux premiers outils (préfixe
-   et champs propres, la clé du titre reprend le secteur). */
-function prefixeCi(outil) { return outil === "swot" ? "f-sw-" : outil === "gw" ? "f-gw-" : "f-5p-"; }
-function champsCi(outil) { return outil === "swot" ? CI_SWOT_CHAMPS : outil === "gw" ? CI_GW_CHAMPS : CI_5P_CHAMPS; }
+   et champs propres, la clé du titre reprend le secteur).
+   v1.0.38 : le 6M rejoint les trois outils (préfixe f-6m-, la clé
+   du titre reprend l'effet constaté). */
+function prefixeCi(outil) { return outil === "swot" ? "f-sw-" : outil === "gw" ? "f-gw-" : outil === "6m" ? "f-6m-" : "f-5p-"; }
+function champsCi(outil) { return outil === "swot" ? CI_SWOT_CHAMPS : outil === "gw" ? CI_GW_CHAMPS : outil === "6m" ? CI_6M_CHAMPS : CI_5P_CHAMPS; }
 
 function enregistrerTrameCi(outil) {
   const champs = champsCi(outil);
   const pre = prefixeCi(outil);
-  const vide = outil === "gw" ? !gwGrilleRenseignee() : champs.every(k => !val(pre + k).trim());
+  const vide = outil === "gw" ? !gwGrilleRenseignee() : outil === "6m" ? !sixmRenseignee() : champs.every(k => !val(pre + k).trim());
   if (vide) {
-    toast(outil === "swot" ? "Renseignez au moins un quadrant avant d'enregistrer." : outil === "gw" ? "Renseignez au moins un point de la grille avant d'enregistrer." : "Renseignez d'abord le problème constaté.");
+    toast(outil === "swot" ? "Renseignez au moins un quadrant avant d'enregistrer." : outil === "gw" ? "Renseignez au moins un point de la grille avant d'enregistrer." : outil === "6m" ? "Renseignez au moins une famille de causes avant d'enregistrer." : "Renseignez d'abord le problème constaté.");
     return;
   }
-  const nom = outil === "swot" ? "SWOT" : outil === "gw" ? "Gemba Walk" : "5 pourquoi";
-  const cle = outil === "swot" ? "perimetre" : outil === "gw" ? "secteur" : "probleme";
+  const nom = outil === "swot" ? "SWOT" : outil === "gw" ? "Gemba Walk" : outil === "6m" ? "6M" : "5 pourquoi";
+  const cle = outil === "swot" ? "perimetre" : outil === "gw" ? "secteur" : outil === "6m" ? "effet" : "probleme";
   const titreBrut = val(pre + cle).trim();
   const t = {
     id: uid(),
@@ -2387,7 +2478,7 @@ function chargerTrameCi(outil, id) {
   const pre = prefixeCi(outil);
   champsCi(outil).forEach(k => { $(pre + k).value = t.donnees[k] || ""; });
   /* La trame chargée devient la feuille courante (clé ci) aussitôt. */
-  if (outil === "swot") lireCiSwot(); else if (outil === "gw") lireCiGw(); else lireCi5p();
+  if (outil === "swot") lireCiSwot(); else if (outil === "gw") lireCiGw(); else if (outil === "6m") lireCi6m(); else lireCi5p();
   toast("Trame chargée.");
 }
 
@@ -2402,7 +2493,7 @@ function supprimerTrameCi(outil, id) {
    fenêtre : une ligne par trame (titre et date), un appui charge la
    trame dans les champs, le bouton la supprime. */
 function rendreTramesCi(outil) {
-  const cont = $(outil === "swot" ? "sw-trames" : outil === "gw" ? "gw-trames" : "c5-trames");
+  const cont = $(outil === "swot" ? "sw-trames" : outil === "gw" ? "gw-trames" : outil === "6m" ? "sixm-trames" : "c5-trames");
   const liste = state.ci.enregistrees.filter(t => t.outil === outil);
   if (!liste.length) { cont.innerHTML = ""; return; }
   let h = '<p class="aide" style="margin:10px 0 6px">Trames enregistrées (un appui charge la trame) :</p>';
@@ -2415,17 +2506,17 @@ function rendreTramesCi(outil) {
 }
 
 /* v1.0.33 : bouton « Effacer » de chaque feuille CI (5 pourquoi, SWOT,
-   Gemba Walk). Une confirmation interne s'affiche dès l'appui ; au
-   bouton « Confirmer », tous les champs se vident (les selects
-   retombent sur leur option vide) et le vidage est aussitôt relu par
-   la fonction lire* de l'outil, donc sauvegardé : la feuille reste
-   vierge à la réouverture. Les trames enregistrées de l'outil ne
+   Gemba Walk, 6M depuis la v1.0.38). Une confirmation interne s'affiche
+   dès l'appui ; au bouton « Confirmer », tous les champs se vident (les
+   selects retombent sur leur option vide) et le vidage est aussitôt
+   relu par la fonction lire* de l'outil, donc sauvegardé : la feuille
+   reste vierge à la réouverture. Les trames enregistrées de l'outil ne
    sont pas touchées. */
 async function effacerCi(outil) {
   if (!(await confirmer("Effacer le formulaire", "Voulez-vous effacer le formulaire ?"))) return;
   const pre = prefixeCi(outil);
   champsCi(outil).forEach(k => { $(pre + k).value = ""; });
-  if (outil === "swot") lireCiSwot(); else if (outil === "gw") lireCiGw(); else lireCi5p();
+  if (outil === "swot") lireCiSwot(); else if (outil === "gw") lireCiGw(); else if (outil === "6m") lireCi6m(); else lireCi5p();
   toast("Formulaire effacé.");
 }
 
@@ -2517,7 +2608,7 @@ function brancherEvenements() {
   document.addEventListener("keydown", e => {
     if (e.key !== "Escape") return;
     if (confirmReso) { cloturerConfirm(false); return; }
-    for (const id of ["modal-action", "modal-reunion", "modal-kpi", "modal-mp", "modal-ci-5p", "modal-ci-swot", "modal-ci-gw"]) {
+    for (const id of ["modal-action", "modal-reunion", "modal-kpi", "modal-mp", "modal-ci-5p", "modal-ci-swot", "modal-ci-gw", "modal-ci-6m"]) {
       const m = $(id);
       if (m.classList.contains("open")) { if (id === "modal-action") actionId = null; if (id === "modal-reunion") reunionId = null; if (id === "modal-kpi") kpiId = null; if (id === "modal-mp") mpId = null; m.classList.remove("open"); return; }
     }
@@ -2737,6 +2828,23 @@ function brancherEvenements() {
   $("f-5p-effacer").onclick = () => effacerCi("5p");
   $("f-sw-effacer").onclick = () => effacerCi("swot");
   $("f-gw-effacer").onclick = () => effacerCi("gw");
+  /* v1.0.38 : outil CI « 6M » : la tuile ouvre le diagramme des
+     causes, la copie reprend l'effet, les familles renseignées et
+     le plan d'actions, clic hors contenu et Échap referment sans
+     rien effacer. */
+  $("ci-6m").onclick = ouvrirCi6m;
+  $("f-6m-copier").onclick = copierCi6m;
+  $("f-6m-fermer").onclick = fermerCi6m;
+  $("modal-ci-6m").addEventListener("click", e => { if (e.target.id === "modal-ci-6m") fermerCi6m(); });
+  for (const k of CI_6M_CHAMPS) $("f-6m-" + k).addEventListener("input", lireCi6m);
+  $("f-6m-enregistrer").onclick = () => enregistrerTrameCi("6m");
+  $("sixm-trames").addEventListener("click", e => {
+    const b = boutonListe(e);
+    if (b && b.dataset.op === "suppr") { supprimerTrameCi("6m", b.dataset.id); return; }
+    const ligne = e.target.closest ? e.target.closest(".ci-trame") : null;
+    if (ligne) chargerTrameCi("6m", ligne.getAttribute("data-id"));
+  });
+  $("f-6m-effacer").onclick = () => effacerCi("6m");
   $("modal-mp").addEventListener("click", e => { if (e.target.id === "modal-mp") fermerMp(); });
 
   for (const id of ["act-f-statut", "act-f-site", "act-f-resp"]) $(id).addEventListener("change", renduActions);
