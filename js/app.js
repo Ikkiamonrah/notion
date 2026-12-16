@@ -96,6 +96,12 @@
    « Fait » est archivée : elle rejoint l'Archive (date du jour),
    quitte les vues actives et s'y rouvre par « Rouvrir » ; les actions
    soldées d'avant le chantier sont rattrapées au chargement. */
+/* v1.0.31 : Kanban — colonne « En retard » automatique en tête de la
+   planche : une tâche non soldée à la date d'échéance planifiée s'y
+   affiche, quel que soit son statut réel (elle ne s'en retire qu'en la
+   soldant ou en replanifiant son échéance) ; vue Aujourd'hui — la
+   tuile de compteurs de la tête de vue reprend la hauteur standard
+   des compteurs de l'application. */
 /* v1.0.30 : correction smartphone — en portrait étroit, les cinq
    boutons de la fenêtre de réunion se replient sur deux rangées
    compactes, libellés entiers (la ligne unique reste la règle sur
@@ -169,7 +175,7 @@
    active et à faire avec l'échéance décalée de la période, ses
    sous-tâches rendues à faire et la récurrence propagée. */
 const APP = "Notion";
-const APPV = "1.0.30";
+const APPV = "1.0.31";
 const DATA_KEY = "notion-v1";
 const THEME_KEY = "notion-theme";
 const GH_KEY = "notion-gh";
@@ -1151,11 +1157,25 @@ function actionDansEcheance(a, filtre) {
 function statutsKanban() {
   /* v1.0.18 : au standard de Gestion des tâches, « Fait » n'est plus une
      colonne de la planche : une action soldée rejoint l'Archive. */
-  return Object.keys(STATUTS).filter(s => s !== "fait" && s !== "annule").map(id => ({ id: id, label: STATUTS[id] }));
+  /* v1.0.31 : « En retard » ouvre la planche en tête : statut
+     AUTOMATIQUE, une tâche non soldée dont l'échéance planifiée est
+     passée s'y affiche, quel que soit son statut réel. */
+  return [{ id: "retard", label: "En retard" }]
+    .concat(Object.keys(STATUTS).filter(s => s !== "fait" && s !== "annule").map(id => ({ id: id, label: STATUTS[id] })));
 }
 
 function statutKanbanDe(a) {
   return a.statut && STATUTS[a.statut] ? a.statut : "a-faire";
+}
+
+/* v1.0.31 : statut AFFICHÉ sur le Kanban : le retard est automatique,
+   une tâche non soldée (ni annulée, ni archivée) dont l'échéance
+   planifiée est passée figure dans la colonne « En retard » ; il ne
+   se retire qu'en soldant la tâche ou en replanifiant son échéance. */
+function statutKanbanAffiche(a) {
+  const t = todayISO();
+  if (!a.archivee && a.statut !== "fait" && a.statut !== "annule" && a.ech && a.ech < t) return "retard";
+  return statutKanbanDe(a);
 }
 
 /* Fiche du Kanban : titre (étoile des priorités), badges (secteur,
@@ -1190,7 +1210,7 @@ function rendreKanban() {
     /* v1.0.10 : les filtres rapides (priorité, échéance) s'appliquent à
        toutes les colonnes ; les compteurs suivent le filtrage. */
     const contenu = actionsTriees(state.actions.filter(a =>
-      !a.archivee && statutKanbanDe(a) === s.id &&
+      !a.archivee && statutKanbanAffiche(a) === s.id &&
       (kanbanFiltrePrio === "toutes" || (kanbanFiltrePrio === "prio" ? !!a.prio : !a.prio)) &&
       actionDansEcheance(a, kanbanFiltreEch)));
     html +=
@@ -1213,6 +1233,9 @@ function colonneKanban(x, y) {
 function deplacerKanban(id, statutCible) {
   const a = state.actions.find(x => x.id === id);
   if (!a || !STATUTS[statutCible] || a.statut === statutCible) return;
+  /* v1.0.31 : la colonne « En retard » n'est pas une destination de
+     glissement : son statut est automatique, le garde STATUTS[statutCible]
+     la rejette (les fiches n'y sont de toute façon pas détachables). */
   /* v1.0.19 : mener une fiche récurrente à « Fait » crée l'occurrence
      suivante avant la soldation, au standard de Gestion des tâches. */
   const occurrence = statutCible === "fait" && a.recurrence ? creerOccurrenceSuivante(a) : null;
@@ -1288,6 +1311,12 @@ function brancherKanban() {
     if (e.button !== undefined && e.button !== 0) return;
     const carte = e.target.closest ? e.target.closest(".kanban-carte") : null;
     if (!carte) return;
+    /* v1.0.31 : une fiche de la colonne « En retard » ne se détache pas :
+       le retard est automatique, il ne se retire qu'en soldant la tâche
+       ou en replanifiant son échéance (la fiche reste consultable et
+       modifiable par un simple appui). */
+    const colonneCarte = carte.closest ? carte.closest(".kanban-colonne") : null;
+    if (colonneCarte && colonneCarte.getAttribute("data-statut") === "retard") return;
     appui = { carte: carte, id: carte.getAttribute("data-id"), x: e.clientX, y: e.clientY, bouge: false };
     /* Appui long : la fiche se détache et suit le doigt ; un déplacement
        avant l'échéance (défilement) annule le glissement. */
