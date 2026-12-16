@@ -96,6 +96,12 @@
    « Fait » est archivée : elle rejoint l'Archive (date du jour),
    quitte les vues actives et s'y rouvre par « Rouvrir » ; les actions
    soldées d'avant le chantier sont rattrapées au chargement. */
+/* v1.0.43 : outils CI : sixième outil, le « QQOQCP » : cadrage complet
+   d'un problème par les six questions (quoi, où, quand, qui, comment,
+   pourquoi) suivies d'un plan d'actions ; même mécanique que les cinq
+   premiers outils (feuille sauvegardée, trames enregistrées, copie
+   formatée, bouton Effacer, Échap et clic hors contenu) ; aucun autre
+   comportement modifié. */
 /* v1.0.42 : vue Archive : hauteur des fiches archivées normalisée sur
    celle des fiches de la vue Actions : la date d'archivage rejoint la
    ligne du statut (après l'échéance et le badge de récurrence) au lieu
@@ -247,7 +253,7 @@
    active et à faire avec l'échéance décalée de la période, ses
    sous-tâches rendues à faire et la récurrence propagée. */
 const APP = "Notion";
-const APPV = "1.0.42";
+const APPV = "1.0.43";
 const DATA_KEY = "notion-v1";
 const THEME_KEY = "notion-theme";
 const GH_KEY = "notion-gh";
@@ -410,6 +416,9 @@ const CI_6M_CHAMPS = ["effet"].concat(CI_6M_BRANCHES.map(b => b.id)).concat(["pl
 /* v1.0.39 : champs de la feuille brainstorming : thème, idées émises,
    idées retenues, plan d'actions. */
 const CI_BS_CHAMPS = ["theme", "idees", "retenues", "plan"];
+/* v1.0.43 : champs de la feuille QQOQCP : les six questions (quoi,
+   où, quand, qui, comment, pourquoi) puis le plan d'actions. */
+const CI_QQ_CHAMPS = ["quoi", "ou", "quand", "qui", "comment", "pourquoi", "plan"];
 
 /* Normalisation : textes libres repris tels quels (les quadrants du
    SWOT gardent leurs lignes, les textes ne sont PAS trimés), absents
@@ -428,22 +437,24 @@ function normaliserCi(c) {
   const sixm = (c && typeof c === "object" && c["6m"]) || {};
   /* v1.0.39 : feuille brainstorming, même traitement que les quatre autres. */
   const bs = (c && typeof c === "object" && c.bs) || {};
+  /* v1.0.43 : feuille QQOQCP, même traitement que les cinq autres. */
+  const qq = (c && typeof c === "object" && c.qq) || {};
   const lire = (champs, o) => {
     const r = {};
     champs.forEach(k => { r[k] = s(o, k); });
     return r;
   };
-  const champsDe = o => o === "swot" ? CI_SWOT_CHAMPS : o === "gw" ? CI_GW_CHAMPS : o === "6m" ? CI_6M_CHAMPS : o === "bs" ? CI_BS_CHAMPS : CI_5P_CHAMPS;
+  const champsDe = o => o === "swot" ? CI_SWOT_CHAMPS : o === "gw" ? CI_GW_CHAMPS : o === "6m" ? CI_6M_CHAMPS : o === "bs" ? CI_BS_CHAMPS : o === "qq" ? CI_QQ_CHAMPS : CI_5P_CHAMPS;
   const enregistrees = (c && typeof c === "object" && Array.isArray(c.enregistrees) ? c.enregistrees : [])
-    .filter(t => t && typeof t === "object" && (t.outil === "5p" || t.outil === "swot" || t.outil === "gw" || t.outil === "6m" || t.outil === "bs"))
+    .filter(t => t && typeof t === "object" && (t.outil === "5p" || t.outil === "swot" || t.outil === "gw" || t.outil === "6m" || t.outil === "bs" || t.outil === "qq"))
     .map(t => ({
       id: typeof t.id === "string" && t.id ? t.id : uid(),
-      outil: t.outil === "swot" ? "swot" : t.outil === "gw" ? "gw" : t.outil === "6m" ? "6m" : t.outil === "bs" ? "bs" : "5p",
+      outil: t.outil === "swot" ? "swot" : t.outil === "gw" ? "gw" : t.outil === "6m" ? "6m" : t.outil === "bs" ? "bs" : t.outil === "qq" ? "qq" : "5p",
       titre: String(t.titre || "").trim(),
       date: dateValide(t.date) ? t.date : todayISO(),
       donnees: lire(champsDe(t.outil), t.donnees)
     }));
-  return { "5p": lire(CI_5P_CHAMPS, cinq), swot: lire(CI_SWOT_CHAMPS, swot), gw: lire(CI_GW_CHAMPS, gw), "6m": lire(CI_6M_CHAMPS, sixm), bs: lire(CI_BS_CHAMPS, bs), enregistrees: enregistrees };
+  return { "5p": lire(CI_5P_CHAMPS, cinq), swot: lire(CI_SWOT_CHAMPS, swot), gw: lire(CI_GW_CHAMPS, gw), "6m": lire(CI_6M_CHAMPS, sixm), bs: lire(CI_BS_CHAMPS, bs), qq: lire(CI_QQ_CHAMPS, qq), enregistrees: enregistrees };
 }
 
 let state = { actions: [], reunions: [], kpis: [], masterplan: [], sites: [], faits: [], ci: normaliserCi() };
@@ -2530,6 +2541,69 @@ async function copierCiBs() {
   }
 }
 
+/* ---------- Outils CI : QQOQCP (v1.0.43) ---------- */
+
+/* Cadrage complet d'un problème « QQOQCP » : les six questions (quoi,
+   où, quand, qui, comment, pourquoi) suivies d'un plan d'actions (une
+   ligne par action). Même fonctionnement que les cinq premiers outils :
+   feuille sauvegardée à chaque saisie (clé ci), restaurée à
+   l'ouverture, copie dans le presse-papiers, trames enregistrées. */
+
+/* v1.0.43 : restauration de la feuille sauvegardée dans les champs. */
+function ecrireCiQq() {
+  CI_QQ_CHAMPS.forEach(k => { $("f-qq-" + k).value = state.ci.qq[k]; });
+}
+/* v1.0.43 : lecture des champs vers les données puis sauvegarde. */
+function lireCiQq() {
+  CI_QQ_CHAMPS.forEach(k => { state.ci.qq[k] = val("f-qq-" + k); });
+  sauvegarder();
+}
+
+/* v1.0.43 : au moins une des cinq autres questions ou une ligne du
+   plan renseignée (le constat seul ne suffit pas : la feuille reste
+   vide tant que le cadrage n'a pas commencé). */
+function qqRenseignee() {
+  return CI_QQ_CHAMPS.some(k => k !== "quoi" && val("f-qq-" + k).trim());
+}
+
+function ouvrirCiQq() {
+  ecrireCiQq();
+  rendreTramesCi("qq");
+  $("modal-ci-qq").classList.add("open");
+  $("f-qq-quoi").focus();
+}
+function fermerCiQq() {
+  $("modal-ci-qq").classList.remove("open");
+}
+function texteCiQq() {
+  const quoi = val("f-qq-quoi").trim();
+  const L = [quoi ? "QQOQCP — " + quoi : "QQOQCP"];
+  L.push("");
+  [["quoi", "Quoi"], ["ou", "Où"], ["quand", "Quand"], ["qui", "Qui"], ["comment", "Comment"], ["pourquoi", "Pourquoi"]].forEach(p => {
+    const r = val("f-qq-" + p[0]).trim();
+    L.push(p[1] + " : " + (r ? r : "(non renseigné)"));
+  });
+  L.push("");
+  L.push("Plan d'actions :");
+  const lignes = val("f-qq-plan").split("\n").map(x => x.trim()).filter(Boolean);
+  if (lignes.length) lignes.forEach((l, n) => L.push((n + 1) + ". " + l));
+  else L.push("(aucune action définie)");
+  return L.join("\n");
+}
+async function copierCiQq() {
+  if (!qqRenseignee()) {
+    toast("Renseignez au moins une réponse avant de la copier.");
+    $("f-qq-quoi").focus();
+    return;
+  }
+  try {
+    await navigator.clipboard.writeText(texteCiQq());
+    toast("QQOQCP copié dans le presse-papiers.");
+  } catch (e) {
+    toast("Copie automatique impossible sur cet appareil.");
+  }
+}
+
 /* ---------- v1.0.24 : trames enregistrées des outils CI ---------- */
 
 /* Une trame enregistrée conserve l'outil, un titre, sa date et les champs
@@ -2542,20 +2616,21 @@ async function copierCiBs() {
    v1.0.38 : le 6M rejoint les trois outils (préfixe f-6m-, la clé
    du titre reprend l'effet constaté) ; v1.0.39 : le brainstorming
    rejoint les quatre outils (préfixe f-bs-, la clé du titre
-   reprend le thème). */
-function prefixeCi(outil) { return outil === "swot" ? "f-sw-" : outil === "gw" ? "f-gw-" : outil === "6m" ? "f-6m-" : outil === "bs" ? "f-bs-" : "f-5p-"; }
-function champsCi(outil) { return outil === "swot" ? CI_SWOT_CHAMPS : outil === "gw" ? CI_GW_CHAMPS : outil === "6m" ? CI_6M_CHAMPS : outil === "bs" ? CI_BS_CHAMPS : CI_5P_CHAMPS; }
+   reprend le thème) ; v1.0.43 : le QQOQCP rejoint les cinq outils
+   (préfixe f-qq-, la clé du titre reprend le constat). */
+function prefixeCi(outil) { return outil === "swot" ? "f-sw-" : outil === "gw" ? "f-gw-" : outil === "6m" ? "f-6m-" : outil === "bs" ? "f-bs-" : outil === "qq" ? "f-qq-" : "f-5p-"; }
+function champsCi(outil) { return outil === "swot" ? CI_SWOT_CHAMPS : outil === "gw" ? CI_GW_CHAMPS : outil === "6m" ? CI_6M_CHAMPS : outil === "bs" ? CI_BS_CHAMPS : outil === "qq" ? CI_QQ_CHAMPS : CI_5P_CHAMPS; }
 
 function enregistrerTrameCi(outil) {
   const champs = champsCi(outil);
   const pre = prefixeCi(outil);
-  const vide = outil === "gw" ? !gwGrilleRenseignee() : outil === "6m" ? !sixmRenseignee() : outil === "bs" ? !bsRenseignee() : champs.every(k => !val(pre + k).trim());
+  const vide = outil === "gw" ? !gwGrilleRenseignee() : outil === "6m" ? !sixmRenseignee() : outil === "bs" ? !bsRenseignee() : outil === "qq" ? !qqRenseignee() : champs.every(k => !val(pre + k).trim());
   if (vide) {
-    toast(outil === "swot" ? "Renseignez au moins un quadrant avant d'enregistrer." : outil === "gw" ? "Renseignez au moins un point de la grille avant d'enregistrer." : outil === "6m" ? "Renseignez au moins une famille de causes avant d'enregistrer." : outil === "bs" ? "Renseignez au moins une idée avant d'enregistrer." : "Renseignez d'abord le problème constaté.");
+    toast(outil === "swot" ? "Renseignez au moins un quadrant avant d'enregistrer." : outil === "gw" ? "Renseignez au moins un point de la grille avant d'enregistrer." : outil === "6m" ? "Renseignez au moins une famille de causes avant d'enregistrer." : outil === "bs" ? "Renseignez au moins une idée avant d'enregistrer." : outil === "qq" ? "Renseignez au moins une réponse avant d'enregistrer." : "Renseignez d'abord le problème constaté.");
     return;
   }
-  const nom = outil === "swot" ? "SWOT" : outil === "gw" ? "Gemba Walk" : outil === "6m" ? "6M" : outil === "bs" ? "Brainstorming" : "5 pourquoi";
-  const cle = outil === "swot" ? "perimetre" : outil === "gw" ? "secteur" : outil === "6m" ? "effet" : outil === "bs" ? "theme" : "probleme";
+  const nom = outil === "swot" ? "SWOT" : outil === "gw" ? "Gemba Walk" : outil === "6m" ? "6M" : outil === "bs" ? "Brainstorming" : outil === "qq" ? "QQOQCP" : "5 pourquoi";
+  const cle = outil === "swot" ? "perimetre" : outil === "gw" ? "secteur" : outil === "6m" ? "effet" : outil === "bs" ? "theme" : outil === "qq" ? "quoi" : "probleme";
   const titreBrut = val(pre + cle).trim();
   const t = {
     id: uid(),
@@ -2577,7 +2652,7 @@ function chargerTrameCi(outil, id) {
   const pre = prefixeCi(outil);
   champsCi(outil).forEach(k => { $(pre + k).value = t.donnees[k] || ""; });
   /* La trame chargée devient la feuille courante (clé ci) aussitôt. */
-  if (outil === "swot") lireCiSwot(); else if (outil === "gw") lireCiGw(); else if (outil === "6m") lireCi6m(); else if (outil === "bs") lireCiBs(); else lireCi5p();
+  if (outil === "swot") lireCiSwot(); else if (outil === "gw") lireCiGw(); else if (outil === "6m") lireCi6m(); else if (outil === "bs") lireCiBs(); else if (outil === "qq") lireCiQq(); else lireCi5p();
   toast("Trame chargée.");
 }
 
@@ -2592,7 +2667,7 @@ function supprimerTrameCi(outil, id) {
    fenêtre : une ligne par trame (titre et date), un appui charge la
    trame dans les champs, le bouton la supprime. */
 function rendreTramesCi(outil) {
-  const cont = $(outil === "swot" ? "sw-trames" : outil === "gw" ? "gw-trames" : outil === "6m" ? "sixm-trames" : outil === "bs" ? "bs-trames" : "c5-trames");
+  const cont = $(outil === "swot" ? "sw-trames" : outil === "gw" ? "gw-trames" : outil === "6m" ? "sixm-trames" : outil === "bs" ? "bs-trames" : outil === "qq" ? "qq-trames" : "c5-trames");
   const liste = state.ci.enregistrees.filter(t => t.outil === outil);
   if (!liste.length) { cont.innerHTML = ""; return; }
   let h = '<p class="aide" style="margin:10px 0 6px">Trames enregistrées (un appui charge la trame) :</p>';
@@ -2605,7 +2680,8 @@ function rendreTramesCi(outil) {
 }
 
 /* v1.0.33 : bouton « Effacer » de chaque feuille CI (5 pourquoi, SWOT,
-   Gemba Walk, 6M depuis la v1.0.38, brainstorming depuis la v1.0.39). Une
+   Gemba Walk, 6M depuis la v1.0.38, brainstorming depuis la v1.0.39,
+   QQOQCP depuis la v1.0.43). Une
    confirmation interne s'affiche dès l'appui ; au bouton « Confirmer », tous les champs se vident (les
    selects retombent sur leur option vide) et le vidage est aussitôt
    relu par la fonction lire* de l'outil, donc sauvegardé : la feuille
@@ -2615,7 +2691,7 @@ async function effacerCi(outil) {
   if (!(await confirmer("Effacer le formulaire", "Voulez-vous effacer le formulaire ?"))) return;
   const pre = prefixeCi(outil);
   champsCi(outil).forEach(k => { $(pre + k).value = ""; });
-  if (outil === "swot") lireCiSwot(); else if (outil === "gw") lireCiGw(); else if (outil === "6m") lireCi6m(); else if (outil === "bs") lireCiBs(); else lireCi5p();
+  if (outil === "swot") lireCiSwot(); else if (outil === "gw") lireCiGw(); else if (outil === "6m") lireCi6m(); else if (outil === "bs") lireCiBs(); else if (outil === "qq") lireCiQq(); else lireCi5p();
   toast("Formulaire effacé.");
 }
 
@@ -2707,7 +2783,7 @@ function brancherEvenements() {
   document.addEventListener("keydown", e => {
     if (e.key !== "Escape") return;
     if (confirmReso) { cloturerConfirm(false); return; }
-    for (const id of ["modal-action", "modal-reunion", "modal-kpi", "modal-mp", "modal-ci-5p", "modal-ci-swot", "modal-ci-gw", "modal-ci-6m", "modal-ci-bs"]) {
+    for (const id of ["modal-action", "modal-reunion", "modal-kpi", "modal-mp", "modal-ci-5p", "modal-ci-swot", "modal-ci-gw", "modal-ci-6m", "modal-ci-bs", "modal-ci-qq"]) {
       const m = $(id);
       if (m.classList.contains("open")) { if (id === "modal-action") actionId = null; if (id === "modal-reunion") reunionId = null; if (id === "modal-kpi") kpiId = null; if (id === "modal-mp") mpId = null; m.classList.remove("open"); return; }
     }
@@ -2962,6 +3038,24 @@ function brancherEvenements() {
     if (ligne) chargerTrameCi("bs", ligne.getAttribute("data-id"));
   });
   $("f-bs-effacer").onclick = () => effacerCi("bs");
+
+  /* v1.0.43 : outil CI « QQOQCP » : la tuile ouvre le cadrage du
+     problème, la copie reprend les six questions et le plan
+     d'actions, clic hors contenu et Échap referment sans
+     rien effacer. */
+  $("ci-qq").onclick = ouvrirCiQq;
+  $("f-qq-copier").onclick = copierCiQq;
+  $("f-qq-fermer").onclick = fermerCiQq;
+  $("modal-ci-qq").addEventListener("click", e => { if (e.target.id === "modal-ci-qq") fermerCiQq(); });
+  for (const k of CI_QQ_CHAMPS) $("f-qq-" + k).addEventListener("input", lireCiQq);
+  $("f-qq-enregistrer").onclick = () => enregistrerTrameCi("qq");
+  $("qq-trames").addEventListener("click", e => {
+    const b = boutonListe(e);
+    if (b && b.dataset.op === "suppr") { supprimerTrameCi("qq", b.dataset.id); return; }
+    const ligne = e.target.closest ? e.target.closest(".ci-trame") : null;
+    if (ligne) chargerTrameCi("qq", ligne.getAttribute("data-id"));
+  });
+  $("f-qq-effacer").onclick = () => effacerCi("qq");
   $("modal-mp").addEventListener("click", e => { if (e.target.id === "modal-mp") fermerMp(); });
 
   for (const id of ["act-f-statut", "act-f-site", "act-f-resp"]) $(id).addEventListener("change", renduActions);
