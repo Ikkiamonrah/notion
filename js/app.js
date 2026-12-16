@@ -96,6 +96,14 @@
    « Fait » est archivée : elle rejoint l'Archive (date du jour),
    quitte les vues actives et s'y rouvre par « Rouvrir » ; les actions
    soldées d'avant le chantier sont rattrapées au chargement. */
+/* v1.0.36 : uniformisation de la taille des polices dans toute
+   l'application (chantier css) : l'échelle se réduit à quatre
+   tailles de texte — 11 px pour les libellés annexes, 13 px pour
+   le texte courant et tous les contrôles, 14 px pour les titres —
+   auxquelles s'ajoutent les 16 px des titres de vues et de
+   fenêtres ; les grandeurs d'affichage sont conservées. La vue
+   Actions retrouve les tailles standard, les gains structurels
+   des versions précédentes restent acquis. */
 /* v1.0.35 : vue Actions — les boutons de chaque fiche passent à droite
    du contenu (corps à gauche, actions contre le bord droit) pour
    réduire la hauteur des fiches et afficher plus de tâches à l'écran ;
@@ -204,7 +212,7 @@
    active et à faire avec l'échéance décalée de la période, ses
    sous-tâches rendues à faire et la récurrence propagée. */
 const APP = "Notion";
-const APPV = "1.0.35";
+const APPV = "1.0.36";
 const DATA_KEY = "notion-v1";
 const THEME_KEY = "notion-theme";
 const GH_KEY = "notion-gh";
