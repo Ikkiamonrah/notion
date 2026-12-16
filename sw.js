@@ -1,5 +1,5 @@
-const CACHE = "notion-1.0.33";
-const NOTES = "Outils CI : bouton « Effacer » dans chaque feuille, avec confirmation « Voulez-vous effacer le formulaire ? » avant l'effacement ; les trames enregistrées restent intactes.";
+const CACHE = "notion-1.0.34";
+const NOTES = "Actions : fiches de tâches compressées en hauteur (padding, marges et libellés resserrés, ligne d'actions compacte) pour afficher plus de tâches à l'écran.";
 const ASSETS = ["./", "./index.html", "./css/style.css", "./js/app.js", "./sw.js", "./manifest.webmanifest", "./icon.svg"];
 const CDN = /(^|\.)(cdn\.jsdelivr\.net|unpkg\.com|tessdata\.projectnaptha\.com)$/;
 

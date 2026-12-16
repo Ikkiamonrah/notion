@@ -756,3 +756,25 @@ main.vue-large { max-width: none; }
   #modal-ci-swot .ligne-boutons button,
   #modal-ci-gw .ligne-boutons button { flex: 1 1 auto !important; padding: 9px 10px; font-size: 12.5px; white-space: nowrap; }
 }
+
+/* v1.0.34 : vue Actions — fiches compressées en hauteur pour afficher
+   plus de tâches à l'écran : padding et marges réduits, libellés un
+   cran plus petits, ligne d'actions resserrée. La compression est
+   PROPRE à la liste de la vue Actions (#act-liste) : les fiches des
+   autres vues (Aujourd'hui, Kanban, Archive) gardent le standard, et
+   le repli portrait corps à gauche / boutons à droite (v1.0.24) reste
+   la règle sur petit écran. */
+#act-liste .carte { padding: 9px 12px; margin-bottom: 7px; }
+#act-liste .carte b.titre { font-size: 13.5px; }
+#act-liste .carte .meta { font-size: 12px; margin-top: 1px; line-height: 1.3; }
+#act-liste .carte .notes { font-size: 12.5px; margin-top: 4px; line-height: 1.35; }
+#act-liste .carte .sous-taches { margin-top: 4px; gap: 2px; }
+#act-liste .carte .sous-tache { font-size: 12.5px; }
+#act-liste .carte .actions-ligne { gap: 5px; margin-top: 6px; }
+#act-liste .carte .actions-ligne .btn-sec { padding: 5px 10px; font-size: 12px; border-radius: 9px; }
+#act-liste .carte .actions-ligne select { height: 29px; padding: 5px 9px; font-size: 12px; border-radius: 9px; }
+@media (orientation: portrait) and (max-width: 620px) {
+  #act-liste .carte.cliquable .actions-ligne { margin: 0; }
+  #act-liste .carte.cliquable .actions-ligne .btn-sec { padding: 5px 9px; font-size: 11.5px; }
+  #act-liste .carte.cliquable .actions-ligne select { height: 28px; padding: 4px 6px; font-size: 11.5px; }
+}
