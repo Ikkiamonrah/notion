@@ -96,6 +96,11 @@
    « Fait » est archivée : elle rejoint l'Archive (date du jour),
    quitte les vues actives et s'y rouvre par « Rouvrir » ; les actions
    soldées d'avant le chantier sont rattrapées au chargement. */
+/* v1.0.40 : fenêtres : toutes les fenêtres de l'application (notamment
+   celles des cinq outils CI) utilisent la hauteur disponible de la page
+   pour maximiser l'espace de travail ; les ascenseurs des zones
+   défilantes des fenêtres se masquent et ne réapparaissent qu'au
+   survol de la zone défilante. */
 /* v1.0.39 : cinquième outil CI, le « brainstorming » (production
    d'idées sur un thème) : thème ou question en tête, idées émises
    une par ligne, sélection des idées retenues une par ligne et plan
@@ -232,7 +237,7 @@
    active et à faire avec l'échéance décalée de la période, ses
    sous-tâches rendues à faire et la récurrence propagée. */
 const APP = "Notion";
-const APPV = "1.0.39";
+const APPV = "1.0.40";
 const DATA_KEY = "notion-v1";
 const THEME_KEY = "notion-theme";
 const GH_KEY = "notion-gh";
