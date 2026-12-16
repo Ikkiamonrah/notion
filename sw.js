@@ -1,5 +1,5 @@
-const CACHE = "notion-1.0.44";
-const NOTES = "Outils CI : septième et huitième outils, l'« audit 5S » (statut et constat par point de contrôle, score global) et le « QR/QC » (dommage, analyse des causes, contre-mesures, suivi).";
+const CACHE = "notion-1.0.45";
+const NOTES = "Outils CI : en mode paysage, les fenêtres des huit outils occupent la largeur de la page lors de la création ou de l'édition d'un formulaire.";
 const ASSETS = ["./", "./index.html", "./css/style.css", "./js/app.js", "./sw.js", "./manifest.webmanifest", "./icon.svg"];
 const CDN = /(^|\.)(cdn\.jsdelivr\.net|unpkg\.com|tessdata\.projectnaptha\.com)$/;
 

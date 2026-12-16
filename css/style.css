@@ -1054,3 +1054,25 @@ input[type="text"], input[type="password"], input[type="date"], input[type="time
   #modal-ci-a5s .modale-contenu { width: min(880px, 96%); }
   #modal-ci-qr .modale-contenu { width: min(880px, 96%); }
 }
+
+/* ---------- v1.0.45 : fenêtres des outils CI en pleine largeur ---------- */
+
+/* En mode paysage, les fenêtres des huit outils CI occupent la
+   largeur de la page lors de la création ou de l'édition d'un
+   formulaire, à la manière de la fenêtre d'une réunion depuis la
+   v1.0.26 : les grilles d'observation (quadrants du SWOT, axes du
+   Gemba Walk et de l'audit 5S, familles du 6M) et les feuilles
+   multi-étapes s'étendent pour mieux utiliser la zone disponible.
+   Les largeurs antérieures (plafond à 880 pixels posé de la v1.0.23
+   à la v1.0.44) sont surchargées par position, aucun bloc antérieur
+   n'est retouché. */
+@media (orientation: landscape) {
+  #modal-ci-5p .modale-contenu,
+  #modal-ci-swot .modale-contenu,
+  #modal-ci-gw .modale-contenu,
+  #modal-ci-6m .modale-contenu,
+  #modal-ci-bs .modale-contenu,
+  #modal-ci-qq .modale-contenu,
+  #modal-ci-a5s .modale-contenu,
+  #modal-ci-qr .modale-contenu { width: 96%; }
+}
