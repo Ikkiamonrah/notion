@@ -96,6 +96,13 @@
    « Fait » est archivée : elle rejoint l'Archive (date du jour),
    quitte les vues actives et s'y rouvre par « Rouvrir » ; les actions
    soldées d'avant le chantier sont rattrapées au chargement. */
+/* v1.0.39 : cinquième outil CI, le « brainstorming » (production
+   d'idées sur un thème) : thème ou question en tête, idées émises
+   une par ligne, sélection des idées retenues une par ligne et plan
+   d'actions ; même fonctionnement que les quatre premiers outils
+   (feuille sauvegardée à chaque saisie, restaurée à l'ouverture,
+   copie dans le presse-papiers, trames enregistrées, bouton Effacer
+   avec confirmation). */
 /* v1.0.38 : quatrième outil CI, le « 6M » (diagramme des causes) :
    l'effet constaté en tête, six familles de causes — matière,
    machine, main-d'œuvre, méthode, milieu, mesure, une cause par
@@ -225,7 +232,7 @@
    active et à faire avec l'échéance décalée de la période, ses
    sous-tâches rendues à faire et la récurrence propagée. */
 const APP = "Notion";
-const APPV = "1.0.38";
+const APPV = "1.0.39";
 const DATA_KEY = "notion-v1";
 const THEME_KEY = "notion-theme";
 const GH_KEY = "notion-gh";
@@ -385,6 +392,9 @@ const CI_6M_BRANCHES = [
   { id: "mesure", nom: "Mesure", sous: "Mesures, contrôles, moyens de mesure" }
 ];
 const CI_6M_CHAMPS = ["effet"].concat(CI_6M_BRANCHES.map(b => b.id)).concat(["plan"]);
+/* v1.0.39 : champs de la feuille brainstorming : thème, idées émises,
+   idées retenues, plan d'actions. */
+const CI_BS_CHAMPS = ["theme", "idees", "retenues", "plan"];
 
 /* Normalisation : textes libres repris tels quels (les quadrants du
    SWOT gardent leurs lignes, les textes ne sont PAS trimés), absents
@@ -401,22 +411,24 @@ function normaliserCi(c) {
   const gw = (c && typeof c === "object" && c.gw) || {};
   /* v1.0.38 : feuille 6M, même traitement que les trois autres. */
   const sixm = (c && typeof c === "object" && c["6m"]) || {};
+  /* v1.0.39 : feuille brainstorming, même traitement que les quatre autres. */
+  const bs = (c && typeof c === "object" && c.bs) || {};
   const lire = (champs, o) => {
     const r = {};
     champs.forEach(k => { r[k] = s(o, k); });
     return r;
   };
-  const champsDe = o => o === "swot" ? CI_SWOT_CHAMPS : o === "gw" ? CI_GW_CHAMPS : o === "6m" ? CI_6M_CHAMPS : CI_5P_CHAMPS;
+  const champsDe = o => o === "swot" ? CI_SWOT_CHAMPS : o === "gw" ? CI_GW_CHAMPS : o === "6m" ? CI_6M_CHAMPS : o === "bs" ? CI_BS_CHAMPS : CI_5P_CHAMPS;
   const enregistrees = (c && typeof c === "object" && Array.isArray(c.enregistrees) ? c.enregistrees : [])
-    .filter(t => t && typeof t === "object" && (t.outil === "5p" || t.outil === "swot" || t.outil === "gw" || t.outil === "6m"))
+    .filter(t => t && typeof t === "object" && (t.outil === "5p" || t.outil === "swot" || t.outil === "gw" || t.outil === "6m" || t.outil === "bs"))
     .map(t => ({
       id: typeof t.id === "string" && t.id ? t.id : uid(),
-      outil: t.outil === "swot" ? "swot" : t.outil === "gw" ? "gw" : t.outil === "6m" ? "6m" : "5p",
+      outil: t.outil === "swot" ? "swot" : t.outil === "gw" ? "gw" : t.outil === "6m" ? "6m" : t.outil === "bs" ? "bs" : "5p",
       titre: String(t.titre || "").trim(),
       date: dateValide(t.date) ? t.date : todayISO(),
       donnees: lire(champsDe(t.outil), t.donnees)
     }));
-  return { "5p": lire(CI_5P_CHAMPS, cinq), swot: lire(CI_SWOT_CHAMPS, swot), gw: lire(CI_GW_CHAMPS, gw), "6m": lire(CI_6M_CHAMPS, sixm), enregistrees: enregistrees };
+  return { "5p": lire(CI_5P_CHAMPS, cinq), swot: lire(CI_SWOT_CHAMPS, swot), gw: lire(CI_GW_CHAMPS, gw), "6m": lire(CI_6M_CHAMPS, sixm), bs: lire(CI_BS_CHAMPS, bs), enregistrees: enregistrees };
 }
 
 let state = { actions: [], reunions: [], kpis: [], masterplan: [], sites: [], faits: [], ci: normaliserCi() };
@@ -2433,6 +2445,74 @@ async function copierCi6m() {
   }
 }
 
+/* ---------- Outils CI : brainstorming (v1.0.39) ---------- */
+
+/* Production d'idées « brainstorming » : le thème ou la question en
+   tête, les idées émises une par ligne, la sélection des idées
+   retenues une par ligne et un plan d'actions (une ligne par
+   action). Même fonctionnement que les quatre premiers outils :
+   feuille sauvegardée à chaque saisie (clé ci), restaurée à
+   l'ouverture, copie dans le presse-papiers, trames enregistrées. */
+
+/* v1.0.39 : restauration de la feuille sauvegardée dans les champs. */
+function ecrireCiBs() {
+  CI_BS_CHAMPS.forEach(k => { $("f-bs-" + k).value = state.ci.bs[k]; });
+}
+/* v1.0.39 : lecture des champs vers les données puis sauvegarde. */
+function lireCiBs() {
+  CI_BS_CHAMPS.forEach(k => { state.ci.bs[k] = val("f-bs-" + k); });
+  sauvegarder();
+}
+
+/* v1.0.39 : au moins une idée émise, une idée retenue ou une ligne du
+   plan renseignée (le thème seul ne suffit pas : la feuille reste vide). */
+function bsRenseignee() {
+  return CI_BS_CHAMPS.some(k => k !== "theme" && val("f-bs-" + k).trim());
+}
+
+function ouvrirCiBs() {
+  ecrireCiBs();
+  rendreTramesCi("bs");
+  $("modal-ci-bs").classList.add("open");
+  $("f-bs-theme").focus();
+}
+function fermerCiBs() {
+  $("modal-ci-bs").classList.remove("open");
+}
+function texteCiBs() {
+  const theme = val("f-bs-theme").trim();
+  const L = [theme ? "Brainstorming — " + theme : "Brainstorming"];
+  L.push("");
+  L.push("Idées émises :");
+  const idees = val("f-bs-idees").split("\n").map(s => s.trim()).filter(Boolean);
+  if (idees.length) idees.forEach(l => L.push("- " + l));
+  else L.push("(aucune idée émise)");
+  L.push("");
+  L.push("Idées retenues :");
+  const retenues = val("f-bs-retenues").split("\n").map(s => s.trim()).filter(Boolean);
+  if (retenues.length) retenues.forEach(l => L.push("- " + l));
+  else L.push("(aucune idée retenue)");
+  L.push("");
+  L.push("Plan d'actions :");
+  const lignes = val("f-bs-plan").split("\n").map(x => x.trim()).filter(Boolean);
+  if (lignes.length) lignes.forEach((l, n) => L.push((n + 1) + ". " + l));
+  else L.push("(aucune action définie)");
+  return L.join("\n");
+}
+async function copierCiBs() {
+  if (!bsRenseignee()) {
+    toast("Renseignez au moins une idée avant de la copier.");
+    $("f-bs-theme").focus();
+    return;
+  }
+  try {
+    await navigator.clipboard.writeText(texteCiBs());
+    toast("Brainstorming copié dans le presse-papiers.");
+  } catch (e) {
+    toast("Copie automatique impossible sur cet appareil.");
+  }
+}
+
 /* ---------- v1.0.24 : trames enregistrées des outils CI ---------- */
 
 /* Une trame enregistrée conserve l'outil, un titre, sa date et les champs
@@ -2443,20 +2523,22 @@ async function copierCi6m() {
 /* v1.0.32 : le Gemba Walk rejoint les deux premiers outils (préfixe
    et champs propres, la clé du titre reprend le secteur).
    v1.0.38 : le 6M rejoint les trois outils (préfixe f-6m-, la clé
-   du titre reprend l'effet constaté). */
-function prefixeCi(outil) { return outil === "swot" ? "f-sw-" : outil === "gw" ? "f-gw-" : outil === "6m" ? "f-6m-" : "f-5p-"; }
-function champsCi(outil) { return outil === "swot" ? CI_SWOT_CHAMPS : outil === "gw" ? CI_GW_CHAMPS : outil === "6m" ? CI_6M_CHAMPS : CI_5P_CHAMPS; }
+   du titre reprend l'effet constaté) ; v1.0.39 : le brainstorming
+   rejoint les quatre outils (préfixe f-bs-, la clé du titre
+   reprend le thème). */
+function prefixeCi(outil) { return outil === "swot" ? "f-sw-" : outil === "gw" ? "f-gw-" : outil === "6m" ? "f-6m-" : outil === "bs" ? "f-bs-" : "f-5p-"; }
+function champsCi(outil) { return outil === "swot" ? CI_SWOT_CHAMPS : outil === "gw" ? CI_GW_CHAMPS : outil === "6m" ? CI_6M_CHAMPS : outil === "bs" ? CI_BS_CHAMPS : CI_5P_CHAMPS; }
 
 function enregistrerTrameCi(outil) {
   const champs = champsCi(outil);
   const pre = prefixeCi(outil);
-  const vide = outil === "gw" ? !gwGrilleRenseignee() : outil === "6m" ? !sixmRenseignee() : champs.every(k => !val(pre + k).trim());
+  const vide = outil === "gw" ? !gwGrilleRenseignee() : outil === "6m" ? !sixmRenseignee() : outil === "bs" ? !bsRenseignee() : champs.every(k => !val(pre + k).trim());
   if (vide) {
-    toast(outil === "swot" ? "Renseignez au moins un quadrant avant d'enregistrer." : outil === "gw" ? "Renseignez au moins un point de la grille avant d'enregistrer." : outil === "6m" ? "Renseignez au moins une famille de causes avant d'enregistrer." : "Renseignez d'abord le problème constaté.");
+    toast(outil === "swot" ? "Renseignez au moins un quadrant avant d'enregistrer." : outil === "gw" ? "Renseignez au moins un point de la grille avant d'enregistrer." : outil === "6m" ? "Renseignez au moins une famille de causes avant d'enregistrer." : outil === "bs" ? "Renseignez au moins une idée avant d'enregistrer." : "Renseignez d'abord le problème constaté.");
     return;
   }
-  const nom = outil === "swot" ? "SWOT" : outil === "gw" ? "Gemba Walk" : outil === "6m" ? "6M" : "5 pourquoi";
-  const cle = outil === "swot" ? "perimetre" : outil === "gw" ? "secteur" : outil === "6m" ? "effet" : "probleme";
+  const nom = outil === "swot" ? "SWOT" : outil === "gw" ? "Gemba Walk" : outil === "6m" ? "6M" : outil === "bs" ? "Brainstorming" : "5 pourquoi";
+  const cle = outil === "swot" ? "perimetre" : outil === "gw" ? "secteur" : outil === "6m" ? "effet" : outil === "bs" ? "theme" : "probleme";
   const titreBrut = val(pre + cle).trim();
   const t = {
     id: uid(),
@@ -2478,7 +2560,7 @@ function chargerTrameCi(outil, id) {
   const pre = prefixeCi(outil);
   champsCi(outil).forEach(k => { $(pre + k).value = t.donnees[k] || ""; });
   /* La trame chargée devient la feuille courante (clé ci) aussitôt. */
-  if (outil === "swot") lireCiSwot(); else if (outil === "gw") lireCiGw(); else if (outil === "6m") lireCi6m(); else lireCi5p();
+  if (outil === "swot") lireCiSwot(); else if (outil === "gw") lireCiGw(); else if (outil === "6m") lireCi6m(); else if (outil === "bs") lireCiBs(); else lireCi5p();
   toast("Trame chargée.");
 }
 
@@ -2493,7 +2575,7 @@ function supprimerTrameCi(outil, id) {
    fenêtre : une ligne par trame (titre et date), un appui charge la
    trame dans les champs, le bouton la supprime. */
 function rendreTramesCi(outil) {
-  const cont = $(outil === "swot" ? "sw-trames" : outil === "gw" ? "gw-trames" : outil === "6m" ? "sixm-trames" : "c5-trames");
+  const cont = $(outil === "swot" ? "sw-trames" : outil === "gw" ? "gw-trames" : outil === "6m" ? "sixm-trames" : outil === "bs" ? "bs-trames" : "c5-trames");
   const liste = state.ci.enregistrees.filter(t => t.outil === outil);
   if (!liste.length) { cont.innerHTML = ""; return; }
   let h = '<p class="aide" style="margin:10px 0 6px">Trames enregistrées (un appui charge la trame) :</p>';
@@ -2506,8 +2588,8 @@ function rendreTramesCi(outil) {
 }
 
 /* v1.0.33 : bouton « Effacer » de chaque feuille CI (5 pourquoi, SWOT,
-   Gemba Walk, 6M depuis la v1.0.38). Une confirmation interne s'affiche
-   dès l'appui ; au bouton « Confirmer », tous les champs se vident (les
+   Gemba Walk, 6M depuis la v1.0.38, brainstorming depuis la v1.0.39). Une
+   confirmation interne s'affiche dès l'appui ; au bouton « Confirmer », tous les champs se vident (les
    selects retombent sur leur option vide) et le vidage est aussitôt
    relu par la fonction lire* de l'outil, donc sauvegardé : la feuille
    reste vierge à la réouverture. Les trames enregistrées de l'outil ne
@@ -2516,7 +2598,7 @@ async function effacerCi(outil) {
   if (!(await confirmer("Effacer le formulaire", "Voulez-vous effacer le formulaire ?"))) return;
   const pre = prefixeCi(outil);
   champsCi(outil).forEach(k => { $(pre + k).value = ""; });
-  if (outil === "swot") lireCiSwot(); else if (outil === "gw") lireCiGw(); else if (outil === "6m") lireCi6m(); else lireCi5p();
+  if (outil === "swot") lireCiSwot(); else if (outil === "gw") lireCiGw(); else if (outil === "6m") lireCi6m(); else if (outil === "bs") lireCiBs(); else lireCi5p();
   toast("Formulaire effacé.");
 }
 
@@ -2608,7 +2690,7 @@ function brancherEvenements() {
   document.addEventListener("keydown", e => {
     if (e.key !== "Escape") return;
     if (confirmReso) { cloturerConfirm(false); return; }
-    for (const id of ["modal-action", "modal-reunion", "modal-kpi", "modal-mp", "modal-ci-5p", "modal-ci-swot", "modal-ci-gw", "modal-ci-6m"]) {
+    for (const id of ["modal-action", "modal-reunion", "modal-kpi", "modal-mp", "modal-ci-5p", "modal-ci-swot", "modal-ci-gw", "modal-ci-6m", "modal-ci-bs"]) {
       const m = $(id);
       if (m.classList.contains("open")) { if (id === "modal-action") actionId = null; if (id === "modal-reunion") reunionId = null; if (id === "modal-kpi") kpiId = null; if (id === "modal-mp") mpId = null; m.classList.remove("open"); return; }
     }
@@ -2845,6 +2927,24 @@ function brancherEvenements() {
     if (ligne) chargerTrameCi("6m", ligne.getAttribute("data-id"));
   });
   $("f-6m-effacer").onclick = () => effacerCi("6m");
+
+  /* v1.0.39 : outil CI « brainstorming » : la tuile ouvre la production
+     d'idées, la copie reprend le thème, les idées émises et retenues
+     et le plan d'actions, clic hors contenu et Échap referment sans
+     rien effacer. */
+  $("ci-bs").onclick = ouvrirCiBs;
+  $("f-bs-copier").onclick = copierCiBs;
+  $("f-bs-fermer").onclick = fermerCiBs;
+  $("modal-ci-bs").addEventListener("click", e => { if (e.target.id === "modal-ci-bs") fermerCiBs(); });
+  for (const k of CI_BS_CHAMPS) $("f-bs-" + k).addEventListener("input", lireCiBs);
+  $("f-bs-enregistrer").onclick = () => enregistrerTrameCi("bs");
+  $("bs-trames").addEventListener("click", e => {
+    const b = boutonListe(e);
+    if (b && b.dataset.op === "suppr") { supprimerTrameCi("bs", b.dataset.id); return; }
+    const ligne = e.target.closest ? e.target.closest(".ci-trame") : null;
+    if (ligne) chargerTrameCi("bs", ligne.getAttribute("data-id"));
+  });
+  $("f-bs-effacer").onclick = () => effacerCi("bs");
   $("modal-mp").addEventListener("click", e => { if (e.target.id === "modal-mp") fermerMp(); });
 
   for (const id of ["act-f-statut", "act-f-site", "act-f-resp"]) $(id).addEventListener("change", renduActions);
