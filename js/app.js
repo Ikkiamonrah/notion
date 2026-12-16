@@ -278,7 +278,7 @@
    active et à faire avec l'échéance décalée de la période, ses
    sous-tâches rendues à faire et la récurrence propagée. */
 const APP = "Notion";
-const APPV = "1.0.47";
+const APPV = "1.0.48";
 const DATA_KEY = "notion-v1";
 const THEME_KEY = "notion-theme";
 const GH_KEY = "notion-gh";
@@ -1722,7 +1722,9 @@ function renduMasterplan() {
   h += '<th rowspan="2">Remarques</th>';
   h += '<th rowspan="2">Pilote</th>';
   h += '<th rowspan="2">Sponsor</th>';
-  h += '<th rowspan="2" class="mp-col-actions">Actions</th>';
+  /* v1.0.48 : la colonne « Actions » a disparu ; la ligne du projet
+     est cliquable (attribut data-mp) et ouvre sa fenêtre, où le
+     modifier ou le supprimer. */
   let i = 0;
   while (i < semaines.length) {
     let j = i;
@@ -1735,7 +1737,7 @@ function renduMasterplan() {
   for (const s of semaines) h += '<th class="mp-semaine' + (idxAuj >= 0 && s.iso === isoDe(lundiAuj) ? " mp-auj" : "") + '">S' + s.ns + "</th>";
   h += "</tr></thead><tbody>";
   for (const p of liste) {
-    h += "<tr>";
+    h += '<tr class="mp-ligne" data-mp="' + esc(p.id) + '">';
     h += '<td class="mp-n">' + esc(p.numero) + "</td>";
     h += '<td class="mp-projet">' + esc(p.titre) + "</td>";
     h += '<td class="mp-indicateur">' + esc(p.indicateur) + (p.unite ? " (" + esc(p.unite) + ")" : "") + "</td>";
@@ -1746,7 +1748,6 @@ function renduMasterplan() {
     h += '<td class="mp-remarques">' + esc(p.remarques) + "</td>";
     h += "<td>" + esc(p.pilote) + "</td>";
     h += "<td>" + esc(p.sponsor) + "</td>";
-    h += '<td class="mp-col-actions"><button class="btn-sec" data-op="edit" data-id="' + esc(p.id) + '">Modifier</button> <button class="btn-sec" data-op="suppr" data-id="' + esc(p.id) + '">Supprimer</button></td>';
     /* Barre du projet : semaines couvertes de son début à sa fin (arrondi
        au lundi), teinte de la cellule à la semaine courante. */
     for (let k = 0; k < semaines.length; k++) {
@@ -3207,12 +3208,14 @@ function brancherEvenements() {
     if (b.dataset.op === "edit") ouvrirKpi(b.dataset.id);
     else if (b.dataset.op === "suppr") supprimerKpi(b.dataset.id);
   });
-  /* v1.0.16 : délégué du tableau du maître plan (modifier, supprimer). */
-  $("mp-tableau").addEventListener("click", async e => {
-    const b = boutonListe(e);
-    if (!b) return;
-    if (b.dataset.op === "edit") ouvrirMp(b.dataset.id);
-    else if (b.dataset.op === "suppr") supprimerMp(b.dataset.id);
+  /* v1.0.48 : la ligne du projet est cliquable (la colonne Actions a
+     disparu) : un appui ouvre la fenêtre du projet, où le modifier ou
+     le supprimer ; les boutons éventuels restent exclus. */
+  $("mp-tableau").addEventListener("click", e => {
+    if (!e.target || !e.target.closest) return;
+    if (e.target.closest("button, select, input, a")) return;
+    const tr = e.target.closest("tr[data-mp]");
+    if (tr) ouvrirMp(tr.dataset.mp);
   });
 
   $("f-a-enregistrer").onclick = enregistrerAction;
