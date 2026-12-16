@@ -173,6 +173,14 @@
           <span class="ci-tuile-icone"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M1 12s4-7 11-7 11 7 11 7-4 7-11 7-11-7-11-7z"/><circle cx="12" cy="12" r="3"/></svg></span>
           <span class="ci-tuile-texte"><b>Gemba Walk</b><span>Relevé terrain : en-tête du constat, grille d'observation par axe (statut et constat par point de contrôle), plan d'actions de suivi des écarts.</span></span>
         </button>
+        <!-- v1.0.38 : quatrième outil CI, le « 6M » (diagramme des
+             causes : effet constaté, six familles de causes — matière,
+             machine, main-d'œuvre, méthode, milieu, mesure —, plan
+             d'actions). -->
+        <button class="ci-tuile" id="ci-6m">
+          <span class="ci-tuile-icone"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.59" y1="13.51" x2="15.42" y2="17.49"/><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"/></svg></span>
+          <span class="ci-tuile-texte"><b>6M</b><span>Diagramme des causes : effet constaté, six familles de causes (matière, machine, main-d'œuvre, méthode, milieu, mesure), une cause par ligne, plan d'actions.</span></span>
+        </button>
       </div>
     </section>
 
@@ -690,6 +698,68 @@
         <button id="f-gw-fermer" class="btn-sec" style="flex:1">Fermer</button>
       </div>
       <div id="gw-trames"></div>
+    </div>
+  </div>
+
+  <!-- Fenêtre 6M (v1.0.38, quatrième outil CI, diagramme des causes :
+       effet constaté en tête, six familles de causes — matière,
+       machine, main-d'œuvre, méthode, milieu, mesure, une cause par
+       ligne —, plan d'actions une ligne par action). -->
+  <div class="modale" id="modal-ci-6m" role="dialog" aria-modal="true" aria-labelledby="f-6m-titre-fen">
+    <div class="modale-contenu">
+      <h3 id="f-6m-titre-fen">6M</h3>
+      <div class="grille-form">
+        <div class="plein">
+          <label for="f-6m-effet">Effet / problème constaté</label>
+          <input type="text" id="f-6m-effet" placeholder="Décrire l'effet constaté à analyser" spellcheck="false" autocomplete="off" />
+        </div>
+      </div>
+      <p class="section-titre" style="margin:16px 0 8px">Familles de causes (6M)</p>
+      <div class="sixm-grille">
+        <div class="sixm-branche">
+          <div class="sixm-entete"><b>Matière</b><span>Matières, produits, pièces</span></div>
+          <textarea id="f-6m-matiere" rows="3" placeholder="Une cause par ligne"></textarea>
+        </div>
+        <div class="sixm-branche">
+          <div class="sixm-entete"><b>Machine</b><span>Équipements, outillage, réglages</span></div>
+          <textarea id="f-6m-machine" rows="3" placeholder="Une cause par ligne"></textarea>
+        </div>
+        <div class="sixm-branche">
+          <div class="sixm-entete"><b>Main-d'œuvre</b><span>Compétences, effectif, organisation</span></div>
+          <textarea id="f-6m-mainoeuvre" rows="3" placeholder="Une cause par ligne"></textarea>
+        </div>
+        <div class="sixm-branche">
+          <div class="sixm-entete"><b>Méthode</b><span>Modes opératoires, procédures, standards</span></div>
+          <textarea id="f-6m-methode" rows="3" placeholder="Une cause par ligne"></textarea>
+        </div>
+        <div class="sixm-branche">
+          <div class="sixm-entete"><b>Milieu</b><span>Environnement, conditions de travail</span></div>
+          <textarea id="f-6m-milieu" rows="3" placeholder="Une cause par ligne"></textarea>
+        </div>
+        <div class="sixm-branche">
+          <div class="sixm-entete"><b>Mesure</b><span>Mesures, contrôles, moyens de mesure</span></div>
+          <textarea id="f-6m-mesure" rows="3" placeholder="Une cause par ligne"></textarea>
+        </div>
+      </div>
+      <p class="section-titre" style="margin:16px 0 8px">Plan d'actions</p>
+      <div class="grille-form">
+        <div class="plein">
+          <textarea id="f-6m-plan" rows="5" placeholder="Une ligne par action : action ; pilote ; échéance"></textarea>
+        </div>
+      </div>
+      <div class="ligne-boutons" style="margin-top:14px">
+        <button id="f-6m-copier" class="btn-primaire" style="flex:1">Copier</button>
+        <!-- v1.0.24 (mécanisme commun) : la trame renseignée peut être
+             enregistrée, puis rechargée ou supprimée depuis la liste
+             sous les boutons. v1.0.33 (mécanisme commun) : le bouton
+             Effacer vide la feuille après confirmation (« Voulez-vous
+             effacer le formulaire ? »), les trames enregistrées restent
+             intactes. -->
+        <button id="f-6m-enregistrer" class="btn-sec" style="flex:1">Enregistrer</button>
+        <button id="f-6m-effacer" class="btn-sec" style="flex:1">Effacer</button>
+        <button id="f-6m-fermer" class="btn-sec" style="flex:1">Fermer</button>
+      </div>
+      <div id="sixm-trames"></div>
     </div>
   </div>
 

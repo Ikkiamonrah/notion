@@ -913,3 +913,29 @@ input[type="text"], input[type="password"], input[type="date"], input[type="time
 #arch-liste .carte .meta { font-size: 13px; }
 #arch-liste .carte .notes { font-size: 13px; }
 #arch-liste .carte .actions-ligne .btn-sec { font-size: 13px; }
+
+/* v1.0.38 : outil CI « 6M » (quatrième outil, diagramme des causes) :
+   six familles de causes (matière, machine, main-d'œuvre, méthode,
+   milieu, mesure) en grille deux colonnes, chaque famille dans une
+   carte bordée avec son en-tête, une cause par ligne dans le champ ;
+   en portrait étroit la grille replie sur une colonne, la rangée de
+   quatre boutons (Copier, Enregistrer, Effacer, Fermer) se replie
+   sur deux rangées compactes à la manière du v1.0.33 (règle propre
+   au bloc, les blocs antérieurs ne sont pas retouchés) et la fenêtre
+   s'élargit en paysage comme celles des trois premiers outils. */
+.sixm-grille { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.sixm-branche { border: var(--bl); border-radius: 12px; padding: 10px; background: var(--input); }
+.sixm-entete { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; margin-bottom: 7px; }
+.sixm-entete b { font-size: 13px; }
+.sixm-entete span { font-size: 11px; color: var(--muted); }
+.sixm-branche textarea { width: 100%; }
+@media (max-width: 620px) {
+  .sixm-grille { grid-template-columns: 1fr; }
+}
+@media (orientation: portrait) and (max-width: 620px) {
+  #modal-ci-6m .ligne-boutons { flex-wrap: wrap; gap: 8px; }
+  #modal-ci-6m .ligne-boutons button { flex: 1 1 auto !important; padding: 9px 10px; font-size: 13px; white-space: nowrap; }
+}
+@media (orientation: landscape) {
+  #modal-ci-6m .modale-contenu { width: min(880px, 96%); }
+}

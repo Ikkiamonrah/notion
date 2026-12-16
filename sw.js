@@ -1,5 +1,5 @@
-const CACHE = "notion-1.0.37";
-const NOTES = "Archive : boutons de chaque fiche placés à droite du contenu et tailles de police alignées sur la vue Actions (corps à gauche, actions à droite, titres à 14 px, texte courant à 13 px).";
+const CACHE = "notion-1.0.38";
+const NOTES = "Outils CI : quatrième outil, le « 6M » — diagramme des causes (effet constaté, six familles : matière, machine, main-d'œuvre, méthode, milieu, mesure, une cause par ligne, plan d'actions).";
 const ASSETS = ["./", "./index.html", "./css/style.css", "./js/app.js", "./sw.js", "./manifest.webmanifest", "./icon.svg"];
 const CDN = /(^|\.)(cdn\.jsdelivr\.net|unpkg\.com|tessdata\.projectnaptha\.com)$/;
 
