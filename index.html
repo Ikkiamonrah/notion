@@ -195,6 +195,20 @@
           <span class="ci-tuile-icone"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg></span>
           <span class="ci-tuile-texte"><b>QQOQCP</b><span>Cadrage complet d'un problème : quoi, où, quand, qui, comment, pourquoi, puis plan d'actions.</span></span>
         </button>
+        <!-- v1.0.44 : septième outil CI, l'« audit 5S » (diagnostic
+             d'une zone par les cinq piliers : trier, ranger,
+             nettoyer, standardiser, pérenniser). -->
+        <button class="ci-tuile" id="ci-a5s">
+          <span class="ci-tuile-icone"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><rect x="8" y="2" width="8" height="4" rx="1"/></svg></span>
+          <span class="ci-tuile-texte"><b>Audit 5S</b><span>Diagnostic d'une zone par les cinq piliers (trier, ranger, nettoyer, standardiser, pérenniser) : statut et constat par point de contrôle, score global, plan d'actions.</span></span>
+        </button>
+        <!-- v1.0.44 : huitième outil CI, le « QR/QC » (résolution
+             rapide d'un problème qualité en quatre étapes : dommage,
+             analyse des causes, contre-mesures, suivi). -->
+        <button class="ci-tuile" id="ci-qr">
+          <span class="ci-tuile-icone"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/></svg></span>
+          <span class="ci-tuile-texte"><b>QR/QC</b><span>Résolution rapide d'un problème qualité : dommage constaté, analyse des causes, contre-mesures, suivi et vérification.</span></span>
+        </button>
       </div>
     </section>
 
@@ -875,6 +889,94 @@
         <button id="f-qq-fermer" class="btn-sec" style="flex:1">Fermer</button>
       </div>
       <div id="qq-trames"></div>
+    </div>
+  </div>
+
+  <!-- Fenêtre Audit 5S (v1.0.44, septième outil CI : diagnostic d'une
+       zone par les cinq piliers — trier, ranger, nettoyer,
+       standardiser, pérenniser —, en-tête de l'audit, grille
+       d'évaluation par pilier avec statut et constat pour chaque
+       point de contrôle, score global, plan d'actions de suivi des
+       écarts). -->
+  <div class="modale" id="modal-ci-a5s" role="dialog" aria-modal="true" aria-labelledby="f-a5s-titre-fen">
+    <div class="modale-contenu">
+      <h3 id="f-a5s-titre-fen">Audit 5S</h3>
+      <div class="grille-form">
+        <div>
+          <label for="f-a5s-date">Date de l'audit</label>
+          <input type="date" id="f-a5s-date" />
+        </div>
+        <div>
+          <label for="f-a5s-auditeurs">Auditeur(s)</label>
+          <input type="text" id="f-a5s-auditeurs" placeholder="Qui conduit l'audit" spellcheck="false" autocomplete="off" />
+        </div>
+        <div class="plein">
+          <label for="f-a5s-zone">Zone auditée</label>
+          <input type="text" id="f-a5s-zone" placeholder="Atelier, ligne, poste audité" spellcheck="false" autocomplete="off" />
+        </div>
+      </div>
+      <p class="section-titre" style="margin:16px 0 8px">Grille d'évaluation par pilier</p>
+      <div id="a5s-grille"></div>
+      <div id="a5s-score" class="a5s-score"></div>
+      <p class="section-titre" style="margin:16px 0 8px">Plan d'actions sur les écarts</p>
+      <div class="grille-form">
+        <div class="plein">
+          <textarea id="f-a5s-plan" rows="5" placeholder="Une ligne par écart : description ; action ; pilote ; échéance"></textarea>
+        </div>
+      </div>
+      <div class="ligne-boutons" style="margin-top:14px">
+        <button id="f-a5s-copier" class="btn-primaire" style="flex:1">Copier</button>
+        <!-- v1.0.24 (mécanisme commun) : la trame renseignée peut être
+             enregistrée, puis rechargée ou supprimée depuis la liste
+             sous les boutons. v1.0.33 (mécanisme commun) : le bouton
+             Effacer vide la feuille après confirmation (« Voulez-vous
+             effacer le formulaire ? »), les trames enregistrées restent
+             intactes. -->
+        <button id="f-a5s-enregistrer" class="btn-sec" style="flex:1">Enregistrer</button>
+        <button id="f-a5s-effacer" class="btn-sec" style="flex:1">Effacer</button>
+        <button id="f-a5s-fermer" class="btn-sec" style="flex:1">Fermer</button>
+      </div>
+      <div id="a5s-trames"></div>
+    </div>
+  </div>
+
+  <!-- Fenêtre QR/QC (v1.0.44, huitième outil CI : résolution rapide
+       d'un problème qualité en quatre étapes — dommage constaté,
+       analyse des causes, contre-mesures, suivi et vérification). -->
+  <div class="modale" id="modal-ci-qr" role="dialog" aria-modal="true" aria-labelledby="f-qr-titre-fen">
+    <div class="modale-contenu">
+      <h3 id="f-qr-titre-fen">QR/QC</h3>
+      <div class="grille-form">
+        <div class="plein">
+          <label for="f-qr-dommage">1. Dommage constaté</label>
+          <input type="text" id="f-qr-dommage" placeholder="Qu'est-ce qui ne va pas : objet, lieu, moment, quantité" spellcheck="false" autocomplete="off" />
+        </div>
+        <div class="plein">
+          <label for="f-qr-analyse">2. Analyse des causes</label>
+          <textarea id="f-qr-analyse" rows="5" placeholder="Causes remontées jusqu'à la cause racine, une par ligne"></textarea>
+        </div>
+        <div class="plein">
+          <label for="f-qr-mesures">3. Contre-mesures</label>
+          <textarea id="f-qr-mesures" rows="5" placeholder="Actions immédiates et définitives, une par ligne : action ; pilote ; échéance"></textarea>
+        </div>
+        <div class="plein">
+          <label for="f-qr-suivi">4. Suivi et vérification</label>
+          <textarea id="f-qr-suivi" rows="4" placeholder="Vérification d'efficacité, standardisation, leçon retenue"></textarea>
+        </div>
+      </div>
+      <div class="ligne-boutons" style="margin-top:14px">
+        <button id="f-qr-copier" class="btn-primaire" style="flex:1">Copier</button>
+        <!-- v1.0.24 (mécanisme commun) : la trame renseignée peut être
+             enregistrée, puis rechargée ou supprimée depuis la liste
+             sous les boutons. v1.0.33 (mécanisme commun) : le bouton
+             Effacer vide la feuille après confirmation (« Voulez-vous
+             effacer le formulaire ? »), les trames enregistrées restent
+             intactes. -->
+        <button id="f-qr-enregistrer" class="btn-sec" style="flex:1">Enregistrer</button>
+        <button id="f-qr-effacer" class="btn-sec" style="flex:1">Effacer</button>
+        <button id="f-qr-fermer" class="btn-sec" style="flex:1">Fermer</button>
+      </div>
+      <div id="qr-trames"></div>
     </div>
   </div>
 

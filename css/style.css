@@ -1018,3 +1018,39 @@ input[type="text"], input[type="password"], input[type="date"], input[type="time
 @media (orientation: landscape) {
   #modal-ci-qq .modale-contenu { width: min(880px, 96%); }
 }
+
+/* v1.0.44 : outils CI « audit 5S » et « QR/QC » (septième et huitième
+   outils) : la grille de l'audit 5S reprend le gabarit du Gemba Walk
+   (un bloc par pilier, chaque point de contrôle sur une ligne :
+   libellé, statut, constat), le score global s'affiche dans un
+   encart sous la grille ; en portrait étroit les points de contrôle
+   se replient comme ceux du Gemba Walk et la rangée de quatre
+   boutons de chaque fenêtre se replie sur deux rangées compactes à
+   la manière des v1.0.33, 1.0.38, 1.0.39 et 1.0.43 (règles propres
+   au bloc, les blocs antérieurs ne sont pas retouchés) et les deux
+   fenêtres s'élargissent en paysage comme celles des six premiers
+   outils. */
+.a5s-axe { border: var(--bl); border-radius: 12px; background: var(--card); padding: 10px 12px; margin-bottom: 10px; }
+.a5s-axe-entete { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; margin-bottom: 4px; }
+.a5s-axe-entete b { font-size: 13.5px; }
+.a5s-axe-entete span { font-size: 11px; color: var(--muted2); }
+.a5s-point { display: flex; align-items: center; gap: 8px; padding: 7px 0; }
+.a5s-point + .a5s-point { border-top: 1px solid var(--line); }
+.a5s-point-libelle { flex: 1 1 40%; min-width: 0; font-size: 12.5px; line-height: 1.35; }
+.a5s-statut { flex: 0 0 auto; width: auto; }
+.a5s-point input { flex: 1 1 auto; }
+.a5s-score { margin: 12px 0 0; padding: 10px 12px; border: var(--bl); border-radius: 12px; background: var(--card); font-size: 13px; font-weight: 600; color: var(--accenttx); }
+@media (orientation: portrait) and (max-width: 620px) {
+  .a5s-point { flex-wrap: wrap; }
+  .a5s-point-libelle { flex: 1 1 100%; }
+  .a5s-statut { flex: 1 1 40%; }
+  .a5s-point input { flex: 1 1 auto; }
+  #modal-ci-a5s .ligne-boutons,
+  #modal-ci-qr .ligne-boutons { flex-wrap: wrap; gap: 8px; }
+  #modal-ci-a5s .ligne-boutons button,
+  #modal-ci-qr .ligne-boutons button { flex: 1 1 auto !important; padding: 9px 10px; font-size: 13px; white-space: nowrap; }
+}
+@media (orientation: landscape) {
+  #modal-ci-a5s .modale-contenu { width: min(880px, 96%); }
+  #modal-ci-qr .modale-contenu { width: min(880px, 96%); }
+}

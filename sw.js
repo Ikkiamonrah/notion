@@ -1,5 +1,5 @@
-const CACHE = "notion-1.0.43";
-const NOTES = "Outils CI : sixième outil, le « QQOQCP » — cadrage complet d'un problème (qui, quoi, où, quand, comment, pourquoi, plan d'actions).";
+const CACHE = "notion-1.0.44";
+const NOTES = "Outils CI : septième et huitième outils, l'« audit 5S » (statut et constat par point de contrôle, score global) et le « QR/QC » (dommage, analyse des causes, contre-mesures, suivi).";
 const ASSETS = ["./", "./index.html", "./css/style.css", "./js/app.js", "./sw.js", "./manifest.webmanifest", "./icon.svg"];
 const CDN = /(^|\.)(cdn\.jsdelivr\.net|unpkg\.com|tessdata\.projectnaptha\.com)$/;
 
