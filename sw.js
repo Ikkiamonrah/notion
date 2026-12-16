@@ -1,5 +1,5 @@
-const CACHE = "notion-1.0.40";
-const NOTES = "Fenêtres : la hauteur disponible de la page est utilisée (notamment les fenêtres des cinq outils CI) ; les ascenseurs des zones défilantes se masquent et ne réapparaissent qu'au survol.";
+const CACHE = "notion-1.0.41";
+const NOTES = "Archive : hauteur des fiches archivées compressée au standard de la vue Actions (padding et marges réduits, libellés et rangée d'actions resserrés).";
 const ASSETS = ["./", "./index.html", "./css/style.css", "./js/app.js", "./sw.js", "./manifest.webmanifest", "./icon.svg"];
 const CDN = /(^|\.)(cdn\.jsdelivr\.net|unpkg\.com|tessdata\.projectnaptha\.com)$/;
 

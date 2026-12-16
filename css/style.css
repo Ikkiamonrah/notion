@@ -985,3 +985,20 @@ input[type="text"], input[type="password"], input[type="date"], input[type="time
 #modal-reunion .grille-form::-webkit-scrollbar-track { background: transparent; }
 #modal-reunion .grille-form::-webkit-scrollbar-thumb { background: transparent; border-radius: 8px; }
 #modal-reunion .grille-form:hover::-webkit-scrollbar-thumb { background: var(--muted2); }
+
+/* v1.0.41 : vue Archive — hauteur des fiches archivées compressée en
+   prenant pour standard les fiches de la vue Actions (v1.0.34) :
+   padding et marge basse réduits, méta, notes et sous-tâches
+   resserrés, rangée d'actions resserrée (écart 5 px, boutons au
+   padding 5px 10px et rayon 9) ; les tailles de police restent
+   l'échelle uniformisée de la v1.0.36 ancrée sur la liste par la
+   v1.0.37 et le placement des boutons à droite du contenu (v1.0.37)
+   est conservé ; les fiches archivées ne portent ni sélecteur de
+   statut ni cases cochables, aucune media n'est nécessaire (règles
+   propres au bloc, les blocs antérieurs ne sont pas retouchés). */
+#arch-liste .carte { padding: 9px 12px; margin-bottom: 7px; }
+#arch-liste .carte .meta { margin-top: 1px; line-height: 1.3; }
+#arch-liste .carte .notes { margin-top: 4px; line-height: 1.35; }
+#arch-liste .carte .sous-taches { margin-top: 4px; gap: 2px; }
+#arch-liste .carte .actions-ligne { gap: 5px; }
+#arch-liste .carte .actions-ligne .btn-sec { padding: 5px 10px; border-radius: 9px; }
