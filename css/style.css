@@ -1076,3 +1076,8 @@ input[type="text"], input[type="password"], input[type="date"], input[type="time
   #modal-ci-a5s .modale-contenu,
   #modal-ci-qr .modale-contenu { width: 96%; }
 }
+/* v1.0.47 : création d'action depuis la fenêtre de réunion : la fenêtre
+   d'action s'ouvre PAR-DESSUS la fenêtre de réunion encore ouverte
+   (préremplie des champs en cours, la saisie du compte rendu reste
+   dessous, Échap referme d'abord l'action puis la réunion). */
+#modal-action { z-index: 45; }
