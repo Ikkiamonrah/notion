@@ -742,3 +742,17 @@ main.vue-large { max-width: none; }
 @media (orientation: landscape) {
   #modal-ci-gw .modale-contenu { width: min(880px, 96%); }
 }
+
+/* v1.0.33 : repli portrait étroit des rangées de boutons des trois
+   fenêtres CI (5 pourquoi, SWOT, Gemba Walk), à la manière de la
+   fenêtre de réunion : la rangée compte désormais quatre boutons
+   (Copier, Enregistrer, Effacer, Fermer) et se replie sur deux
+   rangées compactes pour rester lisible sur petit écran. */
+@media (orientation: portrait) and (max-width: 620px) {
+  #modal-ci-5p .ligne-boutons,
+  #modal-ci-swot .ligne-boutons,
+  #modal-ci-gw .ligne-boutons { flex-wrap: wrap; gap: 8px; }
+  #modal-ci-5p .ligne-boutons button,
+  #modal-ci-swot .ligne-boutons button,
+  #modal-ci-gw .ligne-boutons button { flex: 1 1 auto !important; padding: 9px 10px; font-size: 12.5px; white-space: nowrap; }
+}
