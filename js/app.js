@@ -96,6 +96,13 @@
    « Fait » est archivée : elle rejoint l'Archive (date du jour),
    quitte les vues actives et s'y rouvre par « Rouvrir » ; les actions
    soldées d'avant le chantier sont rattrapées au chargement. */
+/* v1.0.35 : vue Actions — les boutons de chaque fiche passent à droite
+   du contenu (corps à gauche, actions contre le bord droit) pour
+   réduire la hauteur des fiches et afficher plus de tâches à l'écran ;
+   le partage devient la règle à toutes les largeurs pour la seule
+   liste de la vue Actions, le repli portrait deux colonnes reste la
+   règle sur petit écran, et les fiches des autres vues gardent le
+   standard. Chantier css : la logique applicative est inchangée. */
 /* v1.0.34 : vue Actions — les fiches de tâches se compressent en
    hauteur (padding et marges réduits, libellés un cran plus petits,
    ligne d'actions resserrée) pour afficher plus de tâches à l'écran ;
@@ -197,7 +204,7 @@
    active et à faire avec l'échéance décalée de la période, ses
    sous-tâches rendues à faire et la récurrence propagée. */
 const APP = "Notion";
-const APPV = "1.0.34";
+const APPV = "1.0.35";
 const DATA_KEY = "notion-v1";
 const THEME_KEY = "notion-theme";
 const GH_KEY = "notion-gh";
