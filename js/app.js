@@ -96,6 +96,15 @@
    « Fait » est archivée : elle rejoint l'Archive (date du jour),
    quitte les vues actives et s'y rouvre par « Rouvrir » ; les actions
    soldées d'avant le chantier sont rattrapées au chargement. */
+/* v1.0.44 : outils CI : septième et huitième outils, l'« audit 5S »
+   (diagnostic d'une zone par les cinq piliers — trier, ranger,
+   nettoyer, standardiser, pérenniser — : statut et constat par
+   point de contrôle, score global, plan d'actions) et le « QR/QC »
+   (résolution rapide d'un problème qualité : dommage constaté,
+   analyse des causes, contre-mesures, suivi et vérification) ;
+   même mécanique que les six premiers outils (feuille sauvegardée,
+   trames enregistrées, copie formatée, bouton Effacer, Échap et
+   clic hors contenu) ; aucun autre comportement modifié. */
 /* v1.0.43 : outils CI : sixième outil, le « QQOQCP » : cadrage complet
    d'un problème par les six questions (quoi, où, quand, qui, comment,
    pourquoi) suivies d'un plan d'actions ; même mécanique que les cinq
@@ -253,7 +262,7 @@
    active et à faire avec l'échéance décalée de la période, ses
    sous-tâches rendues à faire et la récurrence propagée. */
 const APP = "Notion";
-const APPV = "1.0.43";
+const APPV = "1.0.44";
 const DATA_KEY = "notion-v1";
 const THEME_KEY = "notion-theme";
 const GH_KEY = "notion-gh";
@@ -419,6 +428,50 @@ const CI_BS_CHAMPS = ["theme", "idees", "retenues", "plan"];
 /* v1.0.43 : champs de la feuille QQOQCP : les six questions (quoi,
    où, quand, qui, comment, pourquoi) puis le plan d'actions. */
 const CI_QQ_CHAMPS = ["quoi", "ou", "quand", "qui", "comment", "pourquoi", "plan"];
+/* v1.0.44 : feuille « audit 5S » (septième outil CI) : les cinq
+   piliers — trier (Seiri), ranger (Seiton), nettoyer (Seiso),
+   standardiser (Seiketsu), pérenniser (Shitsuke) —, trois points de
+   contrôle par pilier, un statut et un constat par point ; les
+   identifiants du DOM se composent en préfixant « f-a5s- » (statuts
+   s1 à s15, constats c1 à c15, plan d'actions d'une ligne par
+   écart), le score global compte les points conformes parmi les
+   points applicables (hors sans objet). */
+const CI_A5S_PILIERS = [
+  { nom: "Seiri — Trier / Débarrasser", points: [
+    "Seuls les objets nécessaires à l'activité sont présents",
+    "Les objets inutiles sont identifiés et évacués",
+    "Les zones de stockage sont définies et identifiées"
+  ] },
+  { nom: "Seiton — Ranger", points: [
+    "Chaque objet a une place définie et identifiée",
+    "Les objets sont remis à leur place après usage",
+    "Les repérages (marquages, étiquettes) sont lisibles"
+  ] },
+  { nom: "Seiso — Nettoyer", points: [
+    "La zone est propre (sols, postes, équipements)",
+    "Le nettoyage est planifié et réalisé",
+    "Les sources de salissure sont traitées à la racine"
+  ] },
+  { nom: "Seiketsu — Standardiser", points: [
+    "Les règles 5S de la zone sont écrites et affichées",
+    "Les standards sont connus et appliqués",
+    "Les écarts constatés sont traités de façon systématique"
+  ] },
+  { nom: "Shitsuke — Pérenniser", points: [
+    "Le respect des règles est vérifié régulièrement",
+    "Les audits précédents sont suivis d'actions",
+    "L'équipe participe à l'amélioration continue"
+  ] }
+];
+const CI_A5S_STATUTS = ["", "OK", "Écart", "Remarques", "N/A"];
+const CI_A5S_CHAMPS = ["zone", "date", "auditeurs"]
+  .concat(CI_A5S_PILIERS.reduce((t, p) => t.concat(p.points), []).map((_, i) => "s" + (i + 1)))
+  .concat(CI_A5S_PILIERS.reduce((t, p) => t.concat(p.points), []).map((_, i) => "c" + (i + 1)))
+  .concat(["plan"]);
+/* v1.0.44 : champs de la feuille QR/QC : les quatre étapes (dommage
+   constaté, analyse des causes, contre-mesures, suivi et
+   vérification). */
+const CI_QR_CHAMPS = ["dommage", "analyse", "mesures", "suivi"];
 
 /* Normalisation : textes libres repris tels quels (les quadrants du
    SWOT gardent leurs lignes, les textes ne sont PAS trimés), absents
@@ -439,22 +492,26 @@ function normaliserCi(c) {
   const bs = (c && typeof c === "object" && c.bs) || {};
   /* v1.0.43 : feuille QQOQCP, même traitement que les cinq autres. */
   const qq = (c && typeof c === "object" && c.qq) || {};
+  /* v1.0.44 : feuilles audit 5S et QR/QC, même traitement que les
+     six autres. */
+  const a5s = (c && typeof c === "object" && c.a5s) || {};
+  const qr = (c && typeof c === "object" && c.qr) || {};
   const lire = (champs, o) => {
     const r = {};
     champs.forEach(k => { r[k] = s(o, k); });
     return r;
   };
-  const champsDe = o => o === "swot" ? CI_SWOT_CHAMPS : o === "gw" ? CI_GW_CHAMPS : o === "6m" ? CI_6M_CHAMPS : o === "bs" ? CI_BS_CHAMPS : o === "qq" ? CI_QQ_CHAMPS : CI_5P_CHAMPS;
+  const champsDe = o => o === "swot" ? CI_SWOT_CHAMPS : o === "gw" ? CI_GW_CHAMPS : o === "6m" ? CI_6M_CHAMPS : o === "bs" ? CI_BS_CHAMPS : o === "qq" ? CI_QQ_CHAMPS : o === "a5s" ? CI_A5S_CHAMPS : o === "qr" ? CI_QR_CHAMPS : CI_5P_CHAMPS;
   const enregistrees = (c && typeof c === "object" && Array.isArray(c.enregistrees) ? c.enregistrees : [])
-    .filter(t => t && typeof t === "object" && (t.outil === "5p" || t.outil === "swot" || t.outil === "gw" || t.outil === "6m" || t.outil === "bs" || t.outil === "qq"))
+    .filter(t => t && typeof t === "object" && (t.outil === "5p" || t.outil === "swot" || t.outil === "gw" || t.outil === "6m" || t.outil === "bs" || t.outil === "qq" || t.outil === "a5s" || t.outil === "qr"))
     .map(t => ({
       id: typeof t.id === "string" && t.id ? t.id : uid(),
-      outil: t.outil === "swot" ? "swot" : t.outil === "gw" ? "gw" : t.outil === "6m" ? "6m" : t.outil === "bs" ? "bs" : t.outil === "qq" ? "qq" : "5p",
+      outil: t.outil === "swot" ? "swot" : t.outil === "gw" ? "gw" : t.outil === "6m" ? "6m" : t.outil === "bs" ? "bs" : t.outil === "qq" ? "qq" : t.outil === "a5s" ? "a5s" : t.outil === "qr" ? "qr" : "5p",
       titre: String(t.titre || "").trim(),
       date: dateValide(t.date) ? t.date : todayISO(),
       donnees: lire(champsDe(t.outil), t.donnees)
     }));
-  return { "5p": lire(CI_5P_CHAMPS, cinq), swot: lire(CI_SWOT_CHAMPS, swot), gw: lire(CI_GW_CHAMPS, gw), "6m": lire(CI_6M_CHAMPS, sixm), bs: lire(CI_BS_CHAMPS, bs), qq: lire(CI_QQ_CHAMPS, qq), enregistrees: enregistrees };
+  return { "5p": lire(CI_5P_CHAMPS, cinq), swot: lire(CI_SWOT_CHAMPS, swot), gw: lire(CI_GW_CHAMPS, gw), "6m": lire(CI_6M_CHAMPS, sixm), bs: lire(CI_BS_CHAMPS, bs), qq: lire(CI_QQ_CHAMPS, qq), a5s: lire(CI_A5S_CHAMPS, a5s), qr: lire(CI_QR_CHAMPS, qr), enregistrees: enregistrees };
 }
 
 let state = { actions: [], reunions: [], kpis: [], masterplan: [], sites: [], faits: [], ci: normaliserCi() };
@@ -2604,6 +2661,196 @@ async function copierCiQq() {
   }
 }
 
+/* ---------- Outils CI : audit 5S (v1.0.44) ---------- */
+
+/* Diagnostic d'une zone par les cinq piliers (trier, ranger,
+   nettoyer, standardiser, pérenniser) : en-tête de l'audit (zone,
+   date, auditeurs), grille d'évaluation par pilier (statut et
+   constat pour chacun des quinze points de contrôle), score global
+   (points conformes parmi les points applicables, hors sans objet)
+   et plan d'actions de suivi des écarts. Même fonctionnement que les
+   six premiers outils : feuille sauvegardée à chaque saisie (clé
+   ci), restaurée à l'ouverture, copie dans le presse-papiers,
+   trames enregistrées. */
+
+/* v1.0.44 : restauration de la feuille sauvegardée dans les champs. */
+function ecrireCiA5s() {
+  CI_A5S_CHAMPS.forEach(k => { $("f-a5s-" + k).value = state.ci.a5s[k]; });
+}
+/* v1.0.44 : lecture des champs vers les données puis sauvegarde ;
+   le score global est actualisé dans la foulée. */
+function lireCiA5s() {
+  CI_A5S_CHAMPS.forEach(k => { state.ci.a5s[k] = val("f-a5s-" + k); });
+  majScoreA5s();
+  sauvegarder();
+}
+
+/* v1.0.44 : grille d'évaluation posée dans la fenêtre au démarrage :
+   un bloc par pilier, chaque point de contrôle sur une ligne
+   (libellé, statut, constat terrain). */
+function rendreGrilleA5s() {
+  let h = "";
+  let i = 0;
+  CI_A5S_PILIERS.forEach((p, ip) => {
+    h += '<div class="a5s-axe"><div class="a5s-axe-entete"><b>' + (ip + 1) + ". " + esc(p.nom) + '</b><span>' + p.points.length + (p.points.length > 1 ? " points" : " point") + "</span></div>";
+    p.points.forEach(pt => {
+      i++;
+      h += '<div class="a5s-point"><div class="a5s-point-libelle">' + esc(pt) + "</div>" +
+        '<select id="f-a5s-s' + i + '" class="a5s-statut">' +
+        CI_A5S_STATUTS.map(st => '<option value="' + st + '">' + (st || "—") + "</option>").join("") +
+        "</select>" +
+        '<input type="text" id="f-a5s-c' + i + '" placeholder="Constat / observations terrain" spellcheck="false" autocomplete="off" /></div>';
+    });
+    h += "</div>";
+  });
+  $("a5s-grille").innerHTML = h;
+}
+
+/* v1.0.44 : au moins un statut, un constat ou une ligne du plan
+   renseigné (l'en-tête seul ne suffit pas : la feuille reste vide). */
+function a5sRenseignee() {
+  return CI_A5S_CHAMPS.some(k => (k[0] === "s" || k[0] === "c" || k === "plan") && val("f-a5s-" + k).trim());
+}
+
+/* v1.0.44 : score global de l'audit affiché sous la grille : points
+   conformes (OK) parmi les points applicables (statut renseigné,
+   hors sans objet). */
+function majScoreA5s() {
+  let ok = 0, applicables = 0;
+  for (let i = 1; i <= 15; i++) {
+    const st = val("f-a5s-s" + i).trim();
+    if (st && st !== "N/A") { applicables++; if (st === "OK") ok++; }
+  }
+  $("a5s-score").textContent = applicables ? "Score : " + ok + "/" + applicables + " points conformes (" + Math.round(ok / applicables * 100) + " %)" : "Score : aucun point évalué pour le moment";
+}
+
+function ouvrirCiA5s() {
+  ecrireCiA5s();
+  majScoreA5s();
+  rendreTramesCi("a5s");
+  $("modal-ci-a5s").classList.add("open");
+  $("f-a5s-zone").focus();
+}
+function fermerCiA5s() {
+  $("modal-ci-a5s").classList.remove("open");
+}
+function texteCiA5s() {
+  const zone = val("f-a5s-zone").trim();
+  const d = val("f-a5s-date");
+  const L = ["Audit 5S" + (zone ? " — " + zone : "") + (d ? " (" + fmtDate(d) + ")" : "")];
+  const aud = val("f-a5s-auditeurs").trim();
+  if (aud) L.push("Auditeur(s) : " + aud);
+  L.push("");
+  L.push("Grille d'évaluation par pilier :");
+  let i = 0;
+  CI_A5S_PILIERS.forEach((p, ip) => {
+    L.push("");
+    L.push((ip + 1) + ". " + p.nom);
+    p.points.forEach(pt => {
+      i++;
+      const st = val("f-a5s-s" + i).trim();
+      const cst = val("f-a5s-c" + i).trim();
+      L.push("- " + pt + " : " + (st || "(non renseigné)") + (cst ? " — " + cst : ""));
+    });
+  });
+  let ok = 0, applicables = 0;
+  for (let n = 1; n <= 15; n++) {
+    const st = val("f-a5s-s" + n).trim();
+    if (st && st !== "N/A") { applicables++; if (st === "OK") ok++; }
+  }
+  L.push("");
+  L.push(applicables ? "Score : " + ok + "/" + applicables + " points conformes (" + Math.round(ok / applicables * 100) + " %)" : "Score : aucun point évalué");
+  L.push("");
+  L.push("Plan d'actions sur les écarts :");
+  const lignes = val("f-a5s-plan").split("\n").map(x => x.trim()).filter(Boolean);
+  if (lignes.length) lignes.forEach((l, n) => L.push((n + 1) + ". " + l));
+  else L.push("(aucun écart relevé)");
+  return L.join("\n");
+}
+async function copierCiA5s() {
+  if (!a5sRenseignee()) {
+    toast("Renseignez au moins un point de la grille avant de le copier.");
+    $("f-a5s-zone").focus();
+    return;
+  }
+  try {
+    await navigator.clipboard.writeText(texteCiA5s());
+    toast("Audit 5S copié dans le presse-papiers.");
+  } catch (e) {
+    toast("Copie automatique impossible sur cet appareil.");
+  }
+}
+
+/* ---------- Outils CI : QR/QC (v1.0.44) ---------- */
+
+/* Résolution rapide d'un problème qualité « QR/QC » en quatre
+   étapes : le dommage constaté (ce qui ne va pas, où, quand,
+   combien), l'analyse des causes remontées jusqu'à la cause racine,
+   les contre-mesures immédiates et définitives, le suivi et la
+   vérification d'efficacité. Même fonctionnement que les six
+   premiers outils : feuille sauvegardée à chaque saisie (clé ci),
+   restaurée à l'ouverture, copie dans le presse-papiers, trames
+   enregistrées. */
+
+/* v1.0.44 : restauration de la feuille sauvegardée dans les champs. */
+function ecrireCiQr() {
+  CI_QR_CHAMPS.forEach(k => { $("f-qr-" + k).value = state.ci.qr[k]; });
+}
+/* v1.0.44 : lecture des champs vers les données puis sauvegarde. */
+function lireCiQr() {
+  CI_QR_CHAMPS.forEach(k => { state.ci.qr[k] = val("f-qr-" + k); });
+  sauvegarder();
+}
+
+/* v1.0.44 : au moins une des trois autres étapes renseignée (le
+   dommage seul ne suffit pas : la feuille reste vide tant que la
+   résolution n'a pas commencé). */
+function qrRenseignee() {
+  return CI_QR_CHAMPS.some(k => k !== "dommage" && val("f-qr-" + k).trim());
+}
+
+function ouvrirCiQr() {
+  ecrireCiQr();
+  rendreTramesCi("qr");
+  $("modal-ci-qr").classList.add("open");
+  $("f-qr-dommage").focus();
+}
+function fermerCiQr() {
+  $("modal-ci-qr").classList.remove("open");
+}
+function texteCiQr() {
+  const dommage = val("f-qr-dommage").trim();
+  const L = [dommage ? "QR/QC — " + dommage : "QR/QC"];
+  L.push("");
+  L.push("Analyse des causes :");
+  const causes = val("f-qr-analyse").split("\n").map(s => s.trim()).filter(Boolean);
+  if (causes.length) causes.forEach(l => L.push("- " + l));
+  else L.push("(aucune cause analysée)");
+  L.push("");
+  L.push("Contre-mesures :");
+  const mesures = val("f-qr-mesures").split("\n").map(s => s.trim()).filter(Boolean);
+  if (mesures.length) mesures.forEach((l, n) => L.push((n + 1) + ". " + l));
+  else L.push("(aucune contre-mesure définie)");
+  L.push("");
+  L.push("Suivi et vérification :");
+  const suivi = val("f-qr-suivi").trim();
+  L.push(suivi || "(non renseigné)");
+  return L.join("\n");
+}
+async function copierCiQr() {
+  if (!qrRenseignee()) {
+    toast("Renseignez au moins une étape avant de la copier.");
+    $("f-qr-dommage").focus();
+    return;
+  }
+  try {
+    await navigator.clipboard.writeText(texteCiQr());
+    toast("QR/QC copié dans le presse-papiers.");
+  } catch (e) {
+    toast("Copie automatique impossible sur cet appareil.");
+  }
+}
+
 /* ---------- v1.0.24 : trames enregistrées des outils CI ---------- */
 
 /* Une trame enregistrée conserve l'outil, un titre, sa date et les champs
@@ -2617,20 +2864,23 @@ async function copierCiQq() {
    du titre reprend l'effet constaté) ; v1.0.39 : le brainstorming
    rejoint les quatre outils (préfixe f-bs-, la clé du titre
    reprend le thème) ; v1.0.43 : le QQOQCP rejoint les cinq outils
-   (préfixe f-qq-, la clé du titre reprend le constat). */
-function prefixeCi(outil) { return outil === "swot" ? "f-sw-" : outil === "gw" ? "f-gw-" : outil === "6m" ? "f-6m-" : outil === "bs" ? "f-bs-" : outil === "qq" ? "f-qq-" : "f-5p-"; }
-function champsCi(outil) { return outil === "swot" ? CI_SWOT_CHAMPS : outil === "gw" ? CI_GW_CHAMPS : outil === "6m" ? CI_6M_CHAMPS : outil === "bs" ? CI_BS_CHAMPS : outil === "qq" ? CI_QQ_CHAMPS : CI_5P_CHAMPS; }
+   (préfixe f-qq-, la clé du titre reprend le constat) ;
+   v1.0.44 : l'audit 5S et le QR/QC rejoignent les six outils
+   (préfixes f-a5s- et f-qr-, les clés du titre reprennent la zone
+   auditée et le dommage constaté). */
+function prefixeCi(outil) { return outil === "swot" ? "f-sw-" : outil === "gw" ? "f-gw-" : outil === "6m" ? "f-6m-" : outil === "bs" ? "f-bs-" : outil === "qq" ? "f-qq-" : outil === "a5s" ? "f-a5s-" : outil === "qr" ? "f-qr-" : "f-5p-"; }
+function champsCi(outil) { return outil === "swot" ? CI_SWOT_CHAMPS : outil === "gw" ? CI_GW_CHAMPS : outil === "6m" ? CI_6M_CHAMPS : outil === "bs" ? CI_BS_CHAMPS : outil === "qq" ? CI_QQ_CHAMPS : outil === "a5s" ? CI_A5S_CHAMPS : outil === "qr" ? CI_QR_CHAMPS : CI_5P_CHAMPS; }
 
 function enregistrerTrameCi(outil) {
   const champs = champsCi(outil);
   const pre = prefixeCi(outil);
-  const vide = outil === "gw" ? !gwGrilleRenseignee() : outil === "6m" ? !sixmRenseignee() : outil === "bs" ? !bsRenseignee() : outil === "qq" ? !qqRenseignee() : champs.every(k => !val(pre + k).trim());
+  const vide = outil === "gw" ? !gwGrilleRenseignee() : outil === "a5s" ? !a5sRenseignee() : outil === "6m" ? !sixmRenseignee() : outil === "bs" ? !bsRenseignee() : outil === "qq" ? !qqRenseignee() : outil === "qr" ? !qrRenseignee() : champs.every(k => !val(pre + k).trim());
   if (vide) {
-    toast(outil === "swot" ? "Renseignez au moins un quadrant avant d'enregistrer." : outil === "gw" ? "Renseignez au moins un point de la grille avant d'enregistrer." : outil === "6m" ? "Renseignez au moins une famille de causes avant d'enregistrer." : outil === "bs" ? "Renseignez au moins une idée avant d'enregistrer." : outil === "qq" ? "Renseignez au moins une réponse avant d'enregistrer." : "Renseignez d'abord le problème constaté.");
+    toast(outil === "swot" ? "Renseignez au moins un quadrant avant d'enregistrer." : outil === "gw" ? "Renseignez au moins un point de la grille avant d'enregistrer." : outil === "a5s" ? "Renseignez au moins un point de la grille avant d'enregistrer." : outil === "6m" ? "Renseignez au moins une famille de causes avant d'enregistrer." : outil === "bs" ? "Renseignez au moins une idée avant d'enregistrer." : outil === "qq" ? "Renseignez au moins une réponse avant d'enregistrer." : outil === "qr" ? "Renseignez au moins une étape avant d'enregistrer." : "Renseignez d'abord le problème constaté.");
     return;
   }
-  const nom = outil === "swot" ? "SWOT" : outil === "gw" ? "Gemba Walk" : outil === "6m" ? "6M" : outil === "bs" ? "Brainstorming" : outil === "qq" ? "QQOQCP" : "5 pourquoi";
-  const cle = outil === "swot" ? "perimetre" : outil === "gw" ? "secteur" : outil === "6m" ? "effet" : outil === "bs" ? "theme" : outil === "qq" ? "quoi" : "probleme";
+  const nom = outil === "swot" ? "SWOT" : outil === "gw" ? "Gemba Walk" : outil === "a5s" ? "Audit 5S" : outil === "6m" ? "6M" : outil === "bs" ? "Brainstorming" : outil === "qq" ? "QQOQCP" : outil === "qr" ? "QR/QC" : "5 pourquoi";
+  const cle = outil === "swot" ? "perimetre" : outil === "gw" ? "secteur" : outil === "a5s" ? "zone" : outil === "6m" ? "effet" : outil === "bs" ? "theme" : outil === "qq" ? "quoi" : outil === "qr" ? "dommage" : "probleme";
   const titreBrut = val(pre + cle).trim();
   const t = {
     id: uid(),
@@ -2652,7 +2902,7 @@ function chargerTrameCi(outil, id) {
   const pre = prefixeCi(outil);
   champsCi(outil).forEach(k => { $(pre + k).value = t.donnees[k] || ""; });
   /* La trame chargée devient la feuille courante (clé ci) aussitôt. */
-  if (outil === "swot") lireCiSwot(); else if (outil === "gw") lireCiGw(); else if (outil === "6m") lireCi6m(); else if (outil === "bs") lireCiBs(); else if (outil === "qq") lireCiQq(); else lireCi5p();
+  if (outil === "swot") lireCiSwot(); else if (outil === "gw") lireCiGw(); else if (outil === "a5s") lireCiA5s(); else if (outil === "6m") lireCi6m(); else if (outil === "bs") lireCiBs(); else if (outil === "qq") lireCiQq(); else if (outil === "qr") lireCiQr(); else lireCi5p();
   toast("Trame chargée.");
 }
 
@@ -2667,7 +2917,7 @@ function supprimerTrameCi(outil, id) {
    fenêtre : une ligne par trame (titre et date), un appui charge la
    trame dans les champs, le bouton la supprime. */
 function rendreTramesCi(outil) {
-  const cont = $(outil === "swot" ? "sw-trames" : outil === "gw" ? "gw-trames" : outil === "6m" ? "sixm-trames" : outil === "bs" ? "bs-trames" : outil === "qq" ? "qq-trames" : "c5-trames");
+  const cont = $(outil === "swot" ? "sw-trames" : outil === "gw" ? "gw-trames" : outil === "a5s" ? "a5s-trames" : outil === "6m" ? "sixm-trames" : outil === "bs" ? "bs-trames" : outil === "qq" ? "qq-trames" : outil === "qr" ? "qr-trames" : "c5-trames");
   const liste = state.ci.enregistrees.filter(t => t.outil === outil);
   if (!liste.length) { cont.innerHTML = ""; return; }
   let h = '<p class="aide" style="margin:10px 0 6px">Trames enregistrées (un appui charge la trame) :</p>';
@@ -2681,7 +2931,7 @@ function rendreTramesCi(outil) {
 
 /* v1.0.33 : bouton « Effacer » de chaque feuille CI (5 pourquoi, SWOT,
    Gemba Walk, 6M depuis la v1.0.38, brainstorming depuis la v1.0.39,
-   QQOQCP depuis la v1.0.43). Une
+   QQOQCP depuis la v1.0.43, audit 5S et QR/QC depuis la v1.0.44). Une
    confirmation interne s'affiche dès l'appui ; au bouton « Confirmer », tous les champs se vident (les
    selects retombent sur leur option vide) et le vidage est aussitôt
    relu par la fonction lire* de l'outil, donc sauvegardé : la feuille
@@ -2691,7 +2941,7 @@ async function effacerCi(outil) {
   if (!(await confirmer("Effacer le formulaire", "Voulez-vous effacer le formulaire ?"))) return;
   const pre = prefixeCi(outil);
   champsCi(outil).forEach(k => { $(pre + k).value = ""; });
-  if (outil === "swot") lireCiSwot(); else if (outil === "gw") lireCiGw(); else if (outil === "6m") lireCi6m(); else if (outil === "bs") lireCiBs(); else if (outil === "qq") lireCiQq(); else lireCi5p();
+  if (outil === "swot") lireCiSwot(); else if (outil === "gw") lireCiGw(); else if (outil === "a5s") lireCiA5s(); else if (outil === "6m") lireCi6m(); else if (outil === "bs") lireCiBs(); else if (outil === "qq") lireCiQq(); else if (outil === "qr") lireCiQr(); else lireCi5p();
   toast("Formulaire effacé.");
 }
 
@@ -2783,7 +3033,7 @@ function brancherEvenements() {
   document.addEventListener("keydown", e => {
     if (e.key !== "Escape") return;
     if (confirmReso) { cloturerConfirm(false); return; }
-    for (const id of ["modal-action", "modal-reunion", "modal-kpi", "modal-mp", "modal-ci-5p", "modal-ci-swot", "modal-ci-gw", "modal-ci-6m", "modal-ci-bs", "modal-ci-qq"]) {
+    for (const id of ["modal-action", "modal-reunion", "modal-kpi", "modal-mp", "modal-ci-5p", "modal-ci-swot", "modal-ci-gw", "modal-ci-6m", "modal-ci-bs", "modal-ci-qq", "modal-ci-a5s", "modal-ci-qr"]) {
       const m = $(id);
       if (m.classList.contains("open")) { if (id === "modal-action") actionId = null; if (id === "modal-reunion") reunionId = null; if (id === "modal-kpi") kpiId = null; if (id === "modal-mp") mpId = null; m.classList.remove("open"); return; }
     }
@@ -3056,6 +3306,43 @@ function brancherEvenements() {
     if (ligne) chargerTrameCi("qq", ligne.getAttribute("data-id"));
   });
   $("f-qq-effacer").onclick = () => effacerCi("qq");
+
+  /* v1.0.44 : outil CI « audit 5S » : la grille est posée dans la
+     fenêtre, le score global suit chaque évaluation, la copie
+     reprend l'en-tête, la grille, le score et le plan d'actions,
+     clic hors contenu et Échap referment sans rien effacer. */
+  rendreGrilleA5s();
+  $("ci-a5s").onclick = ouvrirCiA5s;
+  $("f-a5s-copier").onclick = copierCiA5s;
+  $("f-a5s-fermer").onclick = fermerCiA5s;
+  $("modal-ci-a5s").addEventListener("click", e => { if (e.target.id === "modal-ci-a5s") fermerCiA5s(); });
+  for (const k of CI_A5S_CHAMPS) $("f-a5s-" + k).addEventListener("input", lireCiA5s);
+  $("f-a5s-enregistrer").onclick = () => enregistrerTrameCi("a5s");
+  $("a5s-trames").addEventListener("click", e => {
+    const b = boutonListe(e);
+    if (b && b.dataset.op === "suppr") { supprimerTrameCi("a5s", b.dataset.id); return; }
+    const ligne = e.target.closest ? e.target.closest(".ci-trame") : null;
+    if (ligne) chargerTrameCi("a5s", ligne.getAttribute("data-id"));
+  });
+  $("f-a5s-effacer").onclick = () => effacerCi("a5s");
+
+  /* v1.0.44 : outil CI « QR/QC » : la tuile ouvre la résolution en
+     quatre étapes, la copie reprend le dommage, les causes, les
+     contre-mesures et le suivi, clic hors contenu et Échap
+     referment sans rien effacer. */
+  $("ci-qr").onclick = ouvrirCiQr;
+  $("f-qr-copier").onclick = copierCiQr;
+  $("f-qr-fermer").onclick = fermerCiQr;
+  $("modal-ci-qr").addEventListener("click", e => { if (e.target.id === "modal-ci-qr") fermerCiQr(); });
+  for (const k of CI_QR_CHAMPS) $("f-qr-" + k).addEventListener("input", lireCiQr);
+  $("f-qr-enregistrer").onclick = () => enregistrerTrameCi("qr");
+  $("qr-trames").addEventListener("click", e => {
+    const b = boutonListe(e);
+    if (b && b.dataset.op === "suppr") { supprimerTrameCi("qr", b.dataset.id); return; }
+    const ligne = e.target.closest ? e.target.closest(".ci-trame") : null;
+    if (ligne) chargerTrameCi("qr", ligne.getAttribute("data-id"));
+  });
+  $("f-qr-effacer").onclick = () => effacerCi("qr");
   $("modal-mp").addEventListener("click", e => { if (e.target.id === "modal-mp") fermerMp(); });
 
   for (const id of ["act-f-statut", "act-f-site", "act-f-resp"]) $(id).addEventListener("change", renduActions);
