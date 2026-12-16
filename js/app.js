@@ -96,6 +96,12 @@
    « Fait » est archivée : elle rejoint l'Archive (date du jour),
    quitte les vues actives et s'y rouvre par « Rouvrir » ; les actions
    soldées d'avant le chantier sont rattrapées au chargement. */
+/* v1.0.42 : vue Archive : hauteur des fiches archivées normalisée sur
+   celle des fiches de la vue Actions : la date d'archivage rejoint la
+   ligne du statut (après l'échéance et le badge de récurrence) au lieu
+   d'occuper une ligne propre, la fiche archivée retrouve ainsi la
+   structure ligne à ligne de la fiche d'action ; aucun autre
+   comportement modifié. */
 /* v1.0.41 : vue Archive : hauteur des fiches archivées compressée en
    prenant pour standard les fiches de la vue Actions (padding et
    marges réduits, libellés resserrés, rangée d'actions compactée) ;
@@ -241,7 +247,7 @@
    active et à faire avec l'échéance décalée de la période, ses
    sous-tâches rendues à faire et la récurrence propagée. */
 const APP = "Notion";
-const APPV = "1.0.41";
+const APPV = "1.0.42";
 const DATA_KEY = "notion-v1";
 const THEME_KEY = "notion-theme";
 const GH_KEY = "notion-gh";
@@ -1023,11 +1029,13 @@ function carteAction(a, compacte, archive) {
   if (a.ech) h += ' <span class="ech' + (retard ? " retard" : "") + '"> · ' + (retard ? "En retard : " : "Échéance : ") + esc(fmtDate(a.ech)) + "</span>";
   /* v1.0.19 : badge de récurrence après l'échéance, actif et Archive. */
   h += " " + badgeRecurrence(a);
+  /* v1.0.42 : la date d'archivage rejoint la ligne du statut (v1.0.9 :
+     portée par la fiche, elle vivait sur une ligne propre) pour que la
+     fiche archivée garde ligne pour ligne la hauteur de la fiche
+     d'action. */
+  if (archive && a.dateArchive) h += ' <span class="ech"> · Archivée le ' + esc(fmtDate(a.dateArchive)) + "</span>";
   h += "</div>";
   if (a.notes) h += '<div class="notes">' + esc(a.notes) + "</div>";
-  /* v1.0.9 : la date d'archivage est portée par la fiche, comme dans
-     Gestion des tâches. */
-  if (archive && a.dateArchive) h += '<div class="meta">Archivée le ' + esc(fmtDate(a.dateArchive)) + "</div>";
   /* v1.0.15 : étapes cochables de l'action, sous les notes, standard de
      Gestion des tâches ; visibles et cochables aussi sur l'Archive. */
   h += sousTachesCarte(a);
