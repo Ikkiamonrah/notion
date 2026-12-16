@@ -96,6 +96,9 @@
    « Fait » est archivée : elle rejoint l'Archive (date du jour),
    quitte les vues actives et s'y rouvre par « Rouvrir » ; les actions
    soldées d'avant le chantier sont rattrapées au chargement. */
+/* v1.0.46 : bandeau : l'entrée « Outils CI » remonte entre le Masterplan
+   et l'Archive dans le menu de navigation (le tableau VUES suit le
+   nouvel ordre ; aucune autre modification). */
 /* v1.0.45 : outils CI : en mode paysage, les fenêtres des huit outils
    (5 pourquoi, SWOT, Gemba Walk, 6M, brainstorming, QQOQCP, audit
    5S, QR/QC) occupent la largeur de la page lors de la création ou
@@ -269,7 +272,7 @@
    active et à faire avec l'échéance décalée de la période, ses
    sous-tâches rendues à faire et la récurrence propagée. */
 const APP = "Notion";
-const APPV = "1.0.45";
+const APPV = "1.0.46";
 const DATA_KEY = "notion-v1";
 const THEME_KEY = "notion-theme";
 const GH_KEY = "notion-gh";
@@ -939,7 +942,7 @@ let vueActive = "accueil";
    moment : les faits déjà consignés restent dans les données (clé
    faits, préservée par la normalisation et l'export JSON) et la vue
    pourra être rétablie sans perte. */
-const VUES = ["accueil", "actions", "gantt", "kanban", "reunions", "kpis", "masterplan", "archives", "ci", "ia"];
+const VUES = ["accueil", "actions", "gantt", "kanban", "reunions", "kpis", "masterplan", "ci", "archives", "ia"];
 
 function showVue(v) {
   if (VUES.indexOf(v) === -1) v = "accueil";
