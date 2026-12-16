@@ -1,5 +1,5 @@
-const CACHE = "notion-1.0.47";
-const NOTES = "Réunions : le bouton « Créer une action » ouvre la fenêtre de création d'action par-dessus la fenêtre du compte rendu en cours de saisie ou de modification.";
+const CACHE = "notion-1.0.48";
+const NOTES = "Masterplan : la colonne Actions disparaît du tableau ; un appui sur la ligne d'un projet ouvre sa fenêtre, où le modifier ou le supprimer.";
 const ASSETS = ["./", "./index.html", "./css/style.css", "./js/app.js", "./sw.js", "./manifest.webmanifest", "./icon.svg"];
 const CDN = /(^|\.)(cdn\.jsdelivr\.net|unpkg\.com|tessdata\.projectnaptha\.com)$/;
 
