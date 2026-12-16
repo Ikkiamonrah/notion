@@ -1,5 +1,5 @@
-const CACHE = "notion-1.0.42";
-const NOTES = "Archive : hauteur des fiches archivées normalisée sur celle de la vue Actions, la date d'archivage rejoint la ligne du statut au lieu d'une ligne propre.";
+const CACHE = "notion-1.0.43";
+const NOTES = "Outils CI : sixième outil, le « QQOQCP » — cadrage complet d'un problème (qui, quoi, où, quand, comment, pourquoi, plan d'actions).";
 const ASSETS = ["./", "./index.html", "./css/style.css", "./js/app.js", "./sw.js", "./manifest.webmanifest", "./icon.svg"];
 const CDN = /(^|\.)(cdn\.jsdelivr\.net|unpkg\.com|tessdata\.projectnaptha\.com)$/;
 

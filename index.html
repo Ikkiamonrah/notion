@@ -188,6 +188,13 @@
           <span class="ci-tuile-icone"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10"/></svg></span>
           <span class="ci-tuile-texte"><b>Brainstorming</b><span>Production d'idées sur un thème : idées émises une par ligne, sélection des idées retenues, plan d'actions.</span></span>
         </button>
+        <!-- v1.0.43 : sixième outil CI, le « QQOQCP » (cadrage complet
+             d'un problème par les six questions : quoi, où, quand,
+             qui, comment, pourquoi, puis plan d'actions). -->
+        <button class="ci-tuile" id="ci-qq">
+          <span class="ci-tuile-icone"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg></span>
+          <span class="ci-tuile-texte"><b>QQOQCP</b><span>Cadrage complet d'un problème : quoi, où, quand, qui, comment, pourquoi, puis plan d'actions.</span></span>
+        </button>
       </div>
     </section>
 
@@ -814,6 +821,60 @@
         <button id="f-bs-fermer" class="btn-sec" style="flex:1">Fermer</button>
       </div>
       <div id="bs-trames"></div>
+    </div>
+  </div>
+
+  <!-- v1.0.43 : sixième outil CI, le « QQOQCP » : cadrage complet d'un
+       problème par les six questions (quoi, où, quand, qui, comment,
+       pourquoi), puis plan d'actions (une ligne par action). -->
+  <div class="modale" id="modal-ci-qq" role="dialog" aria-modal="true" aria-labelledby="f-qq-titre-fen">
+    <div class="modale-contenu">
+      <h3 id="f-qq-titre-fen">QQOQCP</h3>
+      <div class="grille-form">
+        <div class="plein">
+          <label for="f-qq-quoi">Quoi / problème constaté</label>
+          <input type="text" id="f-qq-quoi" placeholder="Décrire le problème ou l'écart constaté" spellcheck="false" autocomplete="off" />
+        </div>
+        <div>
+          <label for="f-qq-ou">Où</label>
+          <input type="text" id="f-qq-ou" placeholder="Lieu, poste, installation" spellcheck="false" autocomplete="off" />
+        </div>
+        <div>
+          <label for="f-qq-quand">Quand</label>
+          <input type="text" id="f-qq-quand" placeholder="Moment, fréquence, durée" spellcheck="false" autocomplete="off" />
+        </div>
+        <div>
+          <label for="f-qq-qui">Qui</label>
+          <input type="text" id="f-qq-qui" placeholder="Acteurs et personnes concernés" spellcheck="false" autocomplete="off" />
+        </div>
+        <div>
+          <label for="f-qq-comment">Comment</label>
+          <input type="text" id="f-qq-comment" placeholder="Déroulement, méthode, circonstances" spellcheck="false" autocomplete="off" />
+        </div>
+        <div class="plein">
+          <label for="f-qq-pourquoi">Pourquoi</label>
+          <input type="text" id="f-qq-pourquoi" placeholder="Finalité, objectif, enjeu" spellcheck="false" autocomplete="off" />
+        </div>
+      </div>
+      <p class="section-titre" style="margin:16px 0 8px">Plan d'actions</p>
+      <div class="grille-form">
+        <div class="plein">
+          <textarea id="f-qq-plan" rows="5" placeholder="Une ligne par action : action ; pilote ; échéance"></textarea>
+        </div>
+      </div>
+      <div class="ligne-boutons" style="margin-top:14px">
+        <button id="f-qq-copier" class="btn-primaire" style="flex:1">Copier</button>
+        <!-- v1.0.24 (mécanisme commun) : la trame renseignée peut être
+             enregistrée, puis rechargée ou supprimée depuis la liste
+             sous les boutons. v1.0.33 (mécanisme commun) : le bouton
+             Effacer vide la feuille après confirmation (« Voulez-vous
+             effacer le formulaire ? »), les trames enregistrées restent
+             intactes. -->
+        <button id="f-qq-enregistrer" class="btn-sec" style="flex:1">Enregistrer</button>
+        <button id="f-qq-effacer" class="btn-sec" style="flex:1">Effacer</button>
+        <button id="f-qq-fermer" class="btn-sec" style="flex:1">Fermer</button>
+      </div>
+      <div id="qq-trames"></div>
     </div>
   </div>
 

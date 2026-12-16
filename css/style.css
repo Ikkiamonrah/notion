@@ -1002,3 +1002,19 @@ input[type="text"], input[type="password"], input[type="date"], input[type="time
 #arch-liste .carte .sous-taches { margin-top: 4px; gap: 2px; }
 #arch-liste .carte .actions-ligne { gap: 5px; }
 #arch-liste .carte .actions-ligne .btn-sec { padding: 5px 10px; border-radius: 9px; }
+
+/* v1.0.43 : outil CI « QQOQCP » (sixième outil, cadrage complet d'un
+   problème) : fenêtre aux six questions en grille deux colonnes
+   (constat et finalité pleine largeur) puis plan d'actions pleine
+   largeur ; en portrait étroit la rangée de quatre boutons (Copier,
+   Enregistrer, Effacer, Fermer) se replie sur deux rangées compactes à
+   la manière des v1.0.33, 1.0.38 et 1.0.39 (règle propre au bloc, les
+   blocs antérieurs ne sont pas retouchés) et la fenêtre s'élargit en
+   paysage comme celles des cinq premiers outils. */
+@media (orientation: portrait) and (max-width: 620px) {
+  #modal-ci-qq .ligne-boutons { flex-wrap: wrap; gap: 8px; }
+  #modal-ci-qq .ligne-boutons button { flex: 1 1 auto !important; padding: 9px 10px; font-size: 13px; white-space: nowrap; }
+}
+@media (orientation: landscape) {
+  #modal-ci-qq .modale-contenu { width: min(880px, 96%); }
+}
