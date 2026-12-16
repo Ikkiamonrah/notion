@@ -939,3 +939,18 @@ input[type="text"], input[type="password"], input[type="date"], input[type="time
 @media (orientation: landscape) {
   #modal-ci-6m .modale-contenu { width: min(880px, 96%); }
 }
+
+/* v1.0.39 : outil CI « brainstorming » (cinquième outil, production
+   d'idées) : fenêtre aux champs pleine largeur comme les feuilles 5
+   pourquoi et SWOT ; en portrait étroit la rangée de quatre boutons
+   (Copier, Enregistrer, Effacer, Fermer) se replie sur deux rangées
+   compactes à la manière des v1.0.33 et 1.0.38 (règle propre au bloc,
+   les blocs antérieurs ne sont pas retouchés) et la fenêtre s'élargit
+   en paysage comme celles des quatre premiers outils. */
+@media (orientation: portrait) and (max-width: 620px) {
+  #modal-ci-bs .ligne-boutons { flex-wrap: wrap; gap: 8px; }
+  #modal-ci-bs .ligne-boutons button { flex: 1 1 auto !important; padding: 9px 10px; font-size: 13px; white-space: nowrap; }
+}
+@media (orientation: landscape) {
+  #modal-ci-bs .modale-contenu { width: min(880px, 96%); }
+}

@@ -181,6 +181,13 @@
           <span class="ci-tuile-icone"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.59" y1="13.51" x2="15.42" y2="17.49"/><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"/></svg></span>
           <span class="ci-tuile-texte"><b>6M</b><span>Diagramme des causes : effet constaté, six familles de causes (matière, machine, main-d'œuvre, méthode, milieu, mesure), une cause par ligne, plan d'actions.</span></span>
         </button>
+        <!-- v1.0.39 : cinquième outil CI, le « brainstorming »
+             (production d'idées sur un thème, une idée par ligne,
+             sélection des idées retenues, plan d'actions). -->
+        <button class="ci-tuile" id="ci-bs">
+          <span class="ci-tuile-icone"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10"/></svg></span>
+          <span class="ci-tuile-texte"><b>Brainstorming</b><span>Production d'idées sur un thème : idées émises une par ligne, sélection des idées retenues, plan d'actions.</span></span>
+        </button>
       </div>
     </section>
 
@@ -760,6 +767,53 @@
         <button id="f-6m-fermer" class="btn-sec" style="flex:1">Fermer</button>
       </div>
       <div id="sixm-trames"></div>
+    </div>
+  </div>
+
+  <!-- Fenêtre Brainstorming (v1.0.39, cinquième outil CI, production
+       d'idées sur un thème : thème ou question en tête, idées émises
+       une par ligne, sélection des idées retenues une par ligne, plan
+       d'actions une ligne par action). -->
+  <div class="modale" id="modal-ci-bs" role="dialog" aria-modal="true" aria-labelledby="f-bs-titre-fen">
+    <div class="modale-contenu">
+      <h3 id="f-bs-titre-fen">Brainstorming</h3>
+      <div class="grille-form">
+        <div class="plein">
+          <label for="f-bs-theme">Thème / question du brainstorming</label>
+          <input type="text" id="f-bs-theme" placeholder="Décrire le thème exploré ou la question posée" spellcheck="false" autocomplete="off" />
+        </div>
+      </div>
+      <p class="section-titre" style="margin:16px 0 8px">Idées émises</p>
+      <div class="grille-form">
+        <div class="plein">
+          <textarea id="f-bs-idees" rows="7" placeholder="Une idée par ligne, sans filtre"></textarea>
+        </div>
+      </div>
+      <p class="section-titre" style="margin:16px 0 8px">Idées retenues</p>
+      <div class="grille-form">
+        <div class="plein">
+          <textarea id="f-bs-retenues" rows="4" placeholder="Une idée par ligne"></textarea>
+        </div>
+      </div>
+      <p class="section-titre" style="margin:16px 0 8px">Plan d'actions</p>
+      <div class="grille-form">
+        <div class="plein">
+          <textarea id="f-bs-plan" rows="5" placeholder="Une ligne par action : action ; pilote ; échéance"></textarea>
+        </div>
+      </div>
+      <div class="ligne-boutons" style="margin-top:14px">
+        <button id="f-bs-copier" class="btn-primaire" style="flex:1">Copier</button>
+        <!-- v1.0.24 (mécanisme commun) : la trame renseignée peut être
+             enregistrée, puis rechargée ou supprimée depuis la liste
+             sous les boutons. v1.0.33 (mécanisme commun) : le bouton
+             Effacer vide la feuille après confirmation (« Voulez-vous
+             effacer le formulaire ? »), les trames enregistrées restent
+             intactes. -->
+        <button id="f-bs-enregistrer" class="btn-sec" style="flex:1">Enregistrer</button>
+        <button id="f-bs-effacer" class="btn-sec" style="flex:1">Effacer</button>
+        <button id="f-bs-fermer" class="btn-sec" style="flex:1">Fermer</button>
+      </div>
+      <div id="bs-trames"></div>
     </div>
   </div>
 

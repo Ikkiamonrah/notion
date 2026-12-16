@@ -1,5 +1,5 @@
-const CACHE = "notion-1.0.38";
-const NOTES = "Outils CI : quatrième outil, le « 6M » — diagramme des causes (effet constaté, six familles : matière, machine, main-d'œuvre, méthode, milieu, mesure, une cause par ligne, plan d'actions).";
+const CACHE = "notion-1.0.39";
+const NOTES = "Outils CI : cinquième outil, le « brainstorming » — production d'idées sur un thème (idées émises une par ligne, sélection des idées retenues, plan d'actions).";
 const ASSETS = ["./", "./index.html", "./css/style.css", "./js/app.js", "./sw.js", "./manifest.webmanifest", "./icon.svg"];
 const CDN = /(^|\.)(cdn\.jsdelivr\.net|unpkg\.com|tessdata\.projectnaptha\.com)$/;
 
