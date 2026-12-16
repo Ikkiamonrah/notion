@@ -695,3 +695,17 @@ main.vue-large { max-width: none; }
   #modal-reunion .ligne-boutons { flex-wrap: wrap; gap: 8px; }
   #modal-reunion .ligne-boutons button { flex: 1 1 auto !important; padding: 9px 10px; font-size: 12.5px; white-space: nowrap; }
 }
+
+/* v1.0.31 : la tuile de compteurs de la tête de la vue Aujourd'hui
+   reprend la hauteur standard des compteurs de l'application (padding
+   12px 8px, valeur 15.5px, libellé 11px) : la compression posée par la
+   v1.0.29 disparaît, le bouton d'ajout reste en tête de vue, à droite
+   de la tuile. */
+.acc-tete .stats-mini { padding: 12px 8px; }
+.acc-tete .stats-mini b { font-size: 15.5px; }
+.acc-tete .stats-mini span { font-size: 11px; margin-top: 2px; }
+
+/* v1.0.31 : colonne « En retard » du Kanban — statut automatique (une
+   tâche non soldée à la date d'échéance planifiée s'y affiche), teinte
+   rouge des retards de l'application. */
+.kanban-colonne[data-statut="retard"] { --col: #e5484d; --colbg: rgba(229, 72, 77, 0.07); }

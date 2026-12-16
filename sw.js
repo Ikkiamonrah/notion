@@ -1,5 +1,5 @@
-const CACHE = "notion-1.0.30";
-const NOTES = "Comptes rendus : sur smartphone en portrait, les boutons de la fenêtre s'enchaînent sur deux rangées compactes, libellés entiers.";
+const CACHE = "notion-1.0.31";
+const NOTES = "Kanban : colonne « En retard » automatique (une tâche non soldée à l'échéance planifiée s'y affiche) ; Aujourd'hui : la tuile de compteurs reprend sa hauteur standard.";
 const ASSETS = ["./", "./index.html", "./css/style.css", "./js/app.js", "./sw.js", "./manifest.webmanifest", "./icon.svg"];
 const CDN = /(^|\.)(cdn\.jsdelivr\.net|unpkg\.com|tessdata\.projectnaptha\.com)$/;
 
