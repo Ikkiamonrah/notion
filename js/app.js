@@ -96,6 +96,13 @@
    « Fait » est archivée : elle rejoint l'Archive (date du jour),
    quitte les vues actives et s'y rouvre par « Rouvrir » ; les actions
    soldées d'avant le chantier sont rattrapées au chargement. */
+/* v1.0.45 : outils CI : en mode paysage, les fenêtres des huit outils
+   (5 pourquoi, SWOT, Gemba Walk, 6M, brainstorming, QQOQCP, audit
+   5S, QR/QC) occupent la largeur de la page lors de la création ou
+   de l'édition d'un formulaire, à la manière de la fenêtre d'une
+   réunion depuis la v1.0.26 (règle css posée en fin de feuille de
+   style, les largeurs antérieures surchargées par position) ; aucun
+   comportement modifié. */
 /* v1.0.44 : outils CI : septième et huitième outils, l'« audit 5S »
    (diagnostic d'une zone par les cinq piliers — trier, ranger,
    nettoyer, standardiser, pérenniser — : statut et constat par
@@ -262,7 +269,7 @@
    active et à faire avec l'échéance décalée de la période, ses
    sous-tâches rendues à faire et la récurrence propagée. */
 const APP = "Notion";
-const APPV = "1.0.44";
+const APPV = "1.0.45";
 const DATA_KEY = "notion-v1";
 const THEME_KEY = "notion-theme";
 const GH_KEY = "notion-gh";
