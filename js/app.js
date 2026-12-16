@@ -96,6 +96,12 @@
    « Fait » est archivée : elle rejoint l'Archive (date du jour),
    quitte les vues actives et s'y rouvre par « Rouvrir » ; les actions
    soldées d'avant le chantier sont rattrapées au chargement. */
+/* v1.0.47 : réunions : le bouton « Créer une action » de la fenêtre du
+   compte rendu ouvre la fenêtre de création d'action des vues
+   Aujourd'hui et Actions PAR-DESSUS la fenêtre ouverte : le
+   préremplissage lit les champs en cours (décisions, site, date,
+   titre), y compris non enregistrés ; la fenêtre de réunion reste
+   ouverte dessous, Échap referme d'abord l'action. */
 /* v1.0.46 : bandeau : l'entrée « Outils CI » remonte entre le Masterplan
    et l'Archive dans le menu de navigation (le tableau VUES suit le
    nouvel ordre ; aucune autre modification). */
@@ -272,7 +278,7 @@
    active et à faire avec l'échéance décalée de la période, ses
    sous-tâches rendues à faire et la récurrence propagée. */
 const APP = "Notion";
-const APPV = "1.0.46";
+const APPV = "1.0.47";
 const DATA_KEY = "notion-v1";
 const THEME_KEY = "notion-theme";
 const GH_KEY = "notion-gh";
@@ -2104,6 +2110,24 @@ function actionDepuisReunion(id) {
   $("f-a-notes").value = "Issue du compte rendu du " + fmtDate(r.date) + (r.titre ? " (« " + r.titre + " »)" : "") + (lignes.length > 1 ? "\n" + lignes.slice(1).join("\n") : "");
   toast("Action préremplie depuis la décision : complétez puis enregistrez.");
 }
+/* v1.0.47 : création d'action depuis la fenêtre du compte rendu OUVERTE
+   (saisie ou modification) : contrairement à actionDepuisReunion, qui
+   lit la réunion enregistrée, le préremplissage lit ici les champs EN
+   COURS, non enregistrés compris ; ouvrirAction ouvre la fenêtre
+   standard des vues Aujourd'hui et Actions, posée au-dessus de la
+   fenêtre de réunion par le bloc css v1.0.47, la saisie du compte
+   rendu reste dessous, intacte. */
+function actionDepuisFenetreReunion() {
+  const lignes = val("f-r-decisions").split("\n").map(l => l.trim()).filter(Boolean);
+  if (!lignes.length) { toast("Le compte rendu ne porte aucune décision : consignez la décision puis créez l'action."); return; }
+  ouvrirAction(null);
+  $("f-a-titre").value = lignes[0].slice(0, 120);
+  $("f-a-site").value = val("f-r-site").trim();
+  const date = val("f-r-date") || todayISO();
+  const titre = val("f-r-titre").trim();
+  $("f-a-notes").value = "Issue du compte rendu du " + fmtDate(date) + (titre ? " (\u00ab " + titre + " \u00bb)" : "") + (lignes.length > 1 ? "\n" + lignes.slice(1).join("\n") : "");
+  toast("Action préremplie depuis la décision : complétez puis enregistrez.");
+}
 
 /* ---------- Fenêtres Indicateur ---------- */
 
@@ -3198,9 +3222,10 @@ function brancherEvenements() {
   $("f-r-annuler").onclick = fermerReunion;
   $("f-r-supprimer").onclick = () => { const id = reunionId; fermerReunion(); supprimerReunion(id); };
   /* v1.0.24 : retranscription IA du compte rendu et création d'action
-     depuis la fenêtre de réunion. */
+     depuis la fenêtre de réunion ; depuis la v1.0.47, le bouton lit les
+     champs en cours et ouvre la fenêtre d'action par-dessus. */
   $("f-r-retranscrire").onclick = retranscrireReunion;
-  $("f-r-action").onclick = () => actionDepuisReunion(reunionId);
+  $("f-r-action").onclick = actionDepuisFenetreReunion;
   $("f-k-enregistrer").onclick = enregistrerKpi;
   $("f-k-annuler").onclick = fermerKpi;
   $("f-k-supprimer").onclick = () => { const id = kpiId; fermerKpi(); supprimerKpi(id); };
