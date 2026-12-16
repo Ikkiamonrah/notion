@@ -1084,3 +1084,12 @@ input[type="text"], input[type="password"], input[type="date"], input[type="time
    ou suppression). */
 .mp-table tbody tr[data-mp] { cursor: pointer; }
 .mp-table tbody tr[data-mp]:hover td { background: rgba(139, 92, 246, .08); }
+/* v1.0.49 : maître plan — largeur STRICTEMENT identique pour toutes les
+   colonnes de semaines : 32 px en plancher ET en plafond sur les
+   en-têtes et les cases, aucune colonne de semaine ne peut s'élargir
+   (texte gras de la semaine courante, étirement du tableau en pleine
+   largeur) ; l'étiquette d'un mois isolé (une seule semaine, sans
+   année depuis la v1.0.49) est resserrée pour tenir dans cette
+   largeur standard. */
+.mp-table th.mp-semaine, .mp-table td.mp-cellule { width: 32px; min-width: 32px; max-width: 32px; }
+.mp-table th.mp-mois[colspan="1"] { padding-left: 1px; padding-right: 1px; }
