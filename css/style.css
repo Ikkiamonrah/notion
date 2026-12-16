@@ -778,3 +778,19 @@ main.vue-large { max-width: none; }
   #act-liste .carte.cliquable .actions-ligne .btn-sec { padding: 5px 9px; font-size: 11.5px; }
   #act-liste .carte.cliquable .actions-ligne select { height: 28px; padding: 4px 6px; font-size: 11.5px; }
 }
+
+/* v1.0.35 : vue Actions — les boutons de chaque fiche se placent à
+   droite du contenu pour réduire la hauteur des fiches : le partage
+   portrait corps à gauche / boutons à droite (v1.0.24) devient la
+   règle à toutes les largeurs pour la SEULE liste de la vue Actions
+   (#act-liste) : le corps prend la place restante, la ligne d'actions
+   se blottit contre le bord droit et s'enroule d'elle-même si la
+   place manque (flex-wrap de la règle de base). En portrait étroit
+   ≤620px, le repli historique deux colonnes compactes reste la règle
+   (media : complément exact du bloc portrait existant), et les fiches
+   des autres vues gardent le standard empilé. */
+@media (orientation: landscape), (min-width: 621px) {
+  #act-liste .carte.cliquable { display: flex; align-items: flex-start; gap: 10px; }
+  #act-liste .carte.cliquable .carte-corps { flex: 1 1 auto; min-width: 0; }
+  #act-liste .carte.cliquable .actions-ligne { flex: 0 0 auto; margin: 0; justify-content: flex-end; align-items: flex-start; }
+}

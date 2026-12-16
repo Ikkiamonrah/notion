@@ -1,5 +1,5 @@
-const CACHE = "notion-1.0.34";
-const NOTES = "Actions : fiches de tâches compressées en hauteur (padding, marges et libellés resserrés, ligne d'actions compacte) pour afficher plus de tâches à l'écran.";
+const CACHE = "notion-1.0.35";
+const NOTES = "Actions : boutons de chaque fiche placés à droite du contenu (corps à gauche, actions à droite) pour réduire la hauteur des fiches et afficher plus de tâches à l'écran.";
 const ASSETS = ["./", "./index.html", "./css/style.css", "./js/app.js", "./sw.js", "./manifest.webmanifest", "./icon.svg"];
 const CDN = /(^|\.)(cdn\.jsdelivr\.net|unpkg\.com|tessdata\.projectnaptha\.com)$/;
 
