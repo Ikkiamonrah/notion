@@ -1,5 +1,5 @@
-const CACHE = "notion-1.0.49";
-const NOTES = "Masterplan : toutes les colonnes de semaines du calendrier ont exactement la même largeur ; un mois ne couvrant qu'une seule semaine porte une étiquette raccourcie.";
+const CACHE = "notion-1.0.50";
+const NOTES = "KPI : une ligne par indicateur et une tuile par mesure ; un appui sur une tuile ouvre la mesure pour édition.";
 const ASSETS = ["./", "./index.html", "./css/style.css", "./js/app.js", "./sw.js", "./manifest.webmanifest", "./icon.svg"];
 const CDN = /(^|\.)(cdn\.jsdelivr\.net|unpkg\.com|tessdata\.projectnaptha\.com)$/;
 
