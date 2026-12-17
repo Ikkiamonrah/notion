@@ -278,7 +278,7 @@
    active et à faire avec l'échéance décalée de la période, ses
    sous-tâches rendues à faire et la récurrence propagée. */
 const APP = "Notion";
-const APPV = "1.0.51";
+const APPV = "1.0.52";
 const DATA_KEY = "notion-v1";
 const THEME_KEY = "notion-theme";
 const GH_KEY = "notion-gh";
@@ -1628,8 +1628,13 @@ function renduReunions() {
    à la date du jour, valeur à saisir ; les champs de l'indicateur
    (nom, unité, objectif, sens) restent modifiables dans la même
    fenêtre, et l'édition d'une mesure existante passe par sa tuile. */
+/* v1.0.52 : deux flèches en tête de la rangée d'actions font MONTER
+   ou DESCENDRE une famille d'indicateurs d'un rang : l'ordre du
+   tableau state.kpis est l'ordre d'affichage, la flèche vers le haut
+   est désactivée sur la première famille, la flèche vers le bas sur la
+   dernière, et l'échange est enregistré à chaque déplacement. */
 function renduKpis() {
-  $("kpi-liste").innerHTML = state.kpis.length ? state.kpis.map(k => {
+  $("kpi-liste").innerHTML = state.kpis.length ? state.kpis.map((k, idx) => {
     const pts = k.valeurs.slice().sort((a, b) => (a.date < b.date ? -1 : a.date > b.date ? 1 : 0));
     let h = '<div class="kpi-ligne">';
     h += '<div class="kpi-entete"><div><b class="titre">' + esc(k.nom) + "</b>";
@@ -1638,7 +1643,9 @@ function renduKpis() {
       h += '<div class="ech">Objectif : ' + esc(fmtNombre(k.objectif)) + " " + esc(k.unite || "") + " · " + (k.sens === "bas" ? "plus bas est mieux" : "plus haut est mieux") + "</div>";
     } else h += '<div class="ech">sans objectif</div>';
     h += '</div><div class="actions-ligne">';
-    h += '<button class="btn-sec" data-op="valeur" data-id="' + esc(k.id) + '">Ajouter valeur</button>';
+    h += '<button class="btn-sec" data-op="monter" data-id="' + esc(k.id) + '" title="Monter l\'indicateur" aria-label="Monter l\'indicateur"' + (idx === 0 ? " disabled" : "") + '>▲</button>';
+    h += ' <button class="btn-sec" data-op="descendre" data-id="' + esc(k.id) + '" title="Descendre l\'indicateur" aria-label="Descendre l\'indicateur"' + (idx === state.kpis.length - 1 ? " disabled" : "") + '>▼</button>';
+    h += ' <button class="btn-sec" data-op="valeur" data-id="' + esc(k.id) + '">Ajouter valeur</button>';
     h += ' <button class="btn-sec" data-op="suppr" data-id="' + esc(k.id) + '">Supprimer</button>';
     h += "</div></div>";
     if (!pts.length) {
@@ -2203,6 +2210,21 @@ async function supprimerKpi(id) {
   sauvegarder();
   renduComplet();
   toast("Indicateur supprimé.");
+}
+/* v1.0.52 : fait monter (sens = -1) ou descendre (sens = 1) une
+   famille d'indicateurs d'un rang : l'ordre du tableau state.kpis est
+   l'ordre d'affichage, l'échange est enregistré et la vue
+   Indicateurs est seule à être rafraîchie ; les bornes sont ignorées
+   silencieusement (les flèches y sont de toute façon désactivées). */
+function deplacerKpi(id, sens) {
+  const i = state.kpis.findIndex(k => k.id === id);
+  const j = i + sens;
+  if (i === -1 || j < 0 || j >= state.kpis.length) return;
+  const echange = state.kpis[i];
+  state.kpis[i] = state.kpis[j];
+  state.kpis[j] = echange;
+  sauvegarder();
+  renduKpis();
 }
 
 /* ---------- Fenêtre Masterplan (v1.0.16) ---------- */
@@ -3222,11 +3244,15 @@ function brancherEvenements() {
   /* v1.0.50 : la tuile d'une mesure (data-op="mesure") ouvre la
      fenêtre de l'indicateur avec cette mesure préremplie.
      v1.0.51 : le bouton « Ajouter valeur » (data-op="valeur") ouvre
-     la fenêtre préremplie à la date du jour, valeur vide. */
+     la fenêtre préremplie à la date du jour, valeur vide.
+     v1.0.52 : les flèches (data-op="monter" / "descendre") échangent
+     la famille d'indicateurs avec sa voisine, l'ordre est enregistré. */
   $("kpi-liste").addEventListener("click", async e => {
     const b = boutonListe(e);
     if (!b) return;
-    if (b.dataset.op === "valeur") ouvrirKpi(b.dataset.id);
+    if (b.dataset.op === "monter") deplacerKpi(b.dataset.id, -1);
+    else if (b.dataset.op === "descendre") deplacerKpi(b.dataset.id, 1);
+    else if (b.dataset.op === "valeur") ouvrirKpi(b.dataset.id);
     else if (b.dataset.op === "suppr") supprimerKpi(b.dataset.id);
     else if (b.dataset.op === "mesure") ouvrirKpi(b.dataset.id, b.dataset.date);
   });
