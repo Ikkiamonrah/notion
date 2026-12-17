@@ -278,7 +278,7 @@
    active et à faire avec l'échéance décalée de la période, ses
    sous-tâches rendues à faire et la récurrence propagée. */
 const APP = "Notion";
-const APPV = "1.0.50";
+const APPV = "1.0.51";
 const DATA_KEY = "notion-v1";
 const THEME_KEY = "notion-theme";
 const GH_KEY = "notion-gh";
@@ -1623,6 +1623,11 @@ function renduReunions() {
    (date et valeur), prête à être corrigée. La scorecard « une tuile par
    indicateur » (v1.0.11) et les fiches détaillées disparaissent : la
    dernière tuile de chaque ligne porte la même information. */
+/* v1.0.51 : le bouton « Modifier » de chaque ligne devient
+   « Ajouter valeur » : il ouvre la fenêtre de l'indicateur préremplie
+   à la date du jour, valeur à saisir ; les champs de l'indicateur
+   (nom, unité, objectif, sens) restent modifiables dans la même
+   fenêtre, et l'édition d'une mesure existante passe par sa tuile. */
 function renduKpis() {
   $("kpi-liste").innerHTML = state.kpis.length ? state.kpis.map(k => {
     const pts = k.valeurs.slice().sort((a, b) => (a.date < b.date ? -1 : a.date > b.date ? 1 : 0));
@@ -1633,11 +1638,11 @@ function renduKpis() {
       h += '<div class="ech">Objectif : ' + esc(fmtNombre(k.objectif)) + " " + esc(k.unite || "") + " · " + (k.sens === "bas" ? "plus bas est mieux" : "plus haut est mieux") + "</div>";
     } else h += '<div class="ech">sans objectif</div>';
     h += '</div><div class="actions-ligne">';
-    h += '<button class="btn-sec" data-op="edit" data-id="' + esc(k.id) + '">Modifier</button>';
+    h += '<button class="btn-sec" data-op="valeur" data-id="' + esc(k.id) + '">Ajouter valeur</button>';
     h += ' <button class="btn-sec" data-op="suppr" data-id="' + esc(k.id) + '">Supprimer</button>';
     h += "</div></div>";
     if (!pts.length) {
-      h += '<div class="ech kpi-aucune">Aucune mesure : ouvrez Modifier pour saisir le premier point.</div>';
+      h += '<div class="ech kpi-aucune">Aucune mesure : appuyez sur Ajouter valeur pour saisir le premier point.</div>';
     } else {
       h += '<div class="kpi-mesures">';
       pts.forEach((p, i) => {
@@ -2137,11 +2142,14 @@ let kpiMesureOrig = null; /* v1.0.50 : date du point en édition (tuile cliquée
 
 /* v1.0.50 : dateMesure (facultatif) ouvre la fenêtre sur une MESURE
    EXISTANTE : date et valeur préremplies, l'enregistrement remplace
-   ce point, y compris si sa date a été corrigée. */
+   ce point, y compris si sa date a été corrigée.
+   v1.0.51 : le titre suit l'origine de l'ouverture : « Ajouter une
+   valeur » depuis le bouton de la ligne (date du jour, valeur vide),
+   « Modifier l'indicateur » depuis la tuile d'une mesure. */
 function ouvrirKpi(id, dateMesure) {
   kpiId = id || null;
   const k = id ? state.kpis.find(x => x.id === id) : null;
-  $("f-k-titre-fen").textContent = k ? "Modifier l'indicateur" : "Nouvel indicateur";
+  $("f-k-titre-fen").textContent = !k ? "Nouvel indicateur" : dateMesure ? "Modifier l'indicateur" : "Ajouter une valeur";
   $("f-k-nom").value = k ? k.nom || "" : "";
   $("f-k-unite").value = k ? k.unite || "" : "";
   $("f-k-objectif").value = k && k.objectif !== null && k.objectif !== undefined ? String(k.objectif) : "";
@@ -3212,11 +3220,13 @@ function brancherEvenements() {
     else if (b.dataset.op === "suppr") supprimerReunion(b.dataset.id);
   });
   /* v1.0.50 : la tuile d'une mesure (data-op="mesure") ouvre la
-     fenêtre de l'indicateur avec cette mesure préremplie. */
+     fenêtre de l'indicateur avec cette mesure préremplie.
+     v1.0.51 : le bouton « Ajouter valeur » (data-op="valeur") ouvre
+     la fenêtre préremplie à la date du jour, valeur vide. */
   $("kpi-liste").addEventListener("click", async e => {
     const b = boutonListe(e);
     if (!b) return;
-    if (b.dataset.op === "edit") ouvrirKpi(b.dataset.id);
+    if (b.dataset.op === "valeur") ouvrirKpi(b.dataset.id);
     else if (b.dataset.op === "suppr") supprimerKpi(b.dataset.id);
     else if (b.dataset.op === "mesure") ouvrirKpi(b.dataset.id, b.dataset.date);
   });
