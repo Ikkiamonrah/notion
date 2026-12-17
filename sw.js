@@ -1,5 +1,5 @@
-const CACHE = "notion-1.0.50";
-const NOTES = "KPI : une ligne par indicateur et une tuile par mesure ; un appui sur une tuile ouvre la mesure pour édition.";
+const CACHE = "notion-1.0.51";
+const NOTES = "KPI : le bouton Modifier devient Ajouter valeur sur la ligne de chaque indicateur ; la fenêtre s'ouvre préremplie à la date du jour.";
 const ASSETS = ["./", "./index.html", "./css/style.css", "./js/app.js", "./sw.js", "./manifest.webmanifest", "./icon.svg"];
 const CDN = /(^|\.)(cdn\.jsdelivr\.net|unpkg\.com|tessdata\.projectnaptha\.com)$/;
 

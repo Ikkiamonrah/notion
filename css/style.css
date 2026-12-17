@@ -1070,10 +1070,11 @@ input[type="text"], input[type="password"], input[type="date"], input[type="time
 .mp-table th.mp-mois[colspan="1"] { padding-left: 1px; padding-right: 1px; }
 /* v1.0.50 : vue Indicateurs — UNE LIGNE par indicateur, UNE TUILE PAR
    MESURE (mesure mensuelle) : la ligne porte le nom, l'unité et
-   l'objectif avec ses boutons Modifier et Supprimer ; les tuiles de
-   mesures se suivent dans l'ordre chronologique (date, valeur, écart à
-   la mesure précédente, statut objectif) ; un appui sur une tuile
-   ouvre la fenêtre de l'indicateur avec la mesure préremplie. */
+   l'objectif avec ses boutons Ajouter valeur (v1.0.51) et Supprimer ;
+   les tuiles de mesures se suivent dans l'ordre chronologique (date,
+   valeur, écart à la mesure précédente, statut objectif) ; un appui
+   sur une tuile ouvre la fenêtre de l'indicateur avec la mesure
+   préremplie. */
 .kpi-ligne { background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 12px 14px; margin: 0 0 10px; }
 .kpi-entete { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; flex-wrap: wrap; margin: 0 0 8px; }
 .kpi-mesures { display: flex; flex-wrap: wrap; gap: 8px; }
