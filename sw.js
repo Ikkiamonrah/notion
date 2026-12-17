@@ -1,5 +1,5 @@
-const CACHE = "notion-1.0.52";
-const NOTES = "KPI : des flèches font monter ou descendre une famille d'indicateurs d'un rang ; l'ordre est enregistré.";
+const CACHE = "notion-1.0.53";
+const NOTES = "KPI : chaque tuile de mesure est verte quand l'objectif est atteint, rouge quand il ne l'est pas.";
 const ASSETS = ["./", "./index.html", "./css/style.css", "./js/app.js", "./sw.js", "./manifest.webmanifest", "./icon.svg"];
 const CDN = /(^|\.)(cdn\.jsdelivr\.net|unpkg\.com|tessdata\.projectnaptha\.com)$/;
 

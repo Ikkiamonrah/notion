@@ -1099,3 +1099,12 @@ input[type="text"], input[type="password"], input[type="date"], input[type="time
    désactivée sur la première famille, la flèche vers le bas sur la
    dernière ; un bouton désactivé se distingue par son opacité. */
 .kpi-entete .actions-ligne button:disabled { opacity: .4; cursor: default; }
+/* v1.0.53 : vue Indicateurs — coloration des tuiles de mesures selon
+   l'objectif : bordure et fond verts quand la mesure atteint
+   l'objectif, rouges quand elle ne l'atteint pas ; la tuile s'assombrit
+   légèrement au survol pour garder un retour d'appui, et une tuile
+   d'indicateur sans objectif reste neutre. */
+.kpi-tuile.atteint { border-color: #22c55e; background: rgba(34, 197, 94, .08); }
+.kpi-tuile.manque { border-color: #e5484d; background: rgba(229, 72, 77, .08); }
+.kpi-tuile.atteint:hover { border-color: #22c55e; background: rgba(34, 197, 94, .15); }
+.kpi-tuile.manque:hover { border-color: #e5484d; background: rgba(229, 72, 77, .15); }
