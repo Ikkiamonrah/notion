@@ -1108,3 +1108,19 @@ input[type="text"], input[type="password"], input[type="date"], input[type="time
 .kpi-tuile.manque { border-color: #e5484d; background: rgba(229, 72, 77, .08); }
 .kpi-tuile.atteint:hover { border-color: #22c55e; background: rgba(34, 197, 94, .15); }
 .kpi-tuile.manque:hover { border-color: #e5484d; background: rgba(229, 72, 77, .15); }
+/* v1.0.54 : vue Gantt — compression en hauteur pour maximiser le
+   nombre d'actions visibles : marges internes des lignes réduites
+   (9 px → 3 px), en-tête resserré (écart 2 px, écartement 6 px,
+   titre 13 px, dates 11 px), piste abaissée à 14 px et barres à
+   10 px (rayon 5 px, point 10 px), trait du jour raccourci ; la
+   structure du rendu (en-tête puis piste par ligne) est inchangée,
+   les blocs antérieurs ne sont pas retouchés. */
+.gantt-semaines { margin-bottom: 3px; }
+.gantt-ligne { padding: 3px 6px; }
+.gantt-entete { margin-bottom: 2px; gap: 6px; }
+.gantt-texte { font-size: 13px; }
+.gantt-dates { font-size: 11px; }
+.gantt-piste { height: 14px; }
+.gantt-piste::after { top: -3px; bottom: -3px; }
+.gantt-barre { top: 2px; height: 10px; border-radius: 5px; }
+.gantt-barre.gantt-point { width: 10px; margin-left: -5px; }

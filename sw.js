@@ -1,5 +1,5 @@
-const CACHE = "notion-1.0.53";
-const NOTES = "KPI : chaque tuile de mesure est verte quand l'objectif est atteint, rouge quand il ne l'est pas.";
+const CACHE = "notion-1.0.54";
+const NOTES = "Gantt : vue comprimée en hauteur pour maximiser le nombre d'actions visibles.";
 const ASSETS = ["./", "./index.html", "./css/style.css", "./js/app.js", "./sw.js", "./manifest.webmanifest", "./icon.svg"];
 const CDN = /(^|\.)(cdn\.jsdelivr\.net|unpkg\.com|tessdata\.projectnaptha\.com)$/;
 
