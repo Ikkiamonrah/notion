@@ -278,7 +278,7 @@
    active et à faire avec l'échéance décalée de la période, ses
    sous-tâches rendues à faire et la récurrence propagée. */
 const APP = "Notion";
-const APPV = "1.0.49";
+const APPV = "1.0.50";
 const DATA_KEY = "notion-v1";
 const THEME_KEY = "notion-theme";
 const GH_KEY = "notion-gh";
@@ -1616,59 +1616,49 @@ function renduReunions() {
 
 /* ---------- Rendu : vue Indicateurs ---------- */
 
-/* v1.0.11 : scorecard en tête de vue : une tuile par indicateur. */
-function renduScorecard() {
-  $("kpi-scorecard").innerHTML = state.kpis.map(k => {
-    const pts = k.valeurs.slice().sort((a, b) => (a.date < b.date ? -1 : a.date > b.date ? 1 : 0));
-    const der = pts[pts.length - 1];
-    const prec = pts[pts.length - 2];
-    let h = '<div class="score-tile">';
-    h += '<div class="score-nom">' + esc(k.nom) + "</div>";
-    if (!der) {
-      h += '<div class="score-valeur muted">—</div>';
-      h += '<div class="score-date">aucune mesure</div>';
-    } else {
-      h += '<div class="score-valeur">' + esc(fmtNombre(der.val)) + (k.unite ? ' <span class="score-unite">' + esc(k.unite) + "</span>" : "") + "</div>";
-      if (prec) {
-        const d = Number(der.val) - Number(prec.val);
-        const bon = k.sens === "bas" ? d < 0 : d > 0;
-        h += '<div class="score-delta ' + (d === 0 ? "" : bon ? "hausse" : "baisse") + '">' + (d > 0 ? "▲ +" : d < 0 ? "▼ " : "± ") + esc(fmtNombre(d)) + (k.unite ? " " + esc(k.unite) : "") + " depuis le " + esc(fmtDate(prec.date)) + "</div>";
-      } else h += '<div class="score-delta">premier point de mesure</div>';
-      if (k.objectif !== null && k.objectif !== undefined && k.objectif !== "") {
-        const ok = k.sens === "bas" ? Number(der.val) <= Number(k.objectif) : Number(der.val) >= Number(k.objectif);
-        h += '<div class="score-objectif">Objectif : ' + esc(fmtNombre(k.objectif)) + (k.unite ? " " + esc(k.unite) : "") + " · " + (k.sens === "bas" ? "plus bas est mieux" : "plus haut est mieux") + "</div>";
-        h += '<span class="badge ' + (ok ? "ok" : "ko") + '">' + (ok ? "Objectif atteint" : "Sous l'objectif") + "</span>";
-      } else h += '<div class="score-objectif">sans objectif</div>';
-      h += '<div class="score-date">mesuré le ' + esc(fmtDate(der.date)) + "</div>";
-    }
-    return h + "</div>";
-  }).join("");
-}
-
+/* v1.0.50 : la vue Indicateurs montre UNE LIGNE par indicateur et
+   UNE TUILE PAR MESURE (mesure mensuelle) : chaque tuile porte la date,
+   la valeur, l'écart à la mesure précédente et le statut objectif ; un
+   appui ouvre la fenêtre de l'indicateur avec la mesure préremplie
+   (date et valeur), prête à être corrigée. La scorecard « une tuile par
+   indicateur » (v1.0.11) et les fiches détaillées disparaissent : la
+   dernière tuile de chaque ligne porte la même information. */
 function renduKpis() {
-  renduScorecard();
   $("kpi-liste").innerHTML = state.kpis.length ? state.kpis.map(k => {
     const pts = k.valeurs.slice().sort((a, b) => (a.date < b.date ? -1 : a.date > b.date ? 1 : 0));
-    const der = pts[pts.length - 1];
-    const prec = pts[pts.length - 2];
-    let h = '<div class="carte">';
-    h += '<div class="kpi-tete"><b class="titre">' + esc(k.nom) + "</b>";
-    if (der) h += '<span><span class="kpi-val">' + esc(fmtNombre(der.val)) + "</span> <span class='ech'>" + esc(k.unite || "") + " · " + esc(fmtDate(der.date)) + "</span></span>";
-    h += "</div>";
-    if (der && prec) {
-      const d = Number(der.val) - Number(prec.val);
-      const bon = k.sens === "bas" ? d < 0 : d > 0;
-      h += '<div class="kpi-delta ' + (d === 0 ? "" : bon ? "hausse" : "baisse") + '">' + (d > 0 ? "▲ +" : d < 0 ? "▼ " : "± ") + esc(fmtNombre(d)) + " " + esc(k.unite || "") + " depuis le " + esc(fmtDate(prec.date)) + "</div>";
-    }
-    if (k.objectif !== null && k.objectif !== undefined && k.objectif !== "" && der) {
-      const ok = k.sens === "bas" ? Number(der.val) <= Number(k.objectif) : Number(der.val) >= Number(k.objectif);
-      h += '<div style="margin-top:6px"><span class="badge ' + (ok ? "ok" : "ko") + '">' + (ok ? "Objectif atteint" : "Sous l'objectif") + "</span> <span class='ech'>Objectif : " + esc(fmtNombre(k.objectif)) + " " + esc(k.unite || "") + "</span></div>";
-    }
-    if (pts.length) h += '<div class="kpi-histo">' + pts.length + " point" + (pts.length > 1 ? "s" : "") + " de mesure, du " + esc(fmtDate(pts[0].date)) + " au " + esc(fmtDate(pts[pts.length - 1].date)) + "</div>";
-    h += '<div class="actions-ligne">';
+    let h = '<div class="kpi-ligne">';
+    h += '<div class="kpi-entete"><div><b class="titre">' + esc(k.nom) + "</b>";
+    if (k.unite) h += ' <span class="ech">' + esc(k.unite) + "</span>";
+    if (k.objectif !== null && k.objectif !== undefined && k.objectif !== "") {
+      h += '<div class="ech">Objectif : ' + esc(fmtNombre(k.objectif)) + " " + esc(k.unite || "") + " · " + (k.sens === "bas" ? "plus bas est mieux" : "plus haut est mieux") + "</div>";
+    } else h += '<div class="ech">sans objectif</div>';
+    h += '</div><div class="actions-ligne">';
     h += '<button class="btn-sec" data-op="edit" data-id="' + esc(k.id) + '">Modifier</button>';
-    h += '<button class="btn-sec" data-op="suppr" data-id="' + esc(k.id) + '">Supprimer</button>';
+    h += ' <button class="btn-sec" data-op="suppr" data-id="' + esc(k.id) + '">Supprimer</button>';
     h += "</div></div>";
+    if (!pts.length) {
+      h += '<div class="ech kpi-aucune">Aucune mesure : ouvrez Modifier pour saisir le premier point.</div>';
+    } else {
+      h += '<div class="kpi-mesures">';
+      pts.forEach((p, i) => {
+        const prec = pts[i - 1];
+        h += '<button class="kpi-tuile" data-op="mesure" data-id="' + esc(k.id) + '" data-date="' + esc(p.date) + '" title="Modifier la mesure du ' + esc(fmtDate(p.date)) + '">';
+        h += '<span class="kpi-tuile-date">' + esc(fmtDate(p.date)) + "</span>";
+        h += '<span class="kpi-tuile-val">' + esc(fmtNombre(p.val)) + "</span>";
+        if (prec) {
+          const d = Number(p.val) - Number(prec.val);
+          const bon = k.sens === "bas" ? d < 0 : d > 0;
+          h += '<span class="kpi-tuile-delta ' + (d === 0 ? "" : bon ? "hausse" : "baisse") + '">' + (d > 0 ? "▲ +" : d < 0 ? "▼ " : "± ") + esc(fmtNombre(d)) + " " + esc(k.unite || "") + "</span>";
+        } else h += '<span class="kpi-tuile-delta">première mesure</span>';
+        if (k.objectif !== null && k.objectif !== undefined && k.objectif !== "") {
+          const ok = k.sens === "bas" ? Number(p.val) <= Number(k.objectif) : Number(p.val) >= Number(k.objectif);
+          h += '<span class="kpi-tuile-objectif ' + (ok ? "ok" : "ko") + '">' + (ok ? "✓ Objectif atteint" : "✗ Sous l'objectif") + "</span>";
+        }
+        h += "</button>";
+      });
+      h += "</div>";
+    }
+    h += "</div>";
     return h;
   }).join("") : '<div class="vue-vide"><b>Aucun indicateur</b>Suivez vos indicateurs clés : saisie datée, objectif et tendance.</div>';
 }
@@ -2143,8 +2133,12 @@ function actionDepuisFenetreReunion() {
 /* ---------- Fenêtres Indicateur ---------- */
 
 let kpiId = null;
+let kpiMesureOrig = null; /* v1.0.50 : date du point en édition (tuile cliquée). */
 
-function ouvrirKpi(id) {
+/* v1.0.50 : dateMesure (facultatif) ouvre la fenêtre sur une MESURE
+   EXISTANTE : date et valeur préremplies, l'enregistrement remplace
+   ce point, y compris si sa date a été corrigée. */
+function ouvrirKpi(id, dateMesure) {
   kpiId = id || null;
   const k = id ? state.kpis.find(x => x.id === id) : null;
   $("f-k-titre-fen").textContent = k ? "Modifier l'indicateur" : "Nouvel indicateur";
@@ -2152,14 +2146,17 @@ function ouvrirKpi(id) {
   $("f-k-unite").value = k ? k.unite || "" : "";
   $("f-k-objectif").value = k && k.objectif !== null && k.objectif !== undefined ? String(k.objectif) : "";
   $("f-k-sens").value = k && k.sens === "bas" ? "bas" : "haut";
-  $("f-k-date").value = todayISO();
-  $("f-k-valeur").value = "";
+  const mesure = k && dateMesure ? k.valeurs.find(p => p.date === dateMesure) : null;
+  kpiMesureOrig = mesure ? mesure.date : null;
+  $("f-k-date").value = mesure ? mesure.date : todayISO();
+  $("f-k-valeur").value = mesure ? String(mesure.val) : "";
   $("f-k-supprimer").classList.toggle("cachee", !k);
   $("modal-kpi").classList.add("open");
 }
 function fermerKpi() {
   $("modal-kpi").classList.remove("open");
   kpiId = null;
+  kpiMesureOrig = null;
 }
 function enregistrerKpi() {
   const nom = val("f-k-nom").trim();
@@ -2178,7 +2175,9 @@ function enregistrerKpi() {
     const v = parseFloat(valTxt.replace(",", "."));
     if (!isNaN(v)) {
       const date = val("f-k-date") || todayISO();
-      k.valeurs = k.valeurs.filter(p => p.date !== date);
+      /* v1.0.50 : en édition d'une mesure (tuile cliquée), l'ancien
+         point disparaît aussi, même si sa date a été corrigée. */
+      k.valeurs = k.valeurs.filter(p => p.date !== date && (!kpiMesureOrig || p.date !== kpiMesureOrig));
       k.valeurs.push({ date: date, val: v });
       k.valeurs.sort((a, b) => (a.date < b.date ? -1 : a.date > b.date ? 1 : 0));
     }
@@ -3080,7 +3079,7 @@ function brancherEvenements() {
     if (confirmReso) { cloturerConfirm(false); return; }
     for (const id of ["modal-action", "modal-reunion", "modal-kpi", "modal-mp", "modal-ci-5p", "modal-ci-swot", "modal-ci-gw", "modal-ci-6m", "modal-ci-bs", "modal-ci-qq", "modal-ci-a5s", "modal-ci-qr"]) {
       const m = $(id);
-      if (m.classList.contains("open")) { if (id === "modal-action") actionId = null; if (id === "modal-reunion") reunionId = null; if (id === "modal-kpi") kpiId = null; if (id === "modal-mp") mpId = null; m.classList.remove("open"); return; }
+      if (m.classList.contains("open")) { if (id === "modal-action") actionId = null; if (id === "modal-reunion") reunionId = null; if (id === "modal-kpi") { kpiId = null; kpiMesureOrig = null; } if (id === "modal-mp") mpId = null; m.classList.remove("open"); return; }
     }
     if ($("modal-reglages").classList.contains("open")) fermerReglages();
   });
@@ -3212,11 +3211,14 @@ function brancherEvenements() {
     else if (b.dataset.op === "edit") ouvrirReunion(b.dataset.id);
     else if (b.dataset.op === "suppr") supprimerReunion(b.dataset.id);
   });
+  /* v1.0.50 : la tuile d'une mesure (data-op="mesure") ouvre la
+     fenêtre de l'indicateur avec cette mesure préremplie. */
   $("kpi-liste").addEventListener("click", async e => {
     const b = boutonListe(e);
     if (!b) return;
     if (b.dataset.op === "edit") ouvrirKpi(b.dataset.id);
     else if (b.dataset.op === "suppr") supprimerKpi(b.dataset.id);
+    else if (b.dataset.op === "mesure") ouvrirKpi(b.dataset.id, b.dataset.date);
   });
   /* v1.0.48 : la ligne du projet est cliquable (la colonne Actions a
      disparu) : un appui ouvre la fenêtre du projet, où le modifier ou
