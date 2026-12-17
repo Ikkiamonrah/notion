@@ -1094,3 +1094,8 @@ input[type="text"], input[type="password"], input[type="date"], input[type="time
 .kpi-tuile-objectif.ok { color: #22c55e; }
 .kpi-tuile-objectif.ko { color: #e5484d; }
 .kpi-aucune { margin: 2px 0 4px; }
+/* v1.0.52 : vue Indicateurs — flèches de montée et de descente en tête
+   de la rangée d'actions de chaque ligne : la flèche vers le haut est
+   désactivée sur la première famille, la flèche vers le bas sur la
+   dernière ; un bouton désactivé se distingue par son opacité. */
+.kpi-entete .actions-ligne button:disabled { opacity: .4; cursor: default; }
