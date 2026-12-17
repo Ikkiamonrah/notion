@@ -278,7 +278,7 @@
    active et à faire avec l'échéance décalée de la période, ses
    sous-tâches rendues à faire et la récurrence propagée. */
 const APP = "Notion";
-const APPV = "1.0.53";
+const APPV = "1.0.54";
 const DATA_KEY = "notion-v1";
 const THEME_KEY = "notion-theme";
 const GH_KEY = "notion-gh";
@@ -1275,6 +1275,12 @@ function debutEffectif(a) {
    si elle est sans échéance ; trait vertical à la date du jour. Le
    titre et les dates de chaque action sont affichés en clair au-dessus
    de sa barre ; un appui sur une ligne ouvre la fenêtre d'édition. */
+/* v1.0.54 : la vue se COMPRESSE en hauteur (règles v1.0.54 en fin de
+   style.css) pour maximiser le nombre d'actions visibles : marges
+   internes des lignes réduites, en-tête resserré, piste et barres
+   abaissées, libellés de dates ramenés à 11 px ; le rendu du script
+   est INCHANGÉ (structure en-tête puis piste, largeurs et couleurs
+   identiques). */
 function rendreGantt() {
   const cont = $("gantt");
   /* v1.0.9 : les actions archivées ne se tracent pas sur le Gantt. */
