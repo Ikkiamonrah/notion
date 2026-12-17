@@ -278,7 +278,7 @@
    active et à faire avec l'échéance décalée de la période, ses
    sous-tâches rendues à faire et la récurrence propagée. */
 const APP = "Notion";
-const APPV = "1.0.52";
+const APPV = "1.0.53";
 const DATA_KEY = "notion-v1";
 const THEME_KEY = "notion-theme";
 const GH_KEY = "notion-gh";
@@ -1633,6 +1633,12 @@ function renduReunions() {
    tableau state.kpis est l'ordre d'affichage, la flèche vers le haut
    est désactivée sur la première famille, la flèche vers le bas sur la
    dernière, et l'échange est enregistré à chaque déplacement. */
+/* v1.0.53 : chaque TUILE DE MESURE est COLORÉE selon l'objectif :
+   bordure et fond verts quand la mesure atteint l'objectif (classe
+   atteint), rouges quand elle ne l'atteint pas (classe manque) ; sans
+   objectif la tuile reste neutre. Le statut d'une mesure suit le sens
+   déclaré de l'indicateur (plus bas est mieux ou plus haut est mieux),
+   exactement comme le badge de statut existant. */
 function renduKpis() {
   $("kpi-liste").innerHTML = state.kpis.length ? state.kpis.map((k, idx) => {
     const pts = k.valeurs.slice().sort((a, b) => (a.date < b.date ? -1 : a.date > b.date ? 1 : 0));
@@ -1654,7 +1660,13 @@ function renduKpis() {
       h += '<div class="kpi-mesures">';
       pts.forEach((p, i) => {
         const prec = pts[i - 1];
-        h += '<button class="kpi-tuile" data-op="mesure" data-id="' + esc(k.id) + '" data-date="' + esc(p.date) + '" title="Modifier la mesure du ' + esc(fmtDate(p.date)) + '">';
+        /* v1.0.53 : le statut objectif est calculé AVANT la tuile pour
+           colorer sa bordure et son fond (atteint = vert, manque =
+           rouge) ; une indicateur sans objectif garde une tuile
+           neutre. */
+        const aObj = k.objectif !== null && k.objectif !== undefined && k.objectif !== "";
+        const ok = aObj ? (k.sens === "bas" ? Number(p.val) <= Number(k.objectif) : Number(p.val) >= Number(k.objectif)) : null;
+        h += '<button class="kpi-tuile' + (aObj ? (ok ? " atteint" : " manque") : "") + '" data-op="mesure" data-id="' + esc(k.id) + '" data-date="' + esc(p.date) + '" title="Modifier la mesure du ' + esc(fmtDate(p.date)) + '">';
         h += '<span class="kpi-tuile-date">' + esc(fmtDate(p.date)) + "</span>";
         h += '<span class="kpi-tuile-val">' + esc(fmtNombre(p.val)) + "</span>";
         if (prec) {
@@ -1662,8 +1674,7 @@ function renduKpis() {
           const bon = k.sens === "bas" ? d < 0 : d > 0;
           h += '<span class="kpi-tuile-delta ' + (d === 0 ? "" : bon ? "hausse" : "baisse") + '">' + (d > 0 ? "▲ +" : d < 0 ? "▼ " : "± ") + esc(fmtNombre(d)) + " " + esc(k.unite || "") + "</span>";
         } else h += '<span class="kpi-tuile-delta">première mesure</span>';
-        if (k.objectif !== null && k.objectif !== undefined && k.objectif !== "") {
-          const ok = k.sens === "bas" ? Number(p.val) <= Number(k.objectif) : Number(p.val) >= Number(k.objectif);
+        if (aObj) {
           h += '<span class="kpi-tuile-objectif ' + (ok ? "ok" : "ko") + '">' + (ok ? "✓ Objectif atteint" : "✗ Sous l'objectif") + "</span>";
         }
         h += "</button>";
