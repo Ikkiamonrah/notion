@@ -1143,3 +1143,12 @@ input[type="text"], input[type="password"], input[type="date"], input[type="time
 .pareto-pct { min-width: 42px; text-align: right; }
 .pareto-cumul { min-width: 52px; text-align: right; }
 .pareto-total { margin-top: 6px; font-size: 11px; color: var(--muted); }
+
+/* v1.0.56 : outil CI « feuille A3 » — la fenêtre rejoint les fenêtres
+   des outils CI en pleine largeur en paysage ; la fenêtre du Pareto,
+   restée hors de la liste de la v1.0.45 lors de sa publication, y
+   rejoint aussi ; les blocs antérieurs ne sont pas retouchés. */
+@media (orientation: landscape) {
+  #modal-ci-pareto .modale-contenu,
+  #modal-ci-a3 .modale-contenu { width: 96%; }
+}

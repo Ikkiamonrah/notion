@@ -217,6 +217,14 @@
           <span class="ci-tuile-icone"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="6" y1="20" x2="6" y2="4"/><line x1="12" y1="20" x2="12" y2="9"/><line x1="18" y1="20" x2="18" y2="14"/></svg></span>
           <span class="ci-tuile-texte"><b>Pareto</b><span>Classement des causes d'un problème : une ligne par cause « libellé ; quantité », barres, part et cumul en pourcentages, classe A des causes vitales.</span></span>
         </button>
+        <!-- v1.0.56 : dixième outil CI, la « feuille A3 » (résolution de
+             problème en une page : contexte et justification, problème
+             constaté, analyse des causes, objectif, plan d'actions,
+             suivi et leçons retenues). -->
+        <button class="ci-tuile" id="ci-a3">
+          <span class="ci-tuile-icone"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="8" y1="13" x2="16" y2="13"/><line x1="8" y1="17" x2="16" y2="17"/></svg></span>
+          <span class="ci-tuile-texte"><b>Feuille A3</b><span>Résolution de problème en une page : contexte, problème, analyse des causes, objectif, plan d'actions, suivi et leçons retenues.</span></span>
+        </button>
       </div>
     </section>
 
@@ -1028,6 +1036,59 @@
         <button id="f-pa-fermer" class="btn-sec" style="flex:1">Fermer</button>
       </div>
       <div id="pa-trames"></div>
+    </div>
+  </div>
+
+  <!-- Fenêtre A3 (v1.0.56, dixième outil CI : résolution de problème
+       en une page — titre du sujet, contexte et justification,
+       problème constaté, analyse des causes une par ligne, objectif,
+       plan d'actions, suivi et leçons retenues). -->
+  <div class="modale" id="modal-ci-a3" role="dialog" aria-modal="true" aria-labelledby="f-a3-titre-fen">
+    <div class="modale-contenu">
+      <h3 id="f-a3-titre-fen">Feuille A3</h3>
+      <div class="grille-form">
+        <div class="plein">
+          <label for="f-a3-theme">1. Titre du sujet</label>
+          <input type="text" id="f-a3-theme" placeholder="Problème traité, pilote, période" spellcheck="false" autocomplete="off" />
+        </div>
+        <div class="plein">
+          <label for="f-a3-contexte">2. Contexte et justification</label>
+          <textarea id="f-a3-contexte" rows="3" placeholder="Pourquoi traiter ce sujet : enjeu, périmètre, chiffres clés"></textarea>
+        </div>
+        <div class="plein">
+          <label for="f-a3-probleme">3. Problème constaté</label>
+          <textarea id="f-a3-probleme" rows="4" placeholder="État actuel : constat chiffré, écart par rapport à la cible"></textarea>
+        </div>
+        <div class="plein">
+          <label for="f-a3-analyse">4. Analyse des causes</label>
+          <textarea id="f-a3-analyse" rows="5" placeholder="Causes racines, une par ligne (5 pourquoi, Ishikawa, Pareto)"></textarea>
+        </div>
+        <div class="plein">
+          <label for="f-a3-objectif">5. Objectif</label>
+          <textarea id="f-a3-objectif" rows="3" placeholder="État cible mesurable et échéance visée"></textarea>
+        </div>
+        <div class="plein">
+          <label for="f-a3-actions">6. Plan d'actions</label>
+          <textarea id="f-a3-actions" rows="5" placeholder="Une ligne par action : action ; pilote ; échéance"></textarea>
+        </div>
+        <div class="plein">
+          <label for="f-a3-suivi">7. Suivi et leçons retenues</label>
+          <textarea id="f-a3-suivi" rows="4" placeholder="Vérification d'efficacité, standardisation, acquis de la démarche"></textarea>
+        </div>
+      </div>
+      <div class="ligne-boutons" style="margin-top:14px">
+        <button id="f-a3-copier" class="btn-primaire" style="flex:1">Copier</button>
+        <!-- v1.0.24 (mécanisme commun) : la trame renseignée peut être
+             enregistrée, puis rechargée ou supprimée depuis la liste
+             sous les boutons. v1.0.33 (mécanisme commun) : le bouton
+             Effacer vide la feuille après confirmation (« Voulez-vous
+             effacer le formulaire ? »), les trames enregistrées restent
+             intactes. -->
+        <button id="f-a3-enregistrer" class="btn-sec" style="flex:1">Enregistrer</button>
+        <button id="f-a3-effacer" class="btn-sec" style="flex:1">Effacer</button>
+        <button id="f-a3-fermer" class="btn-sec" style="flex:1">Fermer</button>
+      </div>
+      <div id="a3-trames"></div>
     </div>
   </div>
 

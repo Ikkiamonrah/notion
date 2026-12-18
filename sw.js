@@ -1,5 +1,5 @@
-const CACHE = "notion-1.0.55";
-const NOTES = "Outils CI : nouveau diagramme de Pareto — classement des causes d'un problème par ordre décroissant, classe A des causes vitales (80/20).";
+const CACHE = "notion-1.0.56";
+const NOTES = "Outils CI : dixième outil, la feuille A3 — résolution de problème en une page (contexte, problème, causes, objectif, plan d'actions, suivi).";
 const ASSETS = ["./", "./index.html", "./css/style.css", "./js/app.js", "./sw.js", "./manifest.webmanifest", "./icon.svg"];
 const CDN = /(^|\.)(cdn\.jsdelivr\.net|unpkg\.com|tessdata\.projectnaptha\.com)$/;
 
