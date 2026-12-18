@@ -1,5 +1,5 @@
-const CACHE = "notion-1.0.63";
-const NOTES = "Barre de compteurs d'Aujourd'hui sur une seule ligne (tuile de 28 px) ; bandeau supérieur réduit au gabarit des titres de vue (38 px) ; export PDF des comptes rendus et des feuilles CI.";
+const CACHE = "notion-1.0.64";
+const NOTES = "Proposition visuelle moderne : navigation latérale sur grand écran, cartes KPI dans Aujourd'hui, fiches et composants plus aérés, thèmes sombre et clair harmonisés.";
 const ASSETS = ["./", "./index.html", "./css/style.css", "./js/app.js", "./sw.js", "./manifest.webmanifest", "./icon.svg"];
 const CDN = /(^|\.)(cdn\.jsdelivr\.net|unpkg\.com|tessdata\.projectnaptha\.com)$/;
 

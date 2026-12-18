@@ -1212,3 +1212,334 @@ input[type="text"], input[type="password"], input[type="date"], input[type="time
 .acc-tete .stats-mini div { display: flex; align-items: baseline; gap: 4px; }
 .acc-tete .stats-mini b,
 .acc-tete .stats-mini span { display: inline; }
+
+/* v1.0.64 : proposition visuelle moderne validée par l'utilisateur.
+   Couche graphique ajoutée en fin de feuille, sans retouche des blocs
+   antérieurs et sans modification de la logique applicative. La direction
+   reprend la maquette validée : fond profond, cartes aérées, accents
+   violet-indigo, navigation latérale sur grand écran et conserve du
+   bandeau de navigation sur smartphone. */
+:root {
+  --bg: #080b12;
+  --fg: #f2f4fb;
+  --muted: #949db3;
+  --muted2: #687189;
+  --card: rgba(255, 255, 255, .045);
+  --card-hover: rgba(255, 255, 255, .075);
+  --line: rgba(255, 255, 255, .09);
+  --line-strong: rgba(255, 255, 255, .14);
+  --input: rgba(255, 255, 255, .05);
+  --panel: #121724;
+  --overlay: rgba(5, 6, 10, .72);
+  --accent: #8b5cf6;
+  --accent2: #6366f1;
+  --accenttx: #c4b5fd;
+  --grad1: #c4b5fd;
+  --grad2: #a5b4fc;
+  --btnsec: rgba(255, 255, 255, .07);
+  --btnsectx: #c6cbda;
+  --headbg: rgba(8, 11, 18, .78);
+  --navbg: rgba(13, 17, 27, .94);
+  --toast: #1d2232;
+  --glow1: rgba(139, 92, 246, .18);
+  --glow2: rgba(99, 102, 241, .12);
+  --mod: #a78bfa;
+  --accent-soft: rgba(139, 92, 246, .16);
+  --shadow: 0 18px 50px rgba(0, 0, 0, .24);
+}
+[data-theme="light"] {
+  --bg: #f3f5fb;
+  --fg: #182033;
+  --muted: #667085;
+  --muted2: #98a2b3;
+  --card: rgba(255, 255, 255, .82);
+  --card-hover: #ffffff;
+  --line: #e7eaf2;
+  --line-strong: #d9deea;
+  --input: rgba(20, 24, 38, .05);
+  --panel: #ffffff;
+  --overlay: rgba(28, 30, 40, .35);
+  --accent: #7357f6;
+  --accent2: #4f46e5;
+  --accenttx: #6d28d9;
+  --grad1: #7c3aed;
+  --grad2: #4f46e5;
+  --btnsec: rgba(20, 24, 38, .06);
+  --btnsectx: #3b4152;
+  --headbg: rgba(243, 245, 251, .82);
+  --navbg: rgba(255, 255, 255, .94);
+  --toast: #ffffff;
+  --glow1: rgba(115, 87, 246, .12);
+  --glow2: rgba(79, 70, 229, .08);
+  --mod: #7c3aed;
+  --accent-soft: rgba(115, 87, 246, .1);
+  --shadow: 0 18px 45px rgba(31, 41, 55, .08);
+}
+body {
+  background:
+    radial-gradient(circle at 12% -10%, var(--glow1), transparent 34%),
+    radial-gradient(circle at 92% 4%, var(--glow2), transparent 30%),
+    var(--bg);
+  font-family: Inter, "Segoe UI", system-ui, -apple-system, sans-serif;
+  transition: background 180ms ease, color 180ms ease;
+}
+button, input, select, textarea { transition: border-color 150ms ease, background 150ms ease, box-shadow 150ms ease, transform 150ms ease; }
+.vue > h2 {
+  margin: 0 0 22px;
+  font-size: 30px;
+  line-height: 1.15;
+  font-weight: 780;
+  letter-spacing: -.035em;
+}
+.vue > h2::before {
+  content: "PILOTAGE";
+  display: block;
+  margin-bottom: 7px;
+  color: var(--accent);
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: .14em;
+}
+#vue-accueil > h2::before { content: "COCKPIT QUOTIDIEN"; }
+.section-titre {
+  margin: 24px 0 10px;
+  color: var(--fg);
+  font-size: 15px;
+  font-weight: 750;
+  letter-spacing: -.01em;
+  text-transform: none;
+}
+.section-titre::before {
+  content: "";
+  display: inline-block;
+  width: 7px;
+  height: 7px;
+  margin-right: 9px;
+  border-radius: 50%;
+  background: var(--accent);
+  box-shadow: 0 0 12px var(--accent);
+  vertical-align: 2px;
+}
+main .section-titre:first-of-type { margin-top: 4px; }
+.aide { color: var(--muted); line-height: 1.6; }
+.vue-vide {
+  padding: 30px 22px;
+  border-radius: 19px;
+  background: var(--card);
+  box-shadow: var(--shadow);
+}
+.carte {
+  padding: 16px;
+  margin-bottom: 12px;
+  border-radius: 17px;
+  background: var(--card);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, .06);
+  transition: border-color 150ms ease, background 150ms ease, transform 150ms ease;
+}
+.carte:hover { border-color: var(--line-strong, rgba(255, 255, 255, .16)); background: var(--card-hover, rgba(255, 255, 255, .065)); }
+#acc-prios, #acc-echs, #acc-a-venir, #act-liste, #reu-liste, #arch-liste { display: grid; gap: 10px; }
+#acc-prios .carte, #acc-echs .carte, #acc-a-venir .carte,
+#act-liste .carte, #reu-liste .carte, #arch-liste .carte { margin-bottom: 0; }
+.carte b.titre { font-size: 14px; }
+.carte .meta, .carte .notes { color: var(--muted); }
+.btn-ajout, .btn-primaire {
+  border-radius: 13px;
+  padding: 12px 16px;
+  box-shadow: 0 10px 24px rgba(99, 102, 241, .25);
+}
+.btn-ajout:hover, .btn-primaire:hover { filter: brightness(1.08); transform: translateY(-1px); }
+.btn-sec { border-radius: 12px; }
+input[type="text"], input[type="password"], input[type="date"], input[type="time"], input[type="number"], input[type="search"], select, textarea {
+  border-radius: 12px;
+}
+input:focus, select:focus, textarea:focus { box-shadow: 0 0 0 3px var(--accent-soft); }
+.filtres, .barre-outils {
+  padding: 14px;
+  margin-bottom: 16px;
+  border: 1px solid var(--line);
+  border-radius: 17px;
+  background: var(--card);
+  box-shadow: var(--shadow);
+}
+.filtres select, .filtres input { padding: 10px 12px; }
+.modale-contenu {
+  border-radius: 20px;
+  background: var(--panel);
+  box-shadow: 0 24px 70px rgba(0, 0, 0, .42);
+}
+.setlist, .ci-tuile, .kpi-ligne, .mp-defilement {
+  border-radius: 17px;
+  background: var(--card);
+}
+.ci-tuile { padding: 16px; transition: border-color 150ms ease, transform 150ms ease; }
+.ci-tuile:hover { transform: translateY(-1px); }
+.ci-tuile-icone { width: 42px; height: 42px; border-radius: 13px; }
+.kanban { gap: 14px; }
+.kanban-colonne {
+  padding: 13px;
+  border-radius: 17px;
+  background: var(--card);
+  box-shadow: var(--shadow);
+}
+.kanban-carte {
+  padding: 13px;
+  border-radius: 13px;
+  background: var(--panel);
+  box-shadow: 0 8px 20px rgba(0, 0, 0, .08);
+}
+.kanban-carte:hover { transform: translateY(-1px); }
+.kpi-ligne { padding: 17px; margin-bottom: 14px; box-shadow: var(--shadow); }
+.kpi-mesures { gap: 10px; }
+.kpi-tuile { padding: 12px 14px; border-radius: 14px; }
+.kpi-tuile-val { font-size: 22px; }
+.gantt-ligne { border-radius: 13px; }
+.gantt-ligne:hover { background: var(--card); }
+.mp-defilement { box-shadow: var(--shadow); }
+#toast { border-radius: 14px; box-shadow: var(--shadow); }
+
+/* Vue Aujourd'hui : les compteurs deviennent de véritables cartes KPI. */
+.acc-tete {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: end;
+  gap: 16px;
+  margin: 0 0 20px;
+}
+.acc-tete .stats-mini {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+  padding: 0;
+  margin: 0;
+  border: none;
+  background: none;
+  text-align: left;
+}
+.acc-tete .stats-mini div {
+  display: block;
+  min-width: 0;
+  padding: 17px;
+  overflow: hidden;
+  border: 1px solid var(--line);
+  border-radius: 19px;
+  background: var(--card);
+  box-shadow: var(--shadow);
+}
+.acc-tete .stats-mini b {
+  display: block;
+  font-size: 28px;
+  line-height: 1;
+  font-weight: 780;
+  letter-spacing: -.04em;
+}
+.acc-tete .stats-mini span {
+  display: block;
+  margin-top: 8px;
+  color: var(--muted);
+  font-size: 12px;
+  line-height: 1.4;
+  white-space: normal;
+}
+.acc-tete .btn-ajout { align-self: end; white-space: nowrap; }
+
+/* Grand écran : navigation latérale de la maquette, avec marque dans le
+   bandeau latéral et barre supérieure dédiée aux actions globales. */
+@media (min-width: 1100px) {
+  body { padding: 0 0 16px 248px; }
+  .entete {
+    height: 76px;
+    padding: 0 30px;
+    border-bottom: 1px solid var(--line);
+    background: var(--headbg);
+  }
+  .entete .marque { display: none; }
+  .entete::before {
+    content: "Pilotage opérationnel";
+    color: var(--muted);
+    font-size: 13px;
+    font-weight: 700;
+  }
+  .btn-reglages-haut {
+    width: 40px;
+    height: 40px;
+    padding: 0;
+    justify-content: center;
+    border-radius: 12px;
+  }
+  .btn-reglages-haut svg { width: 18px; height: 18px; }
+  nav {
+    width: 248px;
+    padding: 26px 18px 20px;
+    gap: 5px;
+    background: var(--navbg);
+    border-right: 1px solid var(--line);
+    backdrop-filter: blur(18px);
+  }
+  nav::before {
+    content: "Notion";
+    min-height: 40px;
+    margin: 0 8px 28px;
+    padding-left: 52px;
+    display: flex;
+    align-items: center;
+    background: url("../icon.svg") left center / 40px 40px no-repeat;
+    color: var(--fg);
+    font-size: 18px;
+    font-weight: 800;
+    letter-spacing: -.02em;
+  }
+  nav::after {
+    content: "Espace multi-sites";
+    margin-top: auto;
+    padding: 14px;
+    border: 1px solid var(--line);
+    border-radius: 16px;
+    background: var(--card);
+    color: var(--muted);
+    font-size: 11px;
+  }
+  nav button {
+    width: 100%;
+    flex: 0 0 auto;
+    flex-direction: row;
+    justify-content: flex-start;
+    gap: 11px;
+    padding: 11px 12px;
+    border: 1px solid transparent;
+    border-radius: 13px;
+    color: var(--muted);
+    font-size: 13px;
+    font-weight: 600;
+    text-align: left;
+  }
+  nav button:hover { color: var(--fg); background: var(--card-hover); }
+  nav button.act {
+    color: var(--fg);
+    background: linear-gradient(135deg, var(--accent-soft), rgba(99, 102, 241, .08));
+    border-color: rgba(139, 92, 246, .25);
+    box-shadow: inset 3px 0 0 var(--accent);
+  }
+  nav button.act svg { color: var(--accent); }
+  nav button svg { width: 18px; height: 18px; }
+  nav button span { font-size: 13px; }
+  main { max-width: 1500px; margin: 0 auto; padding: 30px; }
+  footer { padding: 6px 30px 16px; text-align: left; }
+  #toast { left: calc(50% + 124px); bottom: 24px; }
+}
+
+@media (max-width: 760px) {
+  .vue > h2 { font-size: 26px; }
+  .acc-tete { grid-template-columns: 1fr; gap: 12px; }
+  .acc-tete .stats-mini { gap: 8px; }
+  .acc-tete .stats-mini div { padding: 13px 11px; border-radius: 16px; }
+  .acc-tete .stats-mini b { font-size: 23px; }
+  .acc-tete .stats-mini span { font-size: 10px; }
+  .acc-tete .btn-ajout { width: 100%; }
+  .filtres, .barre-outils { padding: 12px; }
+}
+@media (max-width: 480px) {
+  .acc-tete .stats-mini { grid-template-columns: 1fr; }
+  .acc-tete .stats-mini div { display: flex; align-items: baseline; gap: 8px; padding: 12px 14px; }
+  .acc-tete .stats-mini b { font-size: 22px; }
+  .acc-tete .stats-mini span { margin-top: 0; }
+}
