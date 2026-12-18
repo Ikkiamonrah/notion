@@ -96,6 +96,10 @@
    « Fait » est archivée : elle rejoint l'Archive (date du jour),
    quitte les vues actives et s'y rouvre par « Rouvrir » ; les actions
    soldées d'avant le chantier sont rattrapées au chargement. */
+/* v1.0.60 : vue Aujourd'hui — nouvelle section « Prochaines échéances »
+   : les actions actives à venir dans les trente prochains jours, pour
+   anticiper la charge au-delà des échéances immédiates ; même rendu de
+   fiche et mêmes interactions que les sections Priorités et Échéances. */
 /* v1.0.59 : outils CI — bouton « PDF » dans la fenêtre de chacun
 des dix outils : la feuille en cours (champs enregistrés ou non) est
 exportée en fichier PDF généré par l'application, sans bibliothèque,
@@ -297,7 +301,7 @@ le format A4 Latin-1 du compte rendu ; garde sur feuille vide. */
    active et à faire avec l'échéance décalée de la période, ses
    sous-tâches rendues à faire et la récurrence propagée. */
 const APP = "Notion";
-const APPV = "1.0.59";
+const APPV = "1.0.60";
 const DATA_KEY = "notion-v1";
 const THEME_KEY = "notion-theme";
 const GH_KEY = "notion-gh";
@@ -1201,6 +1205,24 @@ function renduAccueil() {
   const echs = actionsTriees(ouvertes.filter(a => a.ech && a.ech <= t && !a.prio));
   $("acc-echs").innerHTML = echs.length ? echs.map(a => carteAction(a, false)).join("") :
     '<div class="vue-vide"><b>Aucune échéance immédiate</b>Les actions à venir au-delà d\u2019aujourd\u2019hui sont dans la vue Actions.</div>';
+
+  /* v1.0.60 : prochaines échéances — les actions actives dont l'échéance
+     est À VENIR dans les trente prochains jours (aujourd'hui et les
+     retards restent dans la section Échéances), triées par date
+     croissante via actionsTriees, plafonnées à six fiches ; la
+     anti-redondance des priorités du jour est conservée. */
+  const borne = dateISOPlusJours(t, 30);
+  const avenir = actionsTriees(ouvertes.filter(a => a.ech && a.ech > t && a.ech <= borne && !a.prio)).slice(0, 6);
+  $("acc-a-venir").innerHTML = avenir.length ? avenir.map(a => carteAction(a, false)).join("") :
+    '<div class="vue-vide"><b>Aucune échéance à venir</b>Aucune action active n\u2019a d\u2019échéance dans les trente prochains jours.</div>';
+}
+
+/* v1.0.60 : décalage de jours d'une date ISO (midi pour neutraliser les
+   variations d'heure d'été et les fuseaux). */
+function dateISOPlusJours(iso, jours) {
+  const d = new Date(iso + "T12:00:00");
+  d.setDate(d.getDate() + jours);
+  return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0");
 }
 
 /* ---------- Rendu : vue Actions ---------- */
@@ -3769,9 +3791,23 @@ function brancherEvenements() {
     else if (b.dataset.op === "archiver") archiverAction(b.dataset.id);
     else if (b.dataset.op === "suppr") supprimerAction(b.dataset.id);
   });
+  /* v1.0.60 : la section Prochaines échéances suit exactement les
+     interactions des fiches des vues Aujourd'hui (ouverture de la
+     fiche, soldation, priorité, archivage, suppression). */
+  $("acc-a-venir").addEventListener("click", async e => {
+    const st = sousTacheCliquee(e);
+    if (st) { basculerSousTache(st.dataset.id, Number(st.dataset.soustache)); return; }
+    const b = boutonListe(e);
+    if (!b) { const c = carteCliquee(e); if (c) ouvrirAction(c.getAttribute("data-id")); return; }
+    if (b.dataset.op === "edit") ouvrirAction(b.dataset.id);
+    else if (b.dataset.op === "fait") basculerFait(b.dataset.id);
+    else if (b.dataset.op === "prio") basculerPrio(b.dataset.id);
+    else if (b.dataset.op === "archiver") archiverAction(b.dataset.id);
+    else if (b.dataset.op === "suppr") supprimerAction(b.dataset.id);
+  });
   /* v1.0.14 : le sélecteur de statut des fiches actives est délégué aux
-     trois conteneurs qui les rendent (priorités, échéances, actions). */
-  for (const id of ["acc-prios", "acc-echs", "act-liste"]) {
+     conteneurs qui les rendent (v1.0.60 : prochaines échéances ajoutée). */
+  for (const id of ["acc-prios", "acc-echs", "acc-a-venir", "act-liste"]) {
     $(id).addEventListener("change", e => {
       if (!e.target.matches || !e.target.matches('select[data-op="statut"]')) return;
       changerStatut(e.target.dataset.id, e.target.value);
