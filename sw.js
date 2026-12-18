@@ -1,5 +1,5 @@
-const CACHE = "notion-1.0.58";
-const NOTES = "Comptes rendus : bouton PDF dans la fenêtre d'un compte rendu, export en fichier PDF généré par l'application.";
+const CACHE = "notion-1.0.59";
+const NOTES = "Comptes rendus et outils CI : bouton PDF dans chaque fenêtre, export en fichier PDF généré par l'application.";
 const ASSETS = ["./", "./index.html", "./css/style.css", "./js/app.js", "./sw.js", "./manifest.webmanifest", "./icon.svg"];
 const CDN = /(^|\.)(cdn\.jsdelivr\.net|unpkg\.com|tessdata\.projectnaptha\.com)$/;
 
