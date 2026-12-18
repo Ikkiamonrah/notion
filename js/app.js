@@ -96,6 +96,13 @@
    « Fait » est archivée : elle rejoint l'Archive (date du jour),
    quitte les vues actives et s'y rouvre par « Rouvrir » ; les actions
    soldées d'avant le chantier sont rattrapées au chargement. */
+/* v1.0.57 : vue Outils CI — les dix outils regroupés par utilité en
+   quatre familles : analyse de problème (QQOQCP, 5 pourquoi, 6M,
+   Pareto), résolution de problème (QR/QC, feuille A3), observation
+   terrain (Gemba Walk, audit 5S), réflexion et idées (SWOT,
+   brainstorming) ; intertitres .ci-famille pleine largeur dans la
+   grille, aucune logique modifiée (les tuiles sont réordonnées dans
+   index.html, les fenêtres et les liaisons sont inchangées). */
 /* v1.0.47 : réunions : le bouton « Créer une action » de la fenêtre du
    compte rendu ouvre la fenêtre de création d'action des vues
    Aujourd'hui et Actions PAR-DESSUS la fenêtre ouverte : le
@@ -278,7 +285,7 @@
    active et à faire avec l'échéance décalée de la période, ses
    sous-tâches rendues à faire et la récurrence propagée. */
 const APP = "Notion";
-const APPV = "1.0.56";
+const APPV = "1.0.57";
 const DATA_KEY = "notion-v1";
 const THEME_KEY = "notion-theme";
 const GH_KEY = "notion-gh";
