@@ -1201,3 +1201,14 @@ input[type="text"], input[type="password"], input[type="date"], input[type="time
 .acc-tete .stats-mini b { font-size: 13px; line-height: 18px; }
 .acc-tete .stats-mini span { font-size: 11px; line-height: 15px; margin-top: 0; }
 .acc-tete .btn-ajout { padding: 6px 12px; }
+
+/* v1.0.63 : barre de compteurs d'Aujourd'hui sur UNE SEULE LIGNE :
+   chaque compteur aligne sa valeur et son libellé côte à côte
+   (le div du compteur devient un conteneur flex aligné sur la ligne
+   de base, b et span passent en ligne), ce qui ramène la tuile à
+   28 px avec bordures contre 43 px ; les libellés restent rognés en
+   points de suspension si la place manque. Bloc posé en fin de
+   feuille, blocs antérieurs non retouchés. */
+.acc-tete .stats-mini div { display: flex; align-items: baseline; gap: 4px; }
+.acc-tete .stats-mini b,
+.acc-tete .stats-mini span { display: inline; }
