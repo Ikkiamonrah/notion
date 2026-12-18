@@ -1124,3 +1124,22 @@ input[type="text"], input[type="password"], input[type="date"], input[type="time
 .gantt-piste::after { top: -3px; bottom: -3px; }
 .gantt-barre { top: 2px; height: 10px; border-radius: 5px; }
 .gantt-barre.gantt-point { width: 10px; margin-left: -5px; }
+
+/* v1.0.55 : outil CI « Pareto » — diagramme de classement des causes :
+   une ligne par cause (libellé tronqué, barre à l'échelle du maximum,
+   quantité, part et cumul en pourcentages), la classe A (causes
+   rassemblant 80 % des effets) porte le dégradé d'accent, la classe B
+   reste sobre ; quantités et pourcentages à 11 px au standard des
+   libellés annexes, les blocs antérieurs ne sont pas retouchés. */
+.pareto-ligne { display: flex; align-items: center; gap: 8px; padding: 3px 0; border-top: 1px solid var(--line); }
+.pareto-ligne:first-child { border-top: none; }
+.pareto-lib { flex: 1 1 0; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 13px; font-weight: 600; }
+.pareto-barre { flex: 1 1 0; min-width: 40px; height: 10px; border-radius: 5px; background: var(--panel); overflow: hidden; }
+.pareto-remplie { display: block; height: 100%; border-radius: 5px; background: var(--muted2); }
+.pareto-ligne.pareto-a .pareto-remplie { background: linear-gradient(135deg, var(--accent), var(--accent2)); }
+.pareto-ligne.pareto-a .pareto-lib { color: var(--accent); }
+.pareto-nb, .pareto-pct, .pareto-cumul { flex: none; font-size: 11px; color: var(--muted); white-space: nowrap; }
+.pareto-nb { min-width: 44px; text-align: right; font-weight: 600; color: var(--fg); }
+.pareto-pct { min-width: 42px; text-align: right; }
+.pareto-cumul { min-width: 52px; text-align: right; }
+.pareto-total { margin-top: 6px; font-size: 11px; color: var(--muted); }

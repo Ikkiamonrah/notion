@@ -208,6 +208,15 @@
           <span class="ci-tuile-icone"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/></svg></span>
           <span class="ci-tuile-texte"><b>QR/QC</b><span>Résolution rapide d'un problème qualité : dommage constaté, analyse des causes, contre-mesures, suivi et vérification.</span></span>
         </button>
+        <!-- v1.0.55 : neuvième outil CI, le « Pareto » (classement des
+             causes d'un problème par ordre décroissant : les lignes
+             « libellé ; quantité » se classent seules, le diagramme à
+             barres porte les pourcentages et le cumul, la classe A
+             signe les causes vitales). -->
+        <button class="ci-tuile" id="ci-pareto">
+          <span class="ci-tuile-icone"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="6" y1="20" x2="6" y2="4"/><line x1="12" y1="20" x2="12" y2="9"/><line x1="18" y1="20" x2="18" y2="14"/></svg></span>
+          <span class="ci-tuile-texte"><b>Pareto</b><span>Classement des causes d'un problème : une ligne par cause « libellé ; quantité », barres, part et cumul en pourcentages, classe A des causes vitales.</span></span>
+        </button>
       </div>
     </section>
 
@@ -976,6 +985,49 @@
         <button id="f-qr-fermer" class="btn-sec" style="flex:1">Fermer</button>
       </div>
       <div id="qr-trames"></div>
+    </div>
+  </div>
+
+  <!-- Fenêtre Pareto (v1.0.55, neuvième outil CI : classement des
+       causes d'un problème par ordre décroissant — les lignes
+       « libellé ; quantité » se classent seules, le diagramme à
+       barres porte quantités, part et cumul en pourcentages, la
+       classe A (causes rassemblant 80 % des effets) porte l'accent,
+       plan d'actions de traitement). -->
+  <div class="modale" id="modal-ci-pareto" role="dialog" aria-modal="true" aria-labelledby="f-pa-titre-fen">
+    <div class="modale-contenu">
+      <h3 id="f-pa-titre-fen">Diagramme de Pareto</h3>
+      <div class="grille-form">
+        <div class="plein">
+          <label for="f-pa-theme">Thème de l'analyse</label>
+          <input type="text" id="f-pa-theme" placeholder="Problème analysé, périmètre, période" spellcheck="false" autocomplete="off" />
+        </div>
+        <div class="plein">
+          <label for="f-pa-items">Données (une ligne par cause)</label>
+          <textarea id="f-pa-items" rows="6" placeholder="Une ligne par cause : libellé ; quantité (ex. Rayures ; 12)"></textarea>
+        </div>
+      </div>
+      <p class="section-titre" style="margin:14px 0 4px">Diagramme</p>
+      <div id="pareto-diagramme"></div>
+      <p class="section-titre" style="margin:14px 0 4px">Plan d'actions</p>
+      <div class="grille-form">
+        <div class="plein">
+          <textarea id="f-pa-plan" rows="4" placeholder="Une ligne par action : action ; pilote ; échéance"></textarea>
+        </div>
+      </div>
+      <div class="ligne-boutons" style="margin-top:14px">
+        <button id="f-pa-copier" class="btn-primaire" style="flex:1">Copier</button>
+        <!-- v1.0.24 (mécanisme commun) : la trame renseignée peut être
+             enregistrée, puis rechargée ou supprimée depuis la liste
+             sous les boutons. v1.0.33 (mécanisme commun) : le bouton
+             Effacer vide la feuille après confirmation (« Voulez-vous
+             effacer le formulaire ? »), les trames enregistrées restent
+             intactes. -->
+        <button id="f-pa-enregistrer" class="btn-sec" style="flex:1">Enregistrer</button>
+        <button id="f-pa-effacer" class="btn-sec" style="flex:1">Effacer</button>
+        <button id="f-pa-fermer" class="btn-sec" style="flex:1">Fermer</button>
+      </div>
+      <div id="pa-trames"></div>
     </div>
   </div>
 
