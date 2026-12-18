@@ -96,6 +96,10 @@
    « Fait » est archivée : elle rejoint l'Archive (date du jour),
    quitte les vues actives et s'y rouvre par « Rouvrir » ; les actions
    soldées d'avant le chantier sont rattrapées au chargement. */
+/* v1.0.61 : bandeau supérieur réduit au gabarit des bandeaux de vues
+   (référence : le titre de la vue Actions, .vue h2, bloc de 38 px) :
+   contenu de 24 px et padding vertical de 7 px, soit 38 px au total ;
+   bloc css posé en fin de style.css, blocs antérieurs non retouchés. */
 /* v1.0.60 : vue Aujourd'hui — nouvelle section « Prochaines échéances »
    : les actions actives à venir dans les trente prochains jours, pour
    anticiper la charge au-delà des échéances immédiates ; même rendu de
@@ -301,7 +305,7 @@ le format A4 Latin-1 du compte rendu ; garde sur feuille vide. */
    active et à faire avec l'échéance décalée de la période, ses
    sous-tâches rendues à faire et la récurrence propagée. */
 const APP = "Notion";
-const APPV = "1.0.60";
+const APPV = "1.0.61";
 const DATA_KEY = "notion-v1";
 const THEME_KEY = "notion-theme";
 const GH_KEY = "notion-gh";
