@@ -96,6 +96,13 @@
    « Fait » est archivée : elle rejoint l'Archive (date du jour),
    quitte les vues actives et s'y rouvre par « Rouvrir » ; les actions
    soldées d'avant le chantier sont rattrapées au chargement. */
+/* v1.0.58 : comptes rendus — bouton « PDF » dans la fenêtre d'un
+   compte rendu : le contenu affiché (titre, date, site, participants,
+   compte rendu, décisions) est exporté en fichier PDF construit à la
+   main par l'application (polices Helvetica WinAnsi, pages A4
+   paginées, xref complet, aucun octet hors Latin-1 : une page neuve
+   s'ouvre quand la marge basse est atteinte), à la manière de l'export
+   Excel du maître plan ; garde sur feuille vide. */
 /* v1.0.57 : vue Outils CI — les dix outils regroupés par utilité en
    quatre familles : analyse de problème (QQOQCP, 5 pourquoi, 6M,
    Pareto), résolution de problème (QR/QC, feuille A3), observation
@@ -285,7 +292,7 @@
    active et à faire avec l'échéance décalée de la période, ses
    sous-tâches rendues à faire et la récurrence propagée. */
 const APP = "Notion";
-const APPV = "1.0.57";
+const APPV = "1.0.58";
 const DATA_KEY = "notion-v1";
 const THEME_KEY = "notion-theme";
 const GH_KEY = "notion-gh";
@@ -2149,6 +2156,103 @@ async function retranscrireReunion() {
     b.textContent = libelle;
   }
 }
+/* v1.0.58 : corps du compte rendu en fichier PDF. Toute la mise en
+   page tient en Latin-1 (un caractère = un octet WinAnsi), les
+   décalages de la table xref suivent donc la longueur des chaînes ;
+   le texte est converti en octets juste avant le Blob pour que les
+   accents ne gonflent pas en UTF-8. */
+function pdfReunion(d) {
+  const latin = s => String(s ?? "").replace(/[^\u0000-\u00ff]/g, "?");
+  const pdfEchappe = s => latin(s).replace(/\\/g, "\\\\").replace(/\(/g, "\\(").replace(/\)/g, "\\)");
+  /* Couverture des mots : Helvetica 11 pt tient environ 92 caractères
+     sur la largeur utile (595 - 2 × 50 pt). */
+  const couper = (s, max) => {
+    const hors = [];
+    for (const paragraphe of latin(s).split(/\r?\n/)) {
+      let ligne = "";
+      for (const mot of paragraphe.split(/\s+/).filter(Boolean)) {
+        const essai = ligne ? ligne + " " + mot : mot;
+        if (essai.length > max && ligne) { hors.push(ligne); ligne = mot; }
+        else ligne = essai;
+      }
+      hors.push(ligne);
+    }
+    return hors.length ? hors : [""];
+  };
+  const MARGE = 50, LARGEUR = 595, HAUTEUR = 842, MAXCAR = 92;
+  const lignes = [];
+  lignes.push({ t: d.titre, gras: true, taille: 16, ecart: 24 });
+  lignes.push({ t: "", gras: false, taille: 11, ecart: 10 });
+  const meta = ["Date : " + d.date];
+  if (d.site) meta.push("Site : " + d.site);
+  if (d.participants) meta.push("Participants : " + d.participants);
+  for (const m of meta) for (const l of couper(m, MAXCAR)) lignes.push({ t: l, gras: false, taille: 11, ecart: 16 });
+  lignes.push({ t: "", gras: false, taille: 11, ecart: 10 });
+  if (d.notes) {
+    lignes.push({ t: "Compte rendu", gras: true, taille: 12, ecart: 18 });
+    for (const l of couper(d.notes, MAXCAR)) lignes.push({ t: l, gras: false, taille: 11, ecart: 16 });
+    lignes.push({ t: "", gras: false, taille: 11, ecart: 10 });
+  }
+  if (d.decisions) {
+    lignes.push({ t: "Décisions", gras: true, taille: 12, ecart: 18 });
+    for (const l of couper(d.decisions, MAXCAR)) lignes.push({ t: l, gras: false, taille: 11, ecart: 16 });
+  }
+  /* Pagination : une page A4 neuve quand la marge basse est atteinte. */
+  const pages = [];
+  let flux = [];
+  let y = HAUTEUR - MARGE;
+  for (const l of lignes) {
+    if (y - l.ecart < MARGE) { pages.push(flux); flux = []; y = HAUTEUR - MARGE; }
+    y -= l.ecart;
+    if (l.t) flux.push("BT 1 0 0 1 " + MARGE + " " + y + " Tm /F" + (l.gras ? "2" : "1") + " " + l.taille + " Tf (" + pdfEchappe(l.t) + ") Tj ET");
+  }
+  pages.push(flux);
+  /* Assemblage : catalogue, pages, deux polices, puis une paire
+     page/contenu par page effective. */
+  const objets = [];
+  objets.push("<< /Type /Catalog /Pages 2 0 R >>");
+  objets.push("<< /Type /Pages /Kids [" + pages.map((_, i) => (5 + i * 2) + " 0 R").join(" ") + "] /Count " + pages.length + " >>");
+  objets.push("<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>");
+  objets.push("<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold /Encoding /WinAnsiEncoding >>");
+  pages.forEach((p, i) => {
+    objets.push("<< /Type /Page /Parent 2 0 R /MediaBox [0 0 " + LARGEUR + " " + HAUTEUR + "] /Resources << /Font << /F1 3 0 R /F2 4 0 R >> >> /Contents " + (6 + i * 2) + " 0 R >>");
+    const c = p.join("\n");
+    objets.push("<< /Length " + c.length + " >>\nstream\n" + c + "\nendstream");
+  });
+  let pdf = "%PDF-1.4\n";
+  const offsets = [];
+  objets.forEach((o, i) => { offsets.push(pdf.length); pdf += (i + 1) + " 0 obj\n" + o + "\nendobj\n"; });
+  const debutXref = pdf.length;
+  pdf += "xref\n0 " + (objets.length + 1) + "\n0000000000 65535 f \n";
+  for (const o of offsets) pdf += String(o).padStart(10, "0") + " 00000 n \n";
+  pdf += "trailer\n<< /Size " + (objets.length + 1) + " /Root 1 0 R >>\nstartxref\n" + debutXref + "\n%%EOF";
+  return pdf;
+}
+/* v1.0.58 : export du compte rendu affiché (champs en cours, enregistrés
+   ou non) en fichier PDF téléchargé, garde sur feuille vide. */
+function exporterReunionPdf() {
+  const titre = val("f-r-titre").trim();
+  const notes = val("f-r-notes");
+  const decisions = val("f-r-decisions");
+  if (!titre && !notes.trim() && !decisions.trim()) { toast("Rien à exporter : le compte rendu est vide."); return; }
+  const pdf = pdfReunion({
+    titre: titre || "Compte rendu de réunion",
+    date: fmtDate(val("f-r-date") || todayISO()),
+    site: val("f-r-site").trim(),
+    participants: val("f-r-participants").trim(),
+    notes: notes.trim(),
+    decisions: decisions.trim()
+  });
+  const octets = new Uint8Array(pdf.length);
+  for (let i = 0; i < pdf.length; i++) octets[i] = pdf.charCodeAt(i) & 0xff;
+  const blob = new Blob([octets], { type: "application/pdf" });
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = "compte-rendu-notion.pdf";
+  a.click();
+  URL.revokeObjectURL(a.href);
+  toast("Compte rendu exporté (PDF).");
+}
 function actionDepuisReunion(id) {
   const r = state.reunions.find(x => x.id === id);
   if (!r) return;
@@ -3525,6 +3629,7 @@ function brancherEvenements() {
      depuis la fenêtre de réunion ; depuis la v1.0.47, le bouton lit les
      champs en cours et ouvre la fenêtre d'action par-dessus. */
   $("f-r-retranscrire").onclick = retranscrireReunion;
+  $("f-r-pdf").onclick = exporterReunionPdf;
   $("f-r-action").onclick = actionDepuisFenetreReunion;
   $("f-k-enregistrer").onclick = enregistrerKpi;
   $("f-k-annuler").onclick = fermerKpi;
