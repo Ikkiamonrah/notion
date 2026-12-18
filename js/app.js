@@ -96,6 +96,11 @@
    « Fait » est archivée : elle rejoint l'Archive (date du jour),
    quitte les vues actives et s'y rouvre par « Rouvrir » ; les actions
    soldées d'avant le chantier sont rattrapées au chargement. */
+/* v1.0.59 : outils CI — bouton « PDF » dans la fenêtre de chacun
+des dix outils : la feuille en cours (champs enregistrés ou non) est
+exportée en fichier PDF généré par l'application, sans bibliothèque,
+par un moteur de mise en page généralisé (pdfGenerer) qui réutilise
+le format A4 Latin-1 du compte rendu ; garde sur feuille vide. */
 /* v1.0.58 : comptes rendus — bouton « PDF » dans la fenêtre d'un
    compte rendu : le contenu affiché (titre, date, site, participants,
    compte rendu, décisions) est exporté en fichier PDF construit à la
@@ -292,7 +297,7 @@
    active et à faire avec l'échéance décalée de la période, ses
    sous-tâches rendues à faire et la récurrence propagée. */
 const APP = "Notion";
-const APPV = "1.0.58";
+const APPV = "1.0.59";
 const DATA_KEY = "notion-v1";
 const THEME_KEY = "notion-theme";
 const GH_KEY = "notion-gh";
@@ -2253,6 +2258,215 @@ function exporterReunionPdf() {
   URL.revokeObjectURL(a.href);
   toast("Compte rendu exporté (PDF).");
 }
+/* v1.0.59 : export PDF des dix feuilles des outils CI. Le moteur
+   pdfGenerer généralise la mise en page du compte rendu (mêmes
+   polices Helvetica WinAnsi, pages A4 paginées, table xref exacte,
+   octets Latin-1 convertis avant le Blob) à un document générique
+   {titre, meta, sections} ; le bloc v1.0.58 du compte rendu n'est
+   pas retouché. docCiPdf construit le document d'une feuille à partir
+   de ses champs EN COURS et renvoie null quand la feuille est vide
+   (garde commune) ; les listes reprennent la convention des copies :
+   puces pour les items, numérotation pour les plans d'actions. */
+function pdfGenerer(doc) {
+  /* WinAnsi prolonge Latin-1 par des glyphe aux positions 0x80-0x9F :
+     les caractères typographiques courants y sont transposés à leur
+     octet (le tiret cadratin devient 0x97, l'apostrophe typographique
+     0x92, etc.), les autres caractères hors Latin-1 sont remplacés. */
+  const WINANSI = { "€": "\u0080", "…": "\u0085", "Š": "\u008a", "Œ": "\u008c", "Ž": "\u008e", "‘": "\u0091", "’": "\u0092", "“": "\u0093", "”": "\u0094", "•": "\u0095", "–": "\u0096", "—": "\u0097", "™": "\u0099", "š": "\u009a", "œ": "\u009c", "ž": "\u009e", "Ÿ": "\u0178" };
+  const latin = s => String(s ?? "").replace(/[^\u0000-\u00ff]/g, c => WINANSI[c] || "?");
+  const pdfEchappe = s => latin(s).replace(/\\/g, "\\\\").replace(/\(/g, "\\(").replace(/\)/g, "\\)");
+  const couper = (s, max) => {
+    const hors = [];
+    for (const paragraphe of latin(s).split(/\r?\n/)) {
+      let ligne = "";
+      for (const mot of paragraphe.split(/\s+/).filter(Boolean)) {
+        const essai = ligne ? ligne + " " + mot : mot;
+        if (essai.length > max && ligne) { hors.push(ligne); ligne = mot; }
+        else ligne = essai;
+      }
+      hors.push(ligne);
+    }
+    return hors.length ? hors : [""];
+  };
+  const MARGE = 50, LARGEUR = 595, HAUTEUR = 842, MAXCAR = 92;
+  const lignes = [];
+  lignes.push({ t: doc.titre, gras: true, taille: 16, ecart: 24 });
+  lignes.push({ t: "", gras: false, taille: 11, ecart: 10 });
+  for (const m of doc.meta) for (const l of couper(m, MAXCAR)) lignes.push({ t: l, gras: false, taille: 11, ecart: 16 });
+  lignes.push({ t: "", gras: false, taille: 11, ecart: 10 });
+  const retenues = doc.sections.filter(s => s.texte && s.texte.trim());
+  retenues.forEach((s, i) => {
+    lignes.push({ t: s.titre, gras: true, taille: 12, ecart: 18 });
+    for (const l of couper(s.texte, MAXCAR)) lignes.push({ t: l, gras: false, taille: 11, ecart: 16 });
+    if (i < retenues.length - 1) lignes.push({ t: "", gras: false, taille: 11, ecart: 10 });
+  });
+  const pages = [];
+  let flux = [];
+  let y = HAUTEUR - MARGE;
+  for (const l of lignes) {
+    if (y - l.ecart < MARGE) { pages.push(flux); flux = []; y = HAUTEUR - MARGE; }
+    y -= l.ecart;
+    if (l.t) flux.push("BT 1 0 0 1 " + MARGE + " " + y + " Tm /F" + (l.gras ? "2" : "1") + " " + l.taille + " Tf (" + pdfEchappe(l.t) + ") Tj ET");
+  }
+  pages.push(flux);
+  const objets = [];
+  objets.push("<< /Type /Catalog /Pages 2 0 R >>");
+  objets.push("<< /Type /Pages /Kids [" + pages.map((_, i) => (5 + i * 2) + " 0 R").join(" ") + "] /Count " + pages.length + " >>");
+  objets.push("<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>");
+  objets.push("<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold /Encoding /WinAnsiEncoding >>");
+  pages.forEach((p, i) => {
+    objets.push("<< /Type /Page /Parent 2 0 R /MediaBox [0 0 " + LARGEUR + " " + HAUTEUR + "] /Resources << /Font << /F1 3 0 R /F2 4 0 R >> >> /Contents " + (6 + i * 2) + " 0 R >>");
+    const c = p.join("\n");
+    objets.push("<< /Length " + c.length + " >>\nstream\n" + c + "\nendstream");
+  });
+  let pdf = "%PDF-1.4\n";
+  const offsets = [];
+  objets.forEach((o, i) => { offsets.push(pdf.length); pdf += (i + 1) + " 0 obj\n" + o + "\nendobj\n"; });
+  const debutXref = pdf.length;
+  pdf += "xref\n0 " + (objets.length + 1) + "\n0000000000 65535 f \n";
+  for (const o of offsets) pdf += String(o).padStart(10, "0") + " 00000 n \n";
+  pdf += "trailer\n<< /Size " + (objets.length + 1) + " /Root 1 0 R >>\nstartxref\n" + debutXref + "\n%%EOF";
+  return pdf;
+}
+function pdfLignesPuces(texte) {
+  return texte.split("\n").map(s => s.trim()).filter(Boolean).map(l => "- " + l).join("\n");
+}
+function pdfLignesNumeros(texte) {
+  return texte.split("\n").map(s => s.trim()).filter(Boolean).map((l, n) => (n + 1) + ". " + l).join("\n");
+}
+function docCiPdf(cle) {
+  const sections = [];
+  const meta = [];
+  let titre = "";
+  const ajoute = (t, texte) => { if (texte && texte.trim()) sections.push({ titre: t, texte: texte }); };
+  if (cle === "5p") {
+    titre = "5 pourquoi";
+    ajoute("Problème constaté", val("f-5p-probleme").trim());
+    for (let k = 1; k <= CI_5P_NIVEAUX; k++) ajoute("Pourquoi " + k, val("f-5p-q" + k).trim());
+    ajoute("Action corrective", val("f-5p-action").trim());
+    if (!sections.length) return null;
+  } else if (cle === "swot") {
+    const perimetre = val("f-sw-perimetre").trim();
+    titre = perimetre ? "SWOT — " + perimetre : "SWOT";
+    CI_SWOT_QUADRANTS.forEach(q => ajoute(q.en + "/" + q.fr, pdfLignesPuces(val("f-sw-" + q.id))));
+    if (!sections.length && !perimetre) return null;
+  } else if (cle === "gw") {
+    const secteur = val("f-gw-secteur").trim();
+    const d = val("f-gw-date");
+    titre = "Gemba Walk" + (secteur ? " — " + secteur : "");
+    if (d) meta.push("Date : " + fmtDate(d));
+    const heure = val("f-gw-heure").trim();
+    if (heure) meta.push("Heure : " + heure);
+    const obs = val("f-gw-observateurs").trim();
+    if (obs) meta.push("Observateur(s) : " + obs);
+    const col = val("f-gw-collaborateurs").trim();
+    if (col) meta.push("Collaborateur(s) rencontré(s) : " + col);
+    let i = 0;
+    CI_GW_AXES.forEach((a, ia) => {
+      const grille = [];
+      a.points.forEach(p => {
+        i++;
+        const st = val("f-gw-s" + i).trim();
+        const cst = val("f-gw-c" + i).trim();
+        if (st || cst) grille.push("- " + p + " : " + (st || "(non renseigné)") + (cst ? " — " + cst : ""));
+      });
+      if (grille.length) sections.push({ titre: (ia + 1) + ". " + a.nom, texte: grille.join("\n") });
+    });
+    ajoute("Plan d'actions et suivi des écarts", pdfLignesNumeros(val("f-gw-plan")));
+    if (!sections.length && !meta.length && !secteur) return null;
+  } else if (cle === "6m") {
+    const effet = val("f-6m-effet").trim();
+    titre = effet ? "6M — " + effet : "6M";
+    CI_6M_BRANCHES.forEach(b => ajoute(b.nom, pdfLignesPuces(val("f-6m-" + b.id))));
+    ajoute("Plan d'actions", pdfLignesNumeros(val("f-6m-plan")));
+    if (!sections.length && !effet) return null;
+  } else if (cle === "bs") {
+    const theme = val("f-bs-theme").trim();
+    titre = theme ? "Brainstorming — " + theme : "Brainstorming";
+    ajoute("Idées émises", pdfLignesPuces(val("f-bs-idees")));
+    ajoute("Idées retenues", pdfLignesPuces(val("f-bs-retenues")));
+    ajoute("Plan d'actions", pdfLignesNumeros(val("f-bs-plan")));
+    if (!sections.length && !theme) return null;
+  } else if (cle === "qq") {
+    const quoi = val("f-qq-quoi").trim();
+    titre = quoi ? "QQOQCP — " + quoi : "QQOQCP";
+    [["quoi", "Quoi"], ["ou", "Où"], ["quand", "Quand"], ["qui", "Qui"], ["comment", "Comment"], ["pourquoi", "Pourquoi"]]
+      .forEach(p => ajoute(p[1], val("f-qq-" + p[0]).trim()));
+    ajoute("Plan d'actions", pdfLignesNumeros(val("f-qq-plan")));
+    if (!sections.length && !quoi) return null;
+  } else if (cle === "a5s") {
+    const zone = val("f-a5s-zone").trim();
+    const d = val("f-a5s-date");
+    titre = "Audit 5S" + (zone ? " — " + zone : "");
+    if (d) meta.push("Date : " + fmtDate(d));
+    const aud = val("f-a5s-auditeurs").trim();
+    if (aud) meta.push("Auditeur(s) : " + aud);
+    let i = 0, ok = 0, applicables = 0;
+    CI_A5S_PILIERS.forEach((p, ip) => {
+      const grille = [];
+      p.points.forEach(pt => {
+        i++;
+        const st = val("f-a5s-s" + i).trim();
+        const cst = val("f-a5s-c" + i).trim();
+        if (st && st !== "N/A") { applicables++; if (st === "OK") ok++; }
+        if (st || cst) grille.push("- " + pt + " : " + (st || "(non renseigné)") + (cst ? " — " + cst : ""));
+      });
+      if (grille.length) sections.push({ titre: (ip + 1) + ". " + p.nom, texte: grille.join("\n") });
+    });
+    if (applicables) sections.push({ titre: "Score global", texte: ok + "/" + applicables + " points conformes (" + Math.round(ok / applicables * 100) + " %)" });
+    ajoute("Plan d'actions sur les écarts", pdfLignesNumeros(val("f-a5s-plan")));
+    if (!sections.length && !meta.length && !zone) return null;
+  } else if (cle === "qr") {
+    const dommage = val("f-qr-dommage").trim();
+    titre = dommage ? "QR/QC — " + dommage : "QR/QC";
+    ajoute("Analyse des causes", pdfLignesPuces(val("f-qr-analyse")));
+    ajoute("Contre-mesures", pdfLignesNumeros(val("f-qr-mesures")));
+    ajoute("Suivi et vérification", val("f-qr-suivi").trim());
+    if (!sections.length && !dommage) return null;
+  } else if (cle === "pareto") {
+    const theme = val("f-pa-theme").trim();
+    titre = theme ? "Pareto — " + theme : "Diagramme de Pareto";
+    const r = paretoCalcul();
+    if (r.lignes.length) {
+      const classement = r.lignes.map((x, n) => (n + 1) + ". " + x.lib + " — " + paretoNb(x.q) +
+        " (" + paretoNb(x.part * 100) + " %, cumul " + paretoNb(x.cumul * 100) + " %)" + (x.a ? " · classe A" : ""));
+      classement.push("Total : " + paretoNb(r.total));
+      classement.push("Classe A : " + r.classeA + " cause" + (r.classeA > 1 ? "s" : "") +
+        " (" + paretoNb(r.classeA / r.lignes.length * 100) + " % des causes, " +
+        paretoNb(r.effetsA / r.total * 100) + " % des effets)");
+      sections.push({ titre: "Classement des causes", texte: classement.join("\n") });
+    }
+    ajoute("Plan d'actions", pdfLignesNumeros(val("f-pa-plan")));
+    if (!sections.length && !theme) return null;
+  } else if (cle === "a3") {
+    const theme = val("f-a3-theme").trim();
+    titre = theme ? "A3 — " + theme : "Feuille A3";
+    ajoute("Contexte", val("f-a3-contexte").trim());
+    ajoute("Problème constaté", val("f-a3-probleme").trim());
+    ajoute("Analyse des causes", pdfLignesPuces(val("f-a3-analyse")));
+    ajoute("Objectif", val("f-a3-objectif").trim());
+    ajoute("Plan d'actions", pdfLignesNumeros(val("f-a3-actions")));
+    ajoute("Suivi et leçons retenues", val("f-a3-suivi").trim());
+    if (!sections.length && !theme) return null;
+  } else {
+    return null;
+  }
+  return { titre: titre, meta: meta, sections: sections };
+}
+function exporterCiPdf(cle) {
+  const doc = docCiPdf(cle);
+  if (!doc) { toast("Rien à exporter : la feuille est vide."); return; }
+  const pdf = pdfGenerer(doc);
+  const octets = new Uint8Array(pdf.length);
+  for (let i = 0; i < pdf.length; i++) octets[i] = pdf.charCodeAt(i) & 0xff;
+  const blob = new Blob([octets], { type: "application/pdf" });
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = "ci-" + cle + "-notion.pdf";
+  a.click();
+  URL.revokeObjectURL(a.href);
+  toast("Feuille exportée (PDF).");
+}
 function actionDepuisReunion(id) {
   const r = state.reunions.find(x => x.id === id);
   if (!r) return;
@@ -3820,6 +4034,20 @@ function brancherEvenements() {
     if (ligne) chargerTrameCi("a3", ligne.getAttribute("data-id"));
   });
   $("f-a3-effacer").onclick = () => effacerCi("a3");
+  /* v1.0.59 : export PDF des dix feuilles des outils CI : le bouton
+     « PDF » de chaque fenêtre (entre Copier et Enregistrer) exporte
+     les champs en cours, enregistrés ou non, en fichier PDF généré
+     par l'application ; garde sur feuille vide. */
+  $("f-5p-pdf").onclick = () => exporterCiPdf("5p");
+  $("f-sw-pdf").onclick = () => exporterCiPdf("swot");
+  $("f-gw-pdf").onclick = () => exporterCiPdf("gw");
+  $("f-6m-pdf").onclick = () => exporterCiPdf("6m");
+  $("f-bs-pdf").onclick = () => exporterCiPdf("bs");
+  $("f-qq-pdf").onclick = () => exporterCiPdf("qq");
+  $("f-a5s-pdf").onclick = () => exporterCiPdf("a5s");
+  $("f-qr-pdf").onclick = () => exporterCiPdf("qr");
+  $("f-pa-pdf").onclick = () => exporterCiPdf("pareto");
+  $("f-a3-pdf").onclick = () => exporterCiPdf("a3");
   $("modal-mp").addEventListener("click", e => { if (e.target.id === "modal-mp") fermerMp(); });
 
   for (const id of ["act-f-statut", "act-f-site", "act-f-resp"]) $(id).addEventListener("change", renduActions);
