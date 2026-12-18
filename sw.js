@@ -1,5 +1,5 @@
-const CACHE = "notion-1.0.56";
-const NOTES = "Outils CI : dixième outil, la feuille A3 — résolution de problème en une page (contexte, problème, causes, objectif, plan d'actions, suivi).";
+const CACHE = "notion-1.0.57";
+const NOTES = "Outils CI : les dix outils regroupés par utilité (analyse de problème, résolution de problème, observation terrain, réflexion et idées).";
 const ASSETS = ["./", "./index.html", "./css/style.css", "./js/app.js", "./sw.js", "./manifest.webmanifest", "./icon.svg"];
 const CDN = /(^|\.)(cdn\.jsdelivr\.net|unpkg\.com|tessdata\.projectnaptha\.com)$/;
 

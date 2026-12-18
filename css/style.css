@@ -1152,3 +1152,14 @@ input[type="text"], input[type="password"], input[type="date"], input[type="time
   #modal-ci-pareto .modale-contenu,
   #modal-ci-a3 .modale-contenu { width: 96%; }
 }
+
+/* v1.0.57 : vue Outils CI — les dix outils regroupés par utilité.
+   Intertitres de famille dans la grille des tuiles : chaque
+   .ci-famille occupe toute la largeur (grid-column 1 / -1), libellé
+   annexe 13 px capitals espacées comme .section-titre, séparé de
+   14 px des tuiles qui suivent, sans marge au-dessus du premier ;
+   les tuiles elles-mêmes ne sont pas retouchées. */
+.ci-famille { grid-column: 1 / -1; margin: 14px 0 2px; font-size: 13px;
+  font-weight: 700; color: var(--muted2); letter-spacing: .4px;
+  text-transform: uppercase; }
+.ci-outils > .ci-famille:first-child { margin-top: 0; }

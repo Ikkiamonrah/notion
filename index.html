@@ -151,27 +151,29 @@
     <!-- Vue Outils CI (v1.0.12) -->
     <section class="vue cachee" id="vue-ci">
       <h2>Outils CI</h2>
-      <p class="aide" style="margin:0 0 12px">Outils CI : un appui sur une tuile ouvre l'outil, la feuille renseignée est sauvegardée ; d'autres s'ajouteront au fil des prochaines mises à jour.</p>
+      <p class="aide" style="margin:0 0 12px">Outils CI : un appui sur une tuile ouvre l'outil, la feuille renseignée est sauvegardée ; les dix outils sont regroupés par utilité (analyse de problème, résolution de problème, observation terrain, réflexion et idées), d'autres s'ajouteront au fil des prochaines mises à jour.</p>
       <!-- v1.0.21 : premier outil CI, le « 5 pourquoi » (analyse des
-           causes racines) : la tuile ouvre une feuille à renseigner. -->
+           causes racines) : la tuile ouvre une feuille à renseigner.
+           v1.0.57 : les dix outils sont regroupés par utilité en quatre
+           familles (analyse de problème, résolution de problème,
+           observation terrain, réflexion et idées), chaque intertitre
+           .ci-famille occupe toute la largeur de la grille. -->
       <div class="ci-outils">
+        <h4 class="ci-famille">Analyse de problème</h4>
+
+        <!-- v1.0.43 : sixième outil CI, le « QQOQCP » (cadrage complet
+             d'un problème par les six questions : quoi, où, quand,
+             qui, comment, pourquoi, puis plan d'actions). -->
+        <button class="ci-tuile" id="ci-qq">
+          <span class="ci-tuile-icone"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg></span>
+          <span class="ci-tuile-texte"><b>QQOQCP</b><span>Cadrage complet d'un problème : quoi, où, quand, qui, comment, pourquoi, puis plan d'actions.</span></span>
+        </button>
+
         <button class="ci-tuile" id="ci-5p">
           <span class="ci-tuile-icone"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg></span>
           <span class="ci-tuile-texte"><b>5 pourquoi</b><span>Décrire le problème, demander cinq fois « pourquoi », poser l'action corrective sur la cause racine.</span></span>
         </button>
-        <!-- v1.0.22 : deuxième outil CI, le « SWOT » (matrice forces,
-             faiblesses, opportunités, menaces au format de la trame). -->
-        <button class="ci-tuile" id="ci-swot">
-          <span class="ci-tuile-icone"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg></span>
-          <span class="ci-tuile-texte"><b>SWOT</b><span>Matrice 2×2 : forces, faiblesses, opportunités, menaces — un périmètre, une ligne par item.</span></span>
-        </button>
-        <!-- v1.0.32 : troisième outil CI, le « Gemba Walk » (relevé
-             terrain au format de la trame : en-tête du constat, grille
-             d'observation par axe, plan d'actions de suivi des écarts). -->
-        <button class="ci-tuile" id="ci-gw">
-          <span class="ci-tuile-icone"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M1 12s4-7 11-7 11 7 11 7-4 7-11 7-11-7-11-7z"/><circle cx="12" cy="12" r="3"/></svg></span>
-          <span class="ci-tuile-texte"><b>Gemba Walk</b><span>Relevé terrain : en-tête du constat, grille d'observation par axe (statut et constat par point de contrôle), plan d'actions de suivi des écarts.</span></span>
-        </button>
+
         <!-- v1.0.38 : quatrième outil CI, le « 6M » (diagramme des
              causes : effet constaté, six familles de causes — matière,
              machine, main-d'œuvre, méthode, milieu, mesure —, plan
@@ -180,34 +182,7 @@
           <span class="ci-tuile-icone"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.59" y1="13.51" x2="15.42" y2="17.49"/><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"/></svg></span>
           <span class="ci-tuile-texte"><b>6M</b><span>Diagramme des causes : effet constaté, six familles de causes (matière, machine, main-d'œuvre, méthode, milieu, mesure), une cause par ligne, plan d'actions.</span></span>
         </button>
-        <!-- v1.0.39 : cinquième outil CI, le « brainstorming »
-             (production d'idées sur un thème, une idée par ligne,
-             sélection des idées retenues, plan d'actions). -->
-        <button class="ci-tuile" id="ci-bs">
-          <span class="ci-tuile-icone"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10"/></svg></span>
-          <span class="ci-tuile-texte"><b>Brainstorming</b><span>Production d'idées sur un thème : idées émises une par ligne, sélection des idées retenues, plan d'actions.</span></span>
-        </button>
-        <!-- v1.0.43 : sixième outil CI, le « QQOQCP » (cadrage complet
-             d'un problème par les six questions : quoi, où, quand,
-             qui, comment, pourquoi, puis plan d'actions). -->
-        <button class="ci-tuile" id="ci-qq">
-          <span class="ci-tuile-icone"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg></span>
-          <span class="ci-tuile-texte"><b>QQOQCP</b><span>Cadrage complet d'un problème : quoi, où, quand, qui, comment, pourquoi, puis plan d'actions.</span></span>
-        </button>
-        <!-- v1.0.44 : septième outil CI, l'« audit 5S » (diagnostic
-             d'une zone par les cinq piliers : trier, ranger,
-             nettoyer, standardiser, pérenniser). -->
-        <button class="ci-tuile" id="ci-a5s">
-          <span class="ci-tuile-icone"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><rect x="8" y="2" width="8" height="4" rx="1"/></svg></span>
-          <span class="ci-tuile-texte"><b>Audit 5S</b><span>Diagnostic d'une zone par les cinq piliers (trier, ranger, nettoyer, standardiser, pérenniser) : statut et constat par point de contrôle, score global, plan d'actions.</span></span>
-        </button>
-        <!-- v1.0.44 : huitième outil CI, le « QR/QC » (résolution
-             rapide d'un problème qualité en quatre étapes : dommage,
-             analyse des causes, contre-mesures, suivi). -->
-        <button class="ci-tuile" id="ci-qr">
-          <span class="ci-tuile-icone"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/></svg></span>
-          <span class="ci-tuile-texte"><b>QR/QC</b><span>Résolution rapide d'un problème qualité : dommage constaté, analyse des causes, contre-mesures, suivi et vérification.</span></span>
-        </button>
+
         <!-- v1.0.55 : neuvième outil CI, le « Pareto » (classement des
              causes d'un problème par ordre décroissant : les lignes
              « libellé ; quantité » se classent seules, le diagramme à
@@ -217,6 +192,17 @@
           <span class="ci-tuile-icone"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="6" y1="20" x2="6" y2="4"/><line x1="12" y1="20" x2="12" y2="9"/><line x1="18" y1="20" x2="18" y2="14"/></svg></span>
           <span class="ci-tuile-texte"><b>Pareto</b><span>Classement des causes d'un problème : une ligne par cause « libellé ; quantité », barres, part et cumul en pourcentages, classe A des causes vitales.</span></span>
         </button>
+
+        <h4 class="ci-famille">Résolution de problème</h4>
+
+        <!-- v1.0.44 : huitième outil CI, le « QR/QC » (résolution
+             rapide d'un problème qualité en quatre étapes : dommage,
+             analyse des causes, contre-mesures, suivi). -->
+        <button class="ci-tuile" id="ci-qr">
+          <span class="ci-tuile-icone"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/></svg></span>
+          <span class="ci-tuile-texte"><b>QR/QC</b><span>Résolution rapide d'un problème qualité : dommage constaté, analyse des causes, contre-mesures, suivi et vérification.</span></span>
+        </button>
+
         <!-- v1.0.56 : dixième outil CI, la « feuille A3 » (résolution de
              problème en une page : contexte et justification, problème
              constaté, analyse des causes, objectif, plan d'actions,
@@ -225,6 +211,42 @@
           <span class="ci-tuile-icone"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="8" y1="13" x2="16" y2="13"/><line x1="8" y1="17" x2="16" y2="17"/></svg></span>
           <span class="ci-tuile-texte"><b>Feuille A3</b><span>Résolution de problème en une page : contexte, problème, analyse des causes, objectif, plan d'actions, suivi et leçons retenues.</span></span>
         </button>
+
+        <h4 class="ci-famille">Observation terrain</h4>
+
+        <!-- v1.0.32 : troisième outil CI, le « Gemba Walk » (relevé
+             terrain au format de la trame : en-tête du constat, grille
+             d'observation par axe, plan d'actions de suivi des écarts). -->
+        <button class="ci-tuile" id="ci-gw">
+          <span class="ci-tuile-icone"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M1 12s4-7 11-7 11 7 11 7-4 7-11 7-11-7-11-7z"/><circle cx="12" cy="12" r="3"/></svg></span>
+          <span class="ci-tuile-texte"><b>Gemba Walk</b><span>Relevé terrain : en-tête du constat, grille d'observation par axe (statut et constat par point de contrôle), plan d'actions de suivi des écarts.</span></span>
+        </button>
+
+        <!-- v1.0.44 : septième outil CI, l'« audit 5S » (diagnostic
+             d'une zone par les cinq piliers : trier, ranger,
+             nettoyer, standardiser, pérenniser). -->
+        <button class="ci-tuile" id="ci-a5s">
+          <span class="ci-tuile-icone"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><rect x="8" y="2" width="8" height="4" rx="1"/></svg></span>
+          <span class="ci-tuile-texte"><b>Audit 5S</b><span>Diagnostic d'une zone par les cinq piliers (trier, ranger, nettoyer, standardiser, pérenniser) : statut et constat par point de contrôle, score global, plan d'actions.</span></span>
+        </button>
+
+        <h4 class="ci-famille">Réflexion et idées</h4>
+
+        <!-- v1.0.22 : deuxième outil CI, le « SWOT » (matrice forces,
+             faiblesses, opportunités, menaces au format de la trame). -->
+        <button class="ci-tuile" id="ci-swot">
+          <span class="ci-tuile-icone"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg></span>
+          <span class="ci-tuile-texte"><b>SWOT</b><span>Matrice 2×2 : forces, faiblesses, opportunités, menaces — un périmètre, une ligne par item.</span></span>
+        </button>
+
+        <!-- v1.0.39 : cinquième outil CI, le « brainstorming »
+             (production d'idées sur un thème, une idée par ligne,
+             sélection des idées retenues, plan d'actions). -->
+        <button class="ci-tuile" id="ci-bs">
+          <span class="ci-tuile-icone"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10"/></svg></span>
+          <span class="ci-tuile-texte"><b>Brainstorming</b><span>Production d'idées sur un thème : idées émises une par ligne, sélection des idées retenues, plan d'actions.</span></span>
+        </button>
+
       </div>
     </section>
 
