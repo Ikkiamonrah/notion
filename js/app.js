@@ -278,7 +278,7 @@
    active et à faire avec l'échéance décalée de la période, ses
    sous-tâches rendues à faire et la récurrence propagée. */
 const APP = "Notion";
-const APPV = "1.0.55";
+const APPV = "1.0.56";
 const DATA_KEY = "notion-v1";
 const THEME_KEY = "notion-theme";
 const GH_KEY = "notion-gh";
@@ -492,6 +492,11 @@ const CI_QR_CHAMPS = ["dommage", "analyse", "mesures", "suivi"];
    données (une ligne par cause « libellé ; quantité ») et le plan
    d'actions. */
 const CI_PARETO_CHAMPS = ["theme", "items", "plan"];
+/* v1.0.56 : champs de la feuille A3 : les sept sections de la
+   résolution de problème en une page (titre du sujet, contexte et
+   justification, problème constaté, analyse des causes, objectif,
+   plan d'actions, suivi et leçons retenues). */
+const CI_A3_CHAMPS = ["theme", "contexte", "probleme", "analyse", "objectif", "actions", "suivi"];
 
 /* Normalisation : textes libres repris tels quels (les quadrants du
    SWOT gardent leurs lignes, les textes ne sont PAS trimés), absents
@@ -518,22 +523,24 @@ function normaliserCi(c) {
   const qr = (c && typeof c === "object" && c.qr) || {};
   /* v1.0.55 : feuille Pareto, même traitement que les sept autres. */
   const pareto = (c && typeof c === "object" && c.pareto) || {};
+  /* v1.0.56 : feuille A3, même traitement que les huit autres. */
+  const a3 = (c && typeof c === "object" && c.a3) || {};
   const lire = (champs, o) => {
     const r = {};
     champs.forEach(k => { r[k] = s(o, k); });
     return r;
   };
-  const champsDe = o => o === "swot" ? CI_SWOT_CHAMPS : o === "gw" ? CI_GW_CHAMPS : o === "6m" ? CI_6M_CHAMPS : o === "bs" ? CI_BS_CHAMPS : o === "qq" ? CI_QQ_CHAMPS : o === "a5s" ? CI_A5S_CHAMPS : o === "qr" ? CI_QR_CHAMPS : o === "pareto" ? CI_PARETO_CHAMPS : CI_5P_CHAMPS;
+  const champsDe = o => o === "swot" ? CI_SWOT_CHAMPS : o === "gw" ? CI_GW_CHAMPS : o === "6m" ? CI_6M_CHAMPS : o === "bs" ? CI_BS_CHAMPS : o === "qq" ? CI_QQ_CHAMPS : o === "a5s" ? CI_A5S_CHAMPS : o === "qr" ? CI_QR_CHAMPS : o === "pareto" ? CI_PARETO_CHAMPS : o === "a3" ? CI_A3_CHAMPS : CI_5P_CHAMPS;
   const enregistrees = (c && typeof c === "object" && Array.isArray(c.enregistrees) ? c.enregistrees : [])
-    .filter(t => t && typeof t === "object" && (t.outil === "5p" || t.outil === "swot" || t.outil === "gw" || t.outil === "6m" || t.outil === "bs" || t.outil === "qq" || t.outil === "a5s" || t.outil === "qr" || t.outil === "pareto"))
+    .filter(t => t && typeof t === "object" && (t.outil === "5p" || t.outil === "swot" || t.outil === "gw" || t.outil === "6m" || t.outil === "bs" || t.outil === "qq" || t.outil === "a5s" || t.outil === "qr" || t.outil === "pareto" || t.outil === "a3"))
     .map(t => ({
       id: typeof t.id === "string" && t.id ? t.id : uid(),
-      outil: t.outil === "swot" ? "swot" : t.outil === "gw" ? "gw" : t.outil === "6m" ? "6m" : t.outil === "bs" ? "bs" : t.outil === "qq" ? "qq" : t.outil === "a5s" ? "a5s" : t.outil === "qr" ? "qr" : t.outil === "pareto" ? "pareto" : "5p",
+      outil: t.outil === "swot" ? "swot" : t.outil === "gw" ? "gw" : t.outil === "6m" ? "6m" : t.outil === "bs" ? "bs" : t.outil === "qq" ? "qq" : t.outil === "a5s" ? "a5s" : t.outil === "qr" ? "qr" : t.outil === "pareto" ? "pareto" : t.outil === "a3" ? "a3" : "5p",
       titre: String(t.titre || "").trim(),
       date: dateValide(t.date) ? t.date : todayISO(),
       donnees: lire(champsDe(t.outil), t.donnees)
     }));
-  return { "5p": lire(CI_5P_CHAMPS, cinq), swot: lire(CI_SWOT_CHAMPS, swot), gw: lire(CI_GW_CHAMPS, gw), "6m": lire(CI_6M_CHAMPS, sixm), bs: lire(CI_BS_CHAMPS, bs), qq: lire(CI_QQ_CHAMPS, qq), a5s: lire(CI_A5S_CHAMPS, a5s), qr: lire(CI_QR_CHAMPS, qr), pareto: lire(CI_PARETO_CHAMPS, pareto), enregistrees: enregistrees };
+  return { "5p": lire(CI_5P_CHAMPS, cinq), swot: lire(CI_SWOT_CHAMPS, swot), gw: lire(CI_GW_CHAMPS, gw), "6m": lire(CI_6M_CHAMPS, sixm), bs: lire(CI_BS_CHAMPS, bs), qq: lire(CI_QQ_CHAMPS, qq), a5s: lire(CI_A5S_CHAMPS, a5s), qr: lire(CI_QR_CHAMPS, qr), pareto: lire(CI_PARETO_CHAMPS, pareto), a3: lire(CI_A3_CHAMPS, a3), enregistrees: enregistrees };
 }
 
 let state = { actions: [], reunions: [], kpis: [], masterplan: [], sites: [], faits: [], ci: normaliserCi() };
@@ -3080,6 +3087,86 @@ async function copierCiPareto() {
   }
 }
 
+/* ---------- v1.0.56 : outil CI « feuille A3 » ---------- */
+
+/* Résolution de problème en une page, du contexte aux leçons
+   retenues : le titre du sujet, la justification du traitement, le
+   constat chiffré, l'analyse des causes (une par ligne, le fruit des
+   autres outils CI : 5 pourquoi, Ishikawa, Pareto), l'objectif
+   mesurable, le plan d'actions et le suivi qui standardise et garde
+   l'acquis. Même fonctionnement que les neuf autres outils : feuille
+   sauvegardée à chaque saisie (clé ci), restaurée à l'ouverture,
+   copie dans le presse-papiers, trames enregistrées. */
+
+/* v1.0.56 : restauration de la feuille sauvegardée dans les champs. */
+function ecrireCiA3() {
+  CI_A3_CHAMPS.forEach(k => { $("f-a3-" + k).value = state.ci.a3[k]; });
+}
+/* v1.0.56 : lecture des champs vers les données puis sauvegarde. */
+function lireCiA3() {
+  CI_A3_CHAMPS.forEach(k => { state.ci.a3[k] = val("f-a3-" + k); });
+  sauvegarder();
+}
+
+/* v1.0.56 : au moins une des sept sections renseignée. */
+function a3Renseignee() {
+  return CI_A3_CHAMPS.some(k => val("f-a3-" + k).trim());
+}
+
+function ouvrirCiA3() {
+  ecrireCiA3();
+  rendreTramesCi("a3");
+  $("modal-ci-a3").classList.add("open");
+  $("f-a3-theme").focus();
+}
+function fermerCiA3() {
+  $("modal-ci-a3").classList.remove("open");
+}
+function texteCiA3() {
+  const theme = val("f-a3-theme").trim();
+  const L = [theme ? "A3 — " + theme : "Feuille A3"];
+  L.push("");
+  L.push("Contexte :");
+  const contexte = val("f-a3-contexte").trim();
+  L.push(contexte || "(non renseigné)");
+  L.push("");
+  L.push("Problème constaté :");
+  const probleme = val("f-a3-probleme").trim();
+  L.push(probleme || "(non renseigné)");
+  L.push("");
+  L.push("Analyse des causes :");
+  const causes = val("f-a3-analyse").split("\n").map(s => s.trim()).filter(Boolean);
+  if (causes.length) causes.forEach(l => L.push("- " + l));
+  else L.push("(aucune cause analysée)");
+  L.push("");
+  L.push("Objectif :");
+  const objectif = val("f-a3-objectif").trim();
+  L.push(objectif || "(non renseigné)");
+  L.push("");
+  L.push("Plan d'actions :");
+  const actions = val("f-a3-actions").split("\n").map(s => s.trim()).filter(Boolean);
+  if (actions.length) actions.forEach((l, n) => L.push((n + 1) + ". " + l));
+  else L.push("(aucune action définie)");
+  L.push("");
+  L.push("Suivi et leçons retenues :");
+  const suivi = val("f-a3-suivi").trim();
+  L.push(suivi || "(non renseigné)");
+  return L.join("\n");
+}
+async function copierCiA3() {
+  if (!a3Renseignee()) {
+    toast("Renseignez au moins une section avant de la copier.");
+    $("f-a3-theme").focus();
+    return;
+  }
+  try {
+    await navigator.clipboard.writeText(texteCiA3());
+    toast("Feuille A3 copiée dans le presse-papiers.");
+  } catch (e) {
+    toast("Copie automatique impossible sur cet appareil.");
+  }
+}
+
 /* ---------- v1.0.24 : trames enregistrées des outils CI ---------- */
 
 /* Une trame enregistrée conserve l'outil, un titre, sa date et les champs
@@ -3097,19 +3184,19 @@ async function copierCiPareto() {
    v1.0.44 : l'audit 5S et le QR/QC rejoignent les six outils
    (préfixes f-a5s- et f-qr-, les clés du titre reprennent la zone
    auditée et le dommage constaté). */
-function prefixeCi(outil) { return outil === "swot" ? "f-sw-" : outil === "gw" ? "f-gw-" : outil === "6m" ? "f-6m-" : outil === "bs" ? "f-bs-" : outil === "qq" ? "f-qq-" : outil === "a5s" ? "f-a5s-" : outil === "qr" ? "f-qr-" : outil === "pareto" ? "f-pa-" : "f-5p-"; }
-function champsCi(outil) { return outil === "swot" ? CI_SWOT_CHAMPS : outil === "gw" ? CI_GW_CHAMPS : outil === "6m" ? CI_6M_CHAMPS : outil === "bs" ? CI_BS_CHAMPS : outil === "qq" ? CI_QQ_CHAMPS : outil === "a5s" ? CI_A5S_CHAMPS : outil === "qr" ? CI_QR_CHAMPS : outil === "pareto" ? CI_PARETO_CHAMPS : CI_5P_CHAMPS; }
+function prefixeCi(outil) { return outil === "swot" ? "f-sw-" : outil === "gw" ? "f-gw-" : outil === "6m" ? "f-6m-" : outil === "bs" ? "f-bs-" : outil === "qq" ? "f-qq-" : outil === "a5s" ? "f-a5s-" : outil === "qr" ? "f-qr-" : outil === "pareto" ? "f-pa-" : outil === "a3" ? "f-a3-" : "f-5p-"; }
+function champsCi(outil) { return outil === "swot" ? CI_SWOT_CHAMPS : outil === "gw" ? CI_GW_CHAMPS : outil === "6m" ? CI_6M_CHAMPS : outil === "bs" ? CI_BS_CHAMPS : outil === "qq" ? CI_QQ_CHAMPS : outil === "a5s" ? CI_A5S_CHAMPS : outil === "qr" ? CI_QR_CHAMPS : outil === "pareto" ? CI_PARETO_CHAMPS : outil === "a3" ? CI_A3_CHAMPS : CI_5P_CHAMPS; }
 
 function enregistrerTrameCi(outil) {
   const champs = champsCi(outil);
   const pre = prefixeCi(outil);
-  const vide = outil === "gw" ? !gwGrilleRenseignee() : outil === "a5s" ? !a5sRenseignee() : outil === "6m" ? !sixmRenseignee() : outil === "bs" ? !bsRenseignee() : outil === "qq" ? !qqRenseignee() : outil === "qr" ? !qrRenseignee() : outil === "pareto" ? !paretoRenseignee() : champs.every(k => !val(pre + k).trim());
+  const vide = outil === "gw" ? !gwGrilleRenseignee() : outil === "a5s" ? !a5sRenseignee() : outil === "6m" ? !sixmRenseignee() : outil === "bs" ? !bsRenseignee() : outil === "qq" ? !qqRenseignee() : outil === "qr" ? !qrRenseignee() : outil === "pareto" ? !paretoRenseignee() : outil === "a3" ? !a3Renseignee() : champs.every(k => !val(pre + k).trim());
   if (vide) {
-    toast(outil === "swot" ? "Renseignez au moins un quadrant avant d'enregistrer." : outil === "gw" ? "Renseignez au moins un point de la grille avant d'enregistrer." : outil === "a5s" ? "Renseignez au moins un point de la grille avant d'enregistrer." : outil === "6m" ? "Renseignez au moins une famille de causes avant d'enregistrer." : outil === "bs" ? "Renseignez au moins une idée avant d'enregistrer." : outil === "qq" ? "Renseignez au moins une réponse avant d'enregistrer." : outil === "qr" ? "Renseignez au moins une étape avant d'enregistrer." : outil === "pareto" ? "Renseignez au moins une ligne de données avant d'enregistrer." : "Renseignez d'abord le problème constaté.");
+    toast(outil === "swot" ? "Renseignez au moins un quadrant avant d'enregistrer." : outil === "gw" ? "Renseignez au moins un point de la grille avant d'enregistrer." : outil === "a5s" ? "Renseignez au moins un point de la grille avant d'enregistrer." : outil === "6m" ? "Renseignez au moins une famille de causes avant d'enregistrer." : outil === "bs" ? "Renseignez au moins une idée avant d'enregistrer." : outil === "qq" ? "Renseignez au moins une réponse avant d'enregistrer." : outil === "qr" ? "Renseignez au moins une étape avant d'enregistrer." : outil === "pareto" ? "Renseignez au moins une ligne de données avant d'enregistrer." : outil === "a3" ? "Renseignez au moins une section avant d'enregistrer." : "Renseignez d'abord le problème constaté.");
     return;
   }
-  const nom = outil === "swot" ? "SWOT" : outil === "gw" ? "Gemba Walk" : outil === "a5s" ? "Audit 5S" : outil === "6m" ? "6M" : outil === "bs" ? "Brainstorming" : outil === "qq" ? "QQOQCP" : outil === "qr" ? "QR/QC" : outil === "pareto" ? "Pareto" : "5 pourquoi";
-  const cle = outil === "swot" ? "perimetre" : outil === "gw" ? "secteur" : outil === "a5s" ? "zone" : outil === "6m" ? "effet" : outil === "bs" ? "theme" : outil === "qq" ? "quoi" : outil === "qr" ? "dommage" : outil === "pareto" ? "theme" : "probleme";
+  const nom = outil === "swot" ? "SWOT" : outil === "gw" ? "Gemba Walk" : outil === "a5s" ? "Audit 5S" : outil === "6m" ? "6M" : outil === "bs" ? "Brainstorming" : outil === "qq" ? "QQOQCP" : outil === "qr" ? "QR/QC" : outil === "pareto" ? "Pareto" : outil === "a3" ? "A3" : "5 pourquoi";
+  const cle = outil === "swot" ? "perimetre" : outil === "gw" ? "secteur" : outil === "a5s" ? "zone" : outil === "6m" ? "effet" : outil === "bs" ? "theme" : outil === "qq" ? "quoi" : outil === "qr" ? "dommage" : outil === "pareto" ? "theme" : outil === "a3" ? "theme" : "probleme";
   const titreBrut = val(pre + cle).trim();
   const t = {
     id: uid(),
@@ -3131,7 +3218,7 @@ function chargerTrameCi(outil, id) {
   const pre = prefixeCi(outil);
   champsCi(outil).forEach(k => { $(pre + k).value = t.donnees[k] || ""; });
   /* La trame chargée devient la feuille courante (clé ci) aussitôt. */
-  if (outil === "swot") lireCiSwot(); else if (outil === "gw") lireCiGw(); else if (outil === "a5s") lireCiA5s(); else if (outil === "6m") lireCi6m(); else if (outil === "bs") lireCiBs(); else if (outil === "qq") lireCiQq(); else if (outil === "qr") lireCiQr(); else if (outil === "pareto") lireCiPareto(); else lireCi5p();
+  if (outil === "swot") lireCiSwot(); else if (outil === "gw") lireCiGw(); else if (outil === "a5s") lireCiA5s(); else if (outil === "6m") lireCi6m(); else if (outil === "bs") lireCiBs(); else if (outil === "qq") lireCiQq(); else if (outil === "qr") lireCiQr(); else if (outil === "pareto") lireCiPareto(); else if (outil === "a3") lireCiA3(); else lireCi5p();
   toast("Trame chargée.");
 }
 
@@ -3146,7 +3233,7 @@ function supprimerTrameCi(outil, id) {
    fenêtre : une ligne par trame (titre et date), un appui charge la
    trame dans les champs, le bouton la supprime. */
 function rendreTramesCi(outil) {
-  const cont = $(outil === "swot" ? "sw-trames" : outil === "gw" ? "gw-trames" : outil === "a5s" ? "a5s-trames" : outil === "6m" ? "sixm-trames" : outil === "bs" ? "bs-trames" : outil === "qq" ? "qq-trames" : outil === "qr" ? "qr-trames" : outil === "pareto" ? "pa-trames" : "c5-trames");
+  const cont = $(outil === "swot" ? "sw-trames" : outil === "gw" ? "gw-trames" : outil === "a5s" ? "a5s-trames" : outil === "6m" ? "sixm-trames" : outil === "bs" ? "bs-trames" : outil === "qq" ? "qq-trames" : outil === "qr" ? "qr-trames" : outil === "pareto" ? "pa-trames" : outil === "a3" ? "a3-trames" : "c5-trames");
   const liste = state.ci.enregistrees.filter(t => t.outil === outil);
   if (!liste.length) { cont.innerHTML = ""; return; }
   let h = '<p class="aide" style="margin:10px 0 6px">Trames enregistrées (un appui charge la trame) :</p>';
@@ -3170,7 +3257,7 @@ async function effacerCi(outil) {
   if (!(await confirmer("Effacer le formulaire", "Voulez-vous effacer le formulaire ?"))) return;
   const pre = prefixeCi(outil);
   champsCi(outil).forEach(k => { $(pre + k).value = ""; });
-  if (outil === "swot") lireCiSwot(); else if (outil === "gw") lireCiGw(); else if (outil === "a5s") lireCiA5s(); else if (outil === "6m") lireCi6m(); else if (outil === "bs") lireCiBs(); else if (outil === "qq") lireCiQq(); else if (outil === "qr") lireCiQr(); else if (outil === "pareto") lireCiPareto(); else lireCi5p();
+  if (outil === "swot") lireCiSwot(); else if (outil === "gw") lireCiGw(); else if (outil === "a5s") lireCiA5s(); else if (outil === "6m") lireCi6m(); else if (outil === "bs") lireCiBs(); else if (outil === "qq") lireCiQq(); else if (outil === "qr") lireCiQr(); else if (outil === "pareto") lireCiPareto(); else if (outil === "a3") lireCiA3(); else lireCi5p();
   toast("Formulaire effacé.");
 }
 
@@ -3262,7 +3349,7 @@ function brancherEvenements() {
   document.addEventListener("keydown", e => {
     if (e.key !== "Escape") return;
     if (confirmReso) { cloturerConfirm(false); return; }
-    for (const id of ["modal-action", "modal-reunion", "modal-kpi", "modal-mp", "modal-ci-5p", "modal-ci-swot", "modal-ci-gw", "modal-ci-6m", "modal-ci-bs", "modal-ci-qq", "modal-ci-a5s", "modal-ci-qr", "modal-ci-pareto"]) {
+    for (const id of ["modal-action", "modal-reunion", "modal-kpi", "modal-mp", "modal-ci-5p", "modal-ci-swot", "modal-ci-gw", "modal-ci-6m", "modal-ci-bs", "modal-ci-qq", "modal-ci-a5s", "modal-ci-qr", "modal-ci-pareto", "modal-ci-a3"]) {
       const m = $(id);
       if (m.classList.contains("open")) { if (id === "modal-action") actionId = null; if (id === "modal-reunion") reunionId = null; if (id === "modal-kpi") { kpiId = null; kpiMesureOrig = null; } if (id === "modal-mp") mpId = null; m.classList.remove("open"); return; }
     }
@@ -3604,6 +3691,23 @@ function brancherEvenements() {
     if (ligne) { chargerTrameCi("pareto", ligne.getAttribute("data-id")); rendrePareto(); }
   });
   $("f-pa-effacer").onclick = async () => { await effacerCi("pareto"); rendrePareto(); };
+
+  /* v1.0.56 : outil CI « feuille A3 » : la tuile ouvre la résolution
+     de problème en une page, la copie reprend les sept sections,
+     clic hors contenu et Échap referment sans rien effacer. */
+  $("ci-a3").onclick = ouvrirCiA3;
+  $("f-a3-copier").onclick = copierCiA3;
+  $("f-a3-fermer").onclick = fermerCiA3;
+  $("modal-ci-a3").addEventListener("click", e => { if (e.target.id === "modal-ci-a3") fermerCiA3(); });
+  for (const k of CI_A3_CHAMPS) $("f-a3-" + k).addEventListener("input", lireCiA3);
+  $("f-a3-enregistrer").onclick = () => enregistrerTrameCi("a3");
+  $("a3-trames").addEventListener("click", e => {
+    const b = boutonListe(e);
+    if (b && b.dataset.op === "suppr") { supprimerTrameCi("a3", b.dataset.id); return; }
+    const ligne = e.target.closest ? e.target.closest(".ci-trame") : null;
+    if (ligne) chargerTrameCi("a3", ligne.getAttribute("data-id"));
+  });
+  $("f-a3-effacer").onclick = () => effacerCi("a3");
   $("modal-mp").addEventListener("click", e => { if (e.target.id === "modal-mp") fermerMp(); });
 
   for (const id of ["act-f-statut", "act-f-site", "act-f-resp"]) $(id).addEventListener("change", renduActions);
