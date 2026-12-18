@@ -96,6 +96,10 @@
    « Fait » est archivée : elle rejoint l'Archive (date du jour),
    quitte les vues actives et s'y rouvre par « Rouvrir » ; les actions
    soldées d'avant le chantier sont rattrapées au chargement. */
+/* v1.0.63 : barre de compteurs d'Aujourd'hui sur une seule ligne
+   (valeur et libellé côte à côte, tuile de 28 px avec bordures
+   contre 43 px) : bloc css posé en fin de style.css, blocs
+   antérieurs non retouchés. */
 /* v1.0.62 : barre de compteurs de la vue Aujourd'hui encore réduite
    en hauteur (tuile de 43 px avec bordures contre 56,5 px) : bloc css
    posé en fin de style.css, blocs antérieurs non retouchés. */
@@ -308,7 +312,7 @@ le format A4 Latin-1 du compte rendu ; garde sur feuille vide. */
    active et à faire avec l'échéance décalée de la période, ses
    sous-tâches rendues à faire et la récurrence propagée. */
 const APP = "Notion";
-const APPV = "1.0.62";
+const APPV = "1.0.63";
 const DATA_KEY = "notion-v1";
 const THEME_KEY = "notion-theme";
 const GH_KEY = "notion-gh";
