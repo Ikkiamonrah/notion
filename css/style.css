@@ -1163,3 +1163,25 @@ input[type="text"], input[type="password"], input[type="date"], input[type="time
   font-weight: 700; color: var(--muted2); letter-spacing: .4px;
   text-transform: uppercase; }
 .ci-outils > .ci-famille:first-child { margin-top: 0; }
+
+/* v1.0.61 : bandeau supérieur réduit au gabarit des bandeaux de vues,
+   en prenant pour référence le titre de la vue Actions (.vue h2 :
+   ligne de 24 px entre marges de 2 et 12 px, soit un bloc de 38 px).
+   Le contenu du bandeau passe à 24 px de haut (icône 18 px, marque
+   14 px sur ligne de 24 px, bouton Réglages de 24 px) et le padding
+   vertical à 7 px : hauteur totale 38 px, identique au bloc titre des
+   vues ; 4 px en paysage étroit (32 px) et 5 px sur grand écran
+   (34 px). Bloc posé en fin de feuille, blocs antérieurs non
+   retouchés. */
+.entete { padding: 7px 14px; }
+.marque { gap: 8px; }
+.marque img { width: 18px; height: 18px; border-radius: 6px; }
+.marque h1 { font-size: 14px; line-height: 24px; }
+.btn-reglages-haut { padding: 4px 9px; border-radius: 10px; }
+.btn-reglages-haut svg { width: 14px; height: 14px; }
+@media (orientation: landscape) and (max-height: 550px) and (max-width: 1099px) {
+  .entete { padding: 4px 12px; }
+}
+@media (min-width: 1100px) {
+  .entete { padding: 5px 18px; }
+}

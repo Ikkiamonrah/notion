@@ -1,5 +1,5 @@
-const CACHE = "notion-1.0.60";
-const NOTES = "Aujourd'hui : section Prochaines échéances (trente jours) ; export PDF des comptes rendus et des feuilles CI.";
+const CACHE = "notion-1.0.61";
+const NOTES = "Bandeau supérieur réduit au gabarit des titres de vue (38 px) ; Aujourd'hui : section Prochaines échéances (trente jours) ; export PDF des comptes rendus et des feuilles CI.";
 const ASSETS = ["./", "./index.html", "./css/style.css", "./js/app.js", "./sw.js", "./manifest.webmanifest", "./icon.svg"];
 const CDN = /(^|\.)(cdn\.jsdelivr\.net|unpkg\.com|tessdata\.projectnaptha\.com)$/;
 
