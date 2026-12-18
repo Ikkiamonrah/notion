@@ -1,5 +1,5 @@
-const CACHE = "notion-1.0.57";
-const NOTES = "Outils CI : les dix outils regroupés par utilité (analyse de problème, résolution de problème, observation terrain, réflexion et idées).";
+const CACHE = "notion-1.0.58";
+const NOTES = "Comptes rendus : bouton PDF dans la fenêtre d'un compte rendu, export en fichier PDF généré par l'application.";
 const ASSETS = ["./", "./index.html", "./css/style.css", "./js/app.js", "./sw.js", "./manifest.webmanifest", "./icon.svg"];
 const CDN = /(^|\.)(cdn\.jsdelivr\.net|unpkg\.com|tessdata\.projectnaptha\.com)$/;
 
