@@ -2095,3 +2095,116 @@ input:focus, select:focus, textarea:focus { box-shadow: 0 0 0 3px var(--accent-s
   .carte.tuile-rail .actions-ligne { padding-left: 0; }
   .tuile-progression-track { max-width: 28vw; }
 }
+
+/* v1.0.67 : icône de recherche bornée et barre de statistiques compacte.
+   Le sélecteur historique .acc-tete .stats-mini div s'appliquait aussi au
+   bloc interne .kpi-top-modern, lui donnant une seconde carte avec son
+   padding et sa bordure. Ce bloc neutralise cet effet et aligne chaque
+   indicateur sur une ligne courte : icône, valeur, libellé. */
+.recherche-globale svg {
+  width: 16px !important;
+  height: 16px !important;
+  min-width: 16px;
+  max-width: 16px;
+}
+nav button svg {
+  width: 18px;
+  height: 18px;
+  min-width: 18px;
+  max-width: 18px;
+  flex: 0 0 18px;
+}
+.acc-tete { margin-bottom: 14px; }
+.acc-tete .stats-mini {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 6px;
+  padding: 6px;
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  background: var(--card);
+  box-shadow: var(--shadow);
+}
+.acc-tete .stats-mini div.kpi-modern {
+  display: grid;
+  grid-template-columns: 26px auto minmax(0, 1fr);
+  grid-template-rows: 26px;
+  align-items: center;
+  column-gap: 8px;
+  min-width: 0;
+  padding: 8px 10px;
+  overflow: hidden;
+  border: 0;
+  border-radius: 11px;
+  background: transparent;
+  box-shadow: none;
+}
+.acc-tete .stats-mini div.kpi-modern::after {
+  width: 64px;
+  height: 64px;
+  right: -24px;
+  top: -24px;
+}
+.acc-tete .stats-mini .kpi-top-modern {
+  display: contents;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  overflow: visible;
+  border: 0;
+  border-radius: 0;
+  background: none;
+  box-shadow: none;
+}
+.acc-tete .stats-mini .kpi-icon-modern {
+  grid-column: 1;
+  grid-row: 1;
+  width: 26px;
+  height: 26px;
+  flex: 0 0 26px;
+  margin: 0;
+  border-radius: 8px;
+}
+.acc-tete .stats-mini .kpi-icon-modern svg { width: 14px; height: 14px; }
+.acc-tete .stats-mini .kpi-trend-modern { display: none; }
+.acc-tete .stats-mini div.kpi-modern > b {
+  grid-column: 2;
+  grid-row: 1;
+  margin: 0;
+  font-size: 20px;
+  line-height: 1;
+}
+.acc-tete .stats-mini .kpi-label-modern {
+  grid-column: 3;
+  grid-row: 1;
+  min-width: 0;
+  margin: 0;
+  overflow: hidden;
+  font-size: 10.5px;
+  line-height: 1.25;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+@media (max-width: 1100px) {
+  .acc-tete .stats-mini { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 760px) {
+  .acc-tete .stats-mini { gap: 4px; padding: 5px; }
+  .acc-tete .stats-mini div.kpi-modern { padding: 7px 8px; column-gap: 7px; }
+  .acc-tete .stats-mini div.kpi-modern > b { font-size: 18px; }
+}
+@media (max-width: 480px) {
+  .acc-tete .stats-mini { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .acc-tete .stats-mini div.kpi-modern {
+    grid-template-columns: 26px minmax(0, 1fr);
+    grid-template-rows: 20px 14px;
+    row-gap: 2px;
+    padding: 8px;
+  }
+  .acc-tete .stats-mini .kpi-icon-modern { grid-row: 1 / span 2; }
+  .acc-tete .stats-mini div.kpi-modern > b { grid-column: 2; grid-row: 1; }
+  .acc-tete .stats-mini .kpi-label-modern {
+    grid-column: 2;
+    grid-row: 2;
+    white-space: normal;
+  }
+}

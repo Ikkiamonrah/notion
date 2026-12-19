@@ -1,5 +1,5 @@
-const CACHE = "notion-1.0.66";
-const NOTES = "Tuiles de tâches à rail latéral coloré par site dans Aujourd'hui et Actions, avec case de soldation et progression des sous-tâches.";
+const CACHE = "notion-1.0.67";
+const NOTES = "Icône de recherche réduite à 16 px et barre de statistiques d'Aujourd'hui compacte, avec indicateurs alignés sur une ligne courte.";
 const ASSETS = ["./", "./index.html", "./css/style.css", "./js/app.js", "./sw.js", "./manifest.webmanifest", "./icon.svg"];
 const CDN = /(^|\.)(cdn\.jsdelivr\.net|unpkg\.com|tessdata\.projectnaptha\.com)$/;
 

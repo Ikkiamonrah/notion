@@ -96,6 +96,9 @@
    « Fait » est archivée : elle rejoint l'Archive (date du jour),
    quitte les vues actives et s'y rouvre par « Rouvrir » ; les actions
    soldées d'avant le chantier sont rattrapées au chargement. */
+/* v1.0.67 : icône de recherche bornée à 16 px et barre de statistiques
+   d'Aujourd'hui compacte : les indicateurs restent recalculés depuis les
+   données, sans modification des fonctionnalités ou des interactions. */
 /* v1.0.66 : tuiles de tâches à rail latéral dans Aujourd'hui et Actions.
    La couleur du rail suit le site, une case de gauche solde l'action et
    la progression des sous-tâches est affichée. Le Kanban, l'Archive,
@@ -328,7 +331,7 @@ le format A4 Latin-1 du compte rendu ; garde sur feuille vide. */
    active et à faire avec l'échéance décalée de la période, ses
    sous-tâches rendues à faire et la récurrence propagée. */
 const APP = "Notion";
-const APPV = "1.0.66";
+const APPV = "1.0.67";
 const DATA_KEY = "notion-v1";
 const THEME_KEY = "notion-theme";
 const GH_KEY = "notion-gh";
