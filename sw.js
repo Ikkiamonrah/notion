@@ -1,5 +1,5 @@
-const CACHE = "notion-1.0.74";
-const NOTES = "Le panneau Répartition d'Aujourd'hui est replacé dans la colonne principale pour éviter le trou vertical.";
+const CACHE = "notion-1.0.75";
+const NOTES = "Le panneau Focus du jour est placé en tête de la colonne latérale d'Aujourd'hui pour le rendre visible.";
 const ASSETS = ["./", "./index.html", "./css/style.css", "./js/app.js", "./sw.js", "./manifest.webmanifest", "./icon.svg"];
 const CDN = /(^|\.)(cdn\.jsdelivr\.net|unpkg\.com|tessdata\.projectnaptha\.com)$/;
 

@@ -96,6 +96,9 @@
    « Fait » est archivée : elle rejoint l'Archive (date du jour),
    quitte les vues actives et s'y rouvre par « Rouvrir » ; les actions
    soldées d'avant le chantier sont rattrapées au chargement. */
+/* v1.0.75 : vue Aujourd'hui : le panneau Focus du jour est remonté en
+   tête de la colonne latérale, avant Charge de la semaine et Prochaines
+   échéances, pour le rendre visible dès l'ouverture de la vue. */
 /* v1.0.74 : vue Aujourd'hui : le panneau Répartition des actions
    actives est déplacé dans la colonne principale et Focus dans la
    colonne latérale ; la rangée commune est supprimée pour éviter le
@@ -355,7 +358,7 @@ le format A4 Latin-1 du compte rendu ; garde sur feuille vide. */
    active et à faire avec l'échéance décalée de la période, ses
    sous-tâches rendues à faire et la récurrence propagée. */
 const APP = "Notion";
-const APPV = "1.0.74";
+const APPV = "1.0.75";
 const DATA_KEY = "notion-v1";
 const THEME_KEY = "notion-theme";
 const GH_KEY = "notion-gh";

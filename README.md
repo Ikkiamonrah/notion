@@ -24,6 +24,7 @@ Application web progressive (PWA) de pilotage du quotidien professionnel : prior
 
 Seules les deux dernières mises à jour sont conservées ici pour simplifier la lecture.
 
+- 1.0.75 : panneau Focus du jour remonté en tête de la colonne latérale d'Aujourd'hui pour le rendre visible dès l'ouverture de la vue
 - 1.0.74 : panneau Répartition des actions actives replacé dans la colonne principale d'Aujourd'hui et Focus dans la colonne latérale, sans rangée commune source de trou vertical
 - 1.0.73 : icône Accueil (maison) pour le menu Aujourd'hui, avec libellé et navigation conservés
 - 1.0.72 : Prochaines échéances d'Aujourd'hui affichées par titre seul, avec info-bulle des informations complémentaires au survol et ouverture de la fiche complète au clic
