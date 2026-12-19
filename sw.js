@@ -1,5 +1,5 @@
-const CACHE = "notion-1.0.65";
-const NOTES = "Alignement structurel sur la maquette moderne : barre latérale réelle, recherche globale, sélecteur rapide de thème, cartes KPI et cockpit de pilotage recalculés depuis les données.";
+const CACHE = "notion-1.0.66";
+const NOTES = "Tuiles de tâches à rail latéral coloré par site dans Aujourd'hui et Actions, avec case de soldation et progression des sous-tâches.";
 const ASSETS = ["./", "./index.html", "./css/style.css", "./js/app.js", "./sw.js", "./manifest.webmanifest", "./icon.svg"];
 const CDN = /(^|\.)(cdn\.jsdelivr\.net|unpkg\.com|tessdata\.projectnaptha\.com)$/;
 

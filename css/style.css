@@ -2031,3 +2031,67 @@ input:focus, select:focus, textarea:focus { box-shadow: 0 0 0 3px var(--accent-s
   main { padding: 10px 12px; }
   .nav-brand, .nav-footer { display: none; }
 }
+
+/* v1.0.66 : tuiles de tâches à rail latéral, vues Aujourd'hui et Actions.
+   Le rail reprend la couleur du site, la case de gauche solde l'action et
+   la progression des sous-tâches reste visible sans changer les données. */
+.carte.tuile-rail {
+  position: relative;
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  padding-left: 20px;
+}
+.carte.tuile-rail::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 12px;
+  bottom: 12px;
+  width: 4px;
+  border-radius: 0 4px 4px 0;
+  background: var(--tuile-site, var(--accent));
+}
+#act-liste .carte.tuile-rail,
+.liste-modern .carte.tuile-rail {
+  padding: 16px 16px 16px 20px;
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  background: var(--card);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, .06);
+}
+#act-liste .carte.tuile-rail:hover,
+.liste-modern .carte.tuile-rail:hover {
+  border-color: var(--line-strong);
+  background: var(--card-hover);
+}
+.tuile-check {
+  width: 22px;
+  height: 22px;
+  flex: 0 0 22px;
+  display: grid;
+  place-items: center;
+  padding: 0;
+  border: 1.5px solid var(--line-strong);
+  border-radius: 7px;
+  color: transparent;
+  background: transparent;
+  font-size: 12px;
+  font-weight: 800;
+}
+.tuile-check:hover { color: #34d399; border-color: #34d399; }
+.carte.tuile-rail .carte-corps { flex: 1 1 auto; min-width: 0; }
+.carte.tuile-rail .actions-ligne { flex: 0 0 auto; margin: 0; justify-content: flex-end; align-items: flex-start; }
+.tuile-progression { display: flex; align-items: center; gap: 8px; margin-top: 9px; color: var(--muted2); font-size: 10px; }
+.tuile-progression-track { width: 120px; max-width: 35vw; height: 5px; overflow: hidden; border-radius: 999px; background: var(--card-hover); }
+.tuile-progression-track > span { display: block; height: 100%; border-radius: inherit; }
+@media (max-width: 760px) {
+  .carte.tuile-rail { flex-wrap: wrap; }
+  .carte.tuile-rail .actions-ligne { flex: 1 1 100%; justify-content: flex-start; padding-left: 34px; }
+}
+@media (max-width: 480px) {
+  #act-liste .carte.tuile-rail,
+  .liste-modern .carte.tuile-rail { padding: 14px 12px 14px 16px; }
+  .carte.tuile-rail .actions-ligne { padding-left: 0; }
+  .tuile-progression-track { max-width: 28vw; }
+}
