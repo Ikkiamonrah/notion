@@ -1,5 +1,5 @@
-const CACHE = "notion-1.0.72";
-const NOTES = "Dans Prochaines échéances d'Aujourd'hui, seuls les titres des actions sont affichés ; le survol ouvre une info-bulle avec les informations complémentaires.";
+const CACHE = "notion-1.0.73";
+const NOTES = "Le menu Aujourd'hui utilise l'icône Accueil (maison).";
 const ASSETS = ["./", "./index.html", "./css/style.css", "./js/app.js", "./sw.js", "./manifest.webmanifest", "./icon.svg"];
 const CDN = /(^|\.)(cdn\.jsdelivr\.net|unpkg\.com|tessdata\.projectnaptha\.com)$/;
 

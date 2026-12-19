@@ -96,6 +96,8 @@
    « Fait » est archivée : elle rejoint l'Archive (date du jour),
    quitte les vues actives et s'y rouvre par « Rouvrir » ; les actions
    soldées d'avant le chantier sont rattrapées au chargement. */
+/* v1.0.73 : menu Aujourd'hui : icône Accueil (maison) à la place de
+   l'icône soleil ; le libellé, la navigation et les données sont conservés. */
 /* v1.0.72 : vue Aujourd'hui, section Prochaines échéances : seuls les
    titres des actions sont affichés. Le survol d'une carte ouvre une
    info-bulle avec le complément d'informations ; un clic ouvre toujours
@@ -349,7 +351,7 @@ le format A4 Latin-1 du compte rendu ; garde sur feuille vide. */
    active et à faire avec l'échéance décalée de la période, ses
    sous-tâches rendues à faire et la récurrence propagée. */
 const APP = "Notion";
-const APPV = "1.0.72";
+const APPV = "1.0.73";
 const DATA_KEY = "notion-v1";
 const THEME_KEY = "notion-theme";
 const GH_KEY = "notion-gh";
