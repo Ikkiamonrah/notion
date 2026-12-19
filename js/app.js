@@ -96,6 +96,10 @@
    « Fait » est archivée : elle rejoint l'Archive (date du jour),
    quitte les vues actives et s'y rouvre par « Rouvrir » ; les actions
    soldées d'avant le chantier sont rattrapées au chargement. */
+/* v1.0.71 : pleine largeur des vues Aujourd'hui, Actions, Réunions,
+   KPI, Masterplan, Archive et IA, notamment en paysage. La classe
+   vue-large est étendue à toutes les vues et appliquée au chargement
+   initial ; les données et les interactions sont conservées. */
 /* v1.0.70 : correction du repli automatique du menu latéral : le rail
    d'icônes s'applique à tous les écrans de bureau et de tablette, sans
    borne haute ; la navigation mobile, les données et les interactions
@@ -341,7 +345,7 @@ le format A4 Latin-1 du compte rendu ; garde sur feuille vide. */
    active et à faire avec l'échéance décalée de la période, ses
    sous-tâches rendues à faire et la récurrence propagée. */
 const APP = "Notion";
-const APPV = "1.0.70";
+const APPV = "1.0.71";
 const DATA_KEY = "notion-v1";
 const THEME_KEY = "notion-theme";
 const GH_KEY = "notion-gh";
@@ -1031,16 +1035,19 @@ let vueActive = "accueil";
    faits, préservée par la normalisation et l'export JSON) et la vue
    pourra être rétablie sans perte. */
 const VUES = ["accueil", "actions", "gantt", "kanban", "reunions", "kpis", "masterplan", "ci", "archives", "ia"];
+/* v1.0.71 : toutes les vues disponibles utilisent la largeur utile de
+   l'affichage ; la liste reste explicite pour les futures vues. */
+const VUES_PLEINE_LARGEUR = ["accueil", "actions", "gantt", "kanban", "reunions", "kpis", "masterplan", "ci", "archives", "ia"];
 
 function showVue(v) {
   if (VUES.indexOf(v) === -1) v = "accueil";
   vueActive = v;
-  /* v1.0.20 : Gantt et Kanban occupent toute la largeur de page ; les
-     autres vues gardent la colonne de lecture. v1.0.23 : la vue
-     Outils CI occupe toute la largeur aussi (les tuiles s'étirent,
-     la zone disponible est mieux utilisée en paysage). */
+  /* v1.0.20 : Gantt et Kanban occupent toute la largeur de page. */
+  /* v1.0.23 : la vue Outils CI occupe toute la largeur aussi. */
+  /* v1.0.71 : aujourd'hui, actions, réunions, KPI, Masterplan, archive
+     et IA rejoignent ces vues en pleine largeur, y compris en paysage. */
   const m = document.querySelector("main");
-  if (m) m.classList.toggle("vue-large", v === "gantt" || v === "kanban" || v === "ci");
+  if (m) m.classList.toggle("vue-large", VUES_PLEINE_LARGEUR.indexOf(v) !== -1);
   for (const s of document.querySelectorAll("main .vue")) s.classList.toggle("cachee", s.id !== "vue-" + v);
   for (const b of document.querySelectorAll("nav button")) b.classList.toggle("act", b.dataset.vue === v);
 }
@@ -4261,7 +4268,9 @@ majEtatConnexion();
 $("pied").innerHTML = APP + " · version " + APPV + '<span id="pied-connexion" style="display:' + (navigator.onLine ? "none" : "inline") + '"> · hors ligne</span>';
 
 const paramsVue = new URLSearchParams(location.search).get("vue");
-if (paramsVue) showVue(paramsVue);
+/* v1.0.71 : appliquer aussi la classe de pleine largeur à la vue
+   aujourd'hui affichée sans paramètre d'URL au chargement initial. */
+showVue(paramsVue || "accueil");
 
 /* Récupération automatique à l'ouverture si l'option est cochée. */
 (async () => {

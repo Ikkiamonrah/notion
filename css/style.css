@@ -2336,3 +2336,19 @@ nav button svg {
   footer { padding: 6px 24px 16px; text-align: left; }
   #toast { left: calc(50% + 38px); bottom: 24px; }
 }
+
+/* v1.0.71 : les vues en pleine largeur occupent toute la zone utile,
+   sans plafond de lecture ni marge automatique. En paysage de tablette
+   ou de bureau, le cockpit conserve ses deux colonnes pour exploiter
+   cette largeur ; le rail latéral et le bandeau mobile sont inchangés. */
+main.vue-large {
+  width: 100%;
+  max-width: none;
+  margin: 0;
+}
+@media (orientation: landscape) and (min-width: 761px) {
+  .dashboard-modern,
+  .bottom-modern {
+    grid-template-columns: minmax(0, 1.65fr) minmax(280px, .85fr);
+  }
+}

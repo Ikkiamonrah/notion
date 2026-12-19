@@ -1,5 +1,5 @@
-const CACHE = "notion-1.0.70";
-const NOTES = "Menu latéral replié automatiquement en rail d'icônes sur tous les écrans de bureau et de tablette, avec info-bulles et navigation mobile conservée.";
+const CACHE = "notion-1.0.71";
+const NOTES = "Les vues Aujourd'hui, Actions, Réunions, KPI, Masterplan, Archive et IA utilisent toute la largeur disponible, notamment en paysage.";
 const ASSETS = ["./", "./index.html", "./css/style.css", "./js/app.js", "./sw.js", "./manifest.webmanifest", "./icon.svg"];
 const CDN = /(^|\.)(cdn\.jsdelivr\.net|unpkg\.com|tessdata\.projectnaptha\.com)$/;
 
