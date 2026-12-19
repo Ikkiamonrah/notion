@@ -2385,3 +2385,152 @@ main.vue-large {
   align-content: start;
   padding-bottom: 0;
 }
+
+/* v1.0.76 : centre de notifications. La modale est volontairement
+   au-dessus des fenêtres de l'application pour rendre les retards et les
+   priorités immédiatement visibles. Le badge de l'icône indique le nombre
+   d'actions concernées ; chaque ligne ouvre la fiche de l'action. */
+#btn-notifications { position: relative; }
+.notif-badge {
+  position: absolute;
+  top: -5px;
+  right: -5px;
+  min-width: 18px;
+  height: 18px;
+  padding: 0 5px;
+  border-radius: 999px;
+  background: #f43f5e;
+  color: #fff;
+  font-size: 11px;
+  font-weight: 800;
+  line-height: 18px;
+  text-align: center;
+  box-shadow: 0 0 0 2px var(--panel);
+  pointer-events: none;
+}
+.notif-badge[hidden] { display: none; }
+
+#modal-notifications {
+  z-index: 60;
+  align-items: center;
+  padding: 16px;
+}
+#modal-notifications .notifications-contenu {
+  width: min(680px, 100%);
+  max-height: 88vh;
+  padding: 0;
+  overflow: hidden;
+  border-radius: 20px;
+  border: 1px solid var(--line-strong, var(--line));
+  box-shadow: 0 24px 80px rgba(0, 0, 0, .65);
+  display: flex;
+  flex-direction: column;
+}
+.notifications-entete {
+  display: flex;
+  align-items: center;
+  gap: 13px;
+  padding: 20px 22px;
+  border-bottom: var(--bl);
+  background: linear-gradient(135deg, rgba(139, 92, 246, .24), rgba(99, 102, 241, .08));
+  flex: 0 0 auto;
+}
+.notifications-icone {
+  width: 44px;
+  height: 44px;
+  flex: 0 0 44px;
+  display: grid;
+  place-items: center;
+  border-radius: 14px;
+  background: linear-gradient(135deg, var(--accent), var(--accent2));
+  color: #fff;
+  box-shadow: 0 8px 24px rgba(139, 92, 246, .3);
+}
+.notifications-icone svg { width: 22px; height: 22px; }
+.notifications-titres { flex: 1; min-width: 0; }
+.notifications-titres h3 { margin: 0; font-size: 18px; line-height: 1.25; }
+.notifications-titres .aide { margin: 3px 0 0; }
+.notifications-compteur {
+  min-width: 34px;
+  height: 34px;
+  padding: 0 9px;
+  border-radius: 999px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: linear-gradient(135deg, var(--accent), var(--accent2));
+  color: #fff;
+  font-size: 14px;
+  font-weight: 800;
+  flex: 0 0 auto;
+}
+.notifications-compteur.zero { background: var(--btnsec); color: var(--muted); }
+.notifications-fermer {
+  width: 34px;
+  height: 34px;
+  flex: 0 0 34px;
+  display: grid;
+  place-items: center;
+  border: var(--bl);
+  border-radius: 10px;
+  background: var(--btnsec);
+  color: var(--muted);
+  padding: 0;
+}
+.notifications-fermer:hover { color: var(--fg); border-color: var(--accent); }
+.notifications-fermer svg { width: 17px; height: 17px; }
+.notifications-liste {
+  display: grid;
+  gap: 10px;
+  padding: 16px 22px;
+  overflow-y: auto;
+  min-height: 0;
+  flex: 1 1 auto;
+}
+.notification-item {
+  width: 100%;
+  display: block;
+  text-align: left;
+  font: inherit;
+  color: var(--fg);
+  background: var(--card);
+  border: var(--bl);
+  border-left: 4px solid var(--accent);
+  border-radius: 14px;
+  padding: 13px 14px;
+  transition: transform .15s ease, border-color .15s ease, background .15s ease;
+}
+.notification-item.retard { border-left-color: #fb7185; }
+.notification-item:hover {
+  transform: translateY(-1px);
+  border-color: var(--accent);
+  background: var(--card-hover, rgba(255, 255, 255, .065));
+}
+.notification-badges { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 7px; }
+.notification-badge {
+  display: inline-flex;
+  align-items: center;
+  border-radius: 999px;
+  padding: 3px 8px;
+  font-size: 11px;
+  font-weight: 700;
+  line-height: 1.2;
+}
+.notification-badge.retard { background: rgba(251, 113, 133, .16); color: #fda4af; }
+.notification-badge.priorite { background: rgba(139, 92, 246, .18); color: var(--accenttx); }
+.notification-titre { display: block; font-size: 14px; font-weight: 700; line-height: 1.35; overflow-wrap: anywhere; }
+.notification-meta { display: block; margin-top: 4px; color: var(--muted); font-size: 12px; overflow-wrap: anywhere; }
+.notification-ouvrir { display: inline-block; margin-top: 8px; color: var(--accenttx); font-size: 12px; font-weight: 700; }
+.notifications-vide { text-align: center; padding: 30px 16px; color: var(--muted); }
+.notifications-vide svg { width: 34px; height: 34px; color: var(--accent); margin-bottom: 10px; }
+.notifications-vide b { display: block; color: var(--fg); font-size: 16px; margin-bottom: 6px; }
+.notifications-pied { padding: 0 22px 18px; margin-top: 0; flex: 0 0 auto; }
+.notifications-pied .btn-sec { width: 100%; }
+@media (max-width: 480px) {
+  #modal-notifications { padding: 8px; }
+  .notifications-entete { padding: 16px; gap: 10px; }
+  .notifications-icone { width: 38px; height: 38px; flex-basis: 38px; border-radius: 12px; }
+  .notifications-titres h3 { font-size: 16px; }
+  .notifications-liste { padding: 12px 16px; }
+  .notifications-pied { padding: 0 16px 16px; }
+}

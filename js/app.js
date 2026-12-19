@@ -96,6 +96,10 @@
    « Fait » est archivée : elle rejoint l'Archive (date du jour),
    quitte les vues actives et s'y rouvre par « Rouvrir » ; les actions
    soldées d'avant le chantier sont rattrapées au chargement. */
+/* v1.0.76 : centre de notifications : le bouton de la barre supérieure
+   ouvre une modale très visible listant les actions actives en retard ou
+   marquées priorité, avec un compteur sur l'icône et l'ouverture de la
+   fiche au clic. Les données et les autres fenêtres sont inchangées. */
 /* v1.0.75 : vue Aujourd'hui : le panneau Focus du jour est remonté en
    tête de la colonne latérale, avant Charge de la semaine et Prochaines
    échéances, pour le rendre visible dès l'ouverture de la vue. */
@@ -358,7 +362,7 @@ le format A4 Latin-1 du compte rendu ; garde sur feuille vide. */
    active et à faire avec l'échéance décalée de la période, ses
    sous-tâches rendues à faire et la récurrence propagée. */
 const APP = "Notion";
-const APPV = "1.0.75";
+const APPV = "1.0.76";
 const DATA_KEY = "notion-v1";
 const THEME_KEY = "notion-theme";
 const GH_KEY = "notion-gh";
@@ -2063,6 +2067,7 @@ function renduComplet() {
   renduMasterplan();
   remplirDatalists();
   rendreSitesCouleurs();
+  majBadgeNotifications();
 }
 
 /* ---------- Fenêtres Action ---------- */
@@ -2093,6 +2098,73 @@ function ouvrirAction(id) {
 function fermerAction() {
   $("modal-action").classList.remove("open");
   actionId = null;
+}
+
+/* ---------- Centre de notifications ---------- */
+
+/* Une notification par action active en retard ou marquée priorité du
+   jour. Une action portant les deux statuts reste une seule carte, avec
+   les deux badges, pour éviter les doublons dans la centrale. */
+function notificationsAction() {
+  const t = todayISO();
+  const actives = state.actions.filter(estActive);
+  return actionsTriees(actives.filter(a => (a.ech && a.ech < t) || a.prio)).map(a => ({
+    action: a,
+    retard: !!(a.ech && a.ech < t),
+    priorite: !!a.prio
+  }));
+}
+
+function majBadgeNotifications() {
+  const nombre = notificationsAction().length;
+  const badge = $("notif-badge");
+  if (badge) {
+    badge.textContent = nombre > 99 ? "99+" : String(nombre);
+    badge.hidden = nombre === 0;
+  }
+  const bouton = $("btn-notifications");
+  if (bouton) {
+    const libelle = nombre ? "Notifications, " + nombre + " action" + (nombre > 1 ? "s" : "") + " à traiter" : "Notifications, aucune action à traiter";
+    bouton.setAttribute("aria-label", libelle);
+    bouton.title = libelle;
+  }
+}
+
+function carteNotification(n) {
+  const a = n.action;
+  const metas = [];
+  if (a.ech) metas.push("Échéance : " + fmtDate(a.ech));
+  if (a.site) metas.push(a.site);
+  if (a.resp) metas.push(a.resp);
+  const badges = [];
+  if (n.retard) badges.push('<span class="notification-badge retard">En retard</span>');
+  if (n.priorite) badges.push('<span class="notification-badge priorite">Priorité du jour</span>');
+  return '<button type="button" class="notification-item' + (n.retard ? " retard" : " priorite") + '" data-id="' + esc(a.id) + '">' +
+    '<span class="notification-badges">' + badges.join("") + "</span>" +
+    '<span class="notification-titre">' + esc(a.titre || "Action sans titre") + "</span>" +
+    (metas.length ? '<span class="notification-meta">' + esc(metas.join(" · ")) + "</span>" : "") +
+    '<span class="notification-ouvrir">Ouvrir la fiche</span>' +
+    "</button>";
+}
+
+function rendreNotifications() {
+  const notifications = notificationsAction();
+  const nombre = notifications.length;
+  $("notifications-compteur").textContent = String(nombre);
+  $("notifications-compteur").classList.toggle("zero", nombre === 0);
+  $("notifications-sous-titre").textContent = nombre ?
+    nombre + " action" + (nombre > 1 ? "s" : "") + " nécessite" + (nombre > 1 ? "nt" : "") + " votre attention" :
+    "Retards et priorités du jour";
+  $("notifications-liste").innerHTML = nombre ? notifications.map(carteNotification).join("") :
+    '<div class="notifications-vide"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9"/><path d="M10 21h4"/></svg><b>Aucune notification</b><span>Les actions en retard ou marquées priorité du jour apparaîtront ici.</span></div>';
+}
+
+function ouvrirNotifications() {
+  rendreNotifications();
+  $("modal-notifications").classList.add("open");
+}
+function fermerNotifications() {
+  $("modal-notifications").classList.remove("open");
 }
 function enregistrerAction() {
   const titre = val("f-a-titre").trim();
@@ -3860,6 +3932,7 @@ function brancherEvenements() {
   document.addEventListener("keydown", e => {
     if (e.key !== "Escape") return;
     if (confirmReso) { cloturerConfirm(false); return; }
+    if ($("modal-notifications").classList.contains("open")) { fermerNotifications(); return; }
     for (const id of ["modal-action", "modal-reunion", "modal-kpi", "modal-mp", "modal-ci-5p", "modal-ci-swot", "modal-ci-gw", "modal-ci-6m", "modal-ci-bs", "modal-ci-qq", "modal-ci-a5s", "modal-ci-qr", "modal-ci-pareto", "modal-ci-a3"]) {
       const m = $(id);
       if (m.classList.contains("open")) { if (id === "modal-action") actionId = null; if (id === "modal-reunion") reunionId = null; if (id === "modal-kpi") { kpiId = null; kpiMesureOrig = null; } if (id === "modal-mp") mpId = null; m.classList.remove("open"); return; }
@@ -3880,13 +3953,19 @@ function brancherEvenements() {
     localStorage.setItem(THEME_KEY, themeMode);
     appliquerTheme();
   };
-  $("btn-notifications").onclick = () => {
-    const actives = state.actions.filter(estActive);
-    const retards = actives.filter(a => a.ech && a.ech < todayISO()).length;
-    const priorities = actives.filter(a => a.prio).length;
-    if (!retards && !priorities) toast("Aucune notification.");
-    else toast((retards ? retards + " action" + (retards > 1 ? "s" : "") + " en retard" : "") + (retards && priorities ? " · " : "") + (priorities ? priorities + " priorité" + (priorities > 1 ? "s" : "") : ""));
-  };
+  /* v1.0.76 : la cloche ouvre la centrale de notifications au lieu
+     d'un message temporaire. */
+  $("btn-notifications").onclick = ouvrirNotifications;
+  $("btn-fermer-notifications").onclick = fermerNotifications;
+  $("btn-fermer-notifications-haut").onclick = fermerNotifications;
+  $("modal-notifications").addEventListener("click", e => { if (e.target.id === "modal-notifications") fermerNotifications(); });
+  $("notifications-liste").addEventListener("click", e => {
+    const bouton = e.target.closest ? e.target.closest(".notification-item") : null;
+    if (!bouton) return;
+    const id = bouton.getAttribute("data-id");
+    fermerNotifications();
+    ouvrirAction(id);
+  });
 
   $("btn-ia-tester").onclick = iaTester;
   $("ia-fournisseur").addEventListener("change", lireChampsIa);

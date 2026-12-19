@@ -1,5 +1,5 @@
-const CACHE = "notion-1.0.75";
-const NOTES = "Le panneau Focus du jour est placé en tête de la colonne latérale d'Aujourd'hui pour le rendre visible.";
+const CACHE = "notion-1.0.76";
+const NOTES = "Le centre de notifications s'ouvre depuis la cloche avec les retards et priorités du jour, un compteur visible et l'ouverture directe des fiches.";
 const ASSETS = ["./", "./index.html", "./css/style.css", "./js/app.js", "./sw.js", "./manifest.webmanifest", "./icon.svg"];
 const CDN = /(^|\.)(cdn\.jsdelivr\.net|unpkg\.com|tessdata\.projectnaptha\.com)$/;
 
