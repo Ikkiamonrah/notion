@@ -96,6 +96,10 @@
    « Fait » est archivée : elle rejoint l'Archive (date du jour),
    quitte les vues actives et s'y rouvre par « Rouvrir » ; les actions
    soldées d'avant le chantier sont rattrapées au chargement. */
+/* v1.0.72 : vue Aujourd'hui, section Prochaines échéances : seuls les
+   titres des actions sont affichés. Le survol d'une carte ouvre une
+   info-bulle avec le complément d'informations ; un clic ouvre toujours
+   la fiche complète de l'action. */
 /* v1.0.71 : pleine largeur des vues Aujourd'hui, Actions, Réunions,
    KPI, Masterplan, Archive et IA, notamment en paysage. La classe
    vue-large est étendue à toutes les vues et appliquée au chargement
@@ -345,7 +349,7 @@ le format A4 Latin-1 du compte rendu ; garde sur feuille vide. */
    active et à faire avec l'échéance décalée de la période, ses
    sous-tâches rendues à faire et la récurrence propagée. */
 const APP = "Notion";
-const APPV = "1.0.71";
+const APPV = "1.0.72";
 const DATA_KEY = "notion-v1";
 const THEME_KEY = "notion-theme";
 const GH_KEY = "notion-gh";
@@ -1250,6 +1254,35 @@ function carteAction(a, compacte, archive) {
   return h;
 }
 
+
+/* v1.0.72 : informations complémentaires des actions de la section
+   Prochaines échéances, réservées à l'info-bulle au survol. */
+function infosActionAvenir(a) {
+  const infos = [];
+  if (a.ech) infos.push("Échéance : " + fmtDate(a.ech));
+  if (a.debut) infos.push("Début : " + fmtDate(a.debut));
+  if (a.site) infos.push("Site : " + a.site);
+  if (a.secteur) infos.push("Secteur : " + a.secteur);
+  if (a.resp) infos.push("Responsable : " + a.resp);
+  if (a.statut) infos.push("Statut : " + (STATUTS[a.statut] || a.statut));
+  const recurrence = RECURRENCES.find(r => r.id === ((a && a.recurrence) || ""));
+  if (recurrence && recurrence.id) infos.push("Récurrence : " + recurrence.label);
+  const progression = progressionSousTaches(a);
+  if (progression.total) infos.push("Sous-tâches : " + progression.faites + "/" + progression.total + " faites");
+  if (a.notes) infos.push("Notes : " + a.notes);
+  return infos.join("\n");
+}
+
+/* Carte compacte de Prochaines échéances : le titre seul reste visible,
+   les informations restent accessible dans l'attribut title au survol.
+   La carte demeure cliquable et ouvre la fiche complète de l'action. */
+function carteActionAvenir(a) {
+  const teinte = a.site ? couleurSite(a.site) : "var(--accent)";
+  const infos = infosActionAvenir(a) || "Ouvrir la fiche pour consulter les informations.";
+  return '<div class="carte cliquable tuile-rail carte-avenir" data-id="' + esc(a.id) + '" style="--tuile-site:' + esc(teinte) + '" title="' + esc(infos) + '">' +
+    '<div class="carte-corps"><b class="titre">' + esc(a.titre) + "</b></div></div>";
+}
+
 /* v1.0.65 : cartes de pilotage de la maquette validée, calculées à partir
    des données réelles pour ne pas inventer d'indicateurs. */
 function renduChargeSemaine(ouvertes, t) {
@@ -1325,7 +1358,7 @@ function renduAccueil() {
      anti-redondance des priorités du jour est conservée. */
   const borne = dateISOPlusJours(t, 30);
   const avenir = actionsTriees(ouvertes.filter(a => a.ech && a.ech > t && a.ech <= borne && !a.prio)).slice(0, 6);
-  $("acc-a-venir").innerHTML = avenir.length ? avenir.map(a => carteAction(a, false)).join("") :
+  $("acc-a-venir").innerHTML = avenir.length ? avenir.map(a => carteActionAvenir(a)).join("") :
     '<div class="vue-vide"><b>Aucune échéance à venir</b>Aucune action active n\u2019a d\u2019échéance dans les trente prochains jours.</div>';
 
   /* v1.0.65 : taux de réalisation = actions soldées / (actions actives +

@@ -2352,3 +2352,24 @@ main.vue-large {
     grid-template-columns: minmax(0, 1.65fr) minmax(280px, .85fr);
   }
 }
+
+/* v1.0.72 : Prochaines échéances d'Aujourd'hui. La carte ne contient
+   que le titre ; les informations complémentaires sont portées par
+   l'info-bulle native au survol. Le clic ouvre la fiche complète. */
+#acc-a-venir .carte-avenir {
+  display: block;
+  padding: 10px 12px;
+}
+#acc-a-venir .carte-avenir::before {
+  top: 8px;
+  bottom: 8px;
+}
+#acc-a-venir .carte-avenir .carte-corps {
+  width: 100%;
+  min-width: 0;
+}
+#acc-a-venir .carte-avenir .titre {
+  display: block;
+  overflow-wrap: break-word;
+}
+#acc-a-venir .carte-avenir:hover { cursor: pointer; }

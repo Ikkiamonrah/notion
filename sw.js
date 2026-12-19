@@ -1,5 +1,5 @@
-const CACHE = "notion-1.0.71";
-const NOTES = "Les vues Aujourd'hui, Actions, Réunions, KPI, Masterplan, Archive et IA utilisent toute la largeur disponible, notamment en paysage.";
+const CACHE = "notion-1.0.72";
+const NOTES = "Dans Prochaines échéances d'Aujourd'hui, seuls les titres des actions sont affichés ; le survol ouvre une info-bulle avec les informations complémentaires.";
 const ASSETS = ["./", "./index.html", "./css/style.css", "./js/app.js", "./sw.js", "./manifest.webmanifest", "./icon.svg"];
 const CDN = /(^|\.)(cdn\.jsdelivr\.net|unpkg\.com|tessdata\.projectnaptha\.com)$/;
 
