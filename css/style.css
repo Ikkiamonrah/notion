@@ -2261,12 +2261,12 @@ nav button svg {
   }
 }
 
-/* v1.0.69 : menu latéral replié automatiquement en rail d'icônes.
-   Entre 761 et 1399 px, les libellés et le pied de workspace sont masqués ;
+/* v1.0.70 : correction du repli automatique du menu latéral.
+   À partir de 761 px, les libellés et le pied de workspace sont masqués ;
    le logo et les icônes restent accessibles, avec info-bulles natives.
-   Au-delà, la barre complète est conservée ; sous 761 px, le bandeau mobile
-   existant est inchangé. */
-@media (min-width: 761px) and (max-width: 1399px) {
+   La borne haute est supprimée pour couvrir aussi les grands écrans ;
+   sous 761 px, le bandeau mobile existant est inchangé. */
+@media (min-width: 761px) {
   body {
     padding: 0 0 16px calc(76px + env(safe-area-inset-left));
   }
