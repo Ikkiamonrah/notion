@@ -96,6 +96,13 @@
    « Fait » est archivée : elle rejoint l'Archive (date du jour),
    quitte les vues actives et s'y rouvre par « Rouvrir » ; les actions
    soldées d'avant le chantier sont rattrapées au chargement. */
+/* v1.0.65 : alignement structurel sur la maquette validée après retour
+   de l'utilisateur sur le rendu publié. Barre latérale avec marque et
+   pied de workspace, barre supérieure avec recherche globale, thème
+   rapide, notifications et profil ; cockpit Aujourd'hui en deux colonnes
+   avec quatre cartes KPI, charge de la semaine, répartition des actions
+   et focus du jour. Les identifiants et les interactions existants sont
+   conservés. */
 /* v1.0.64 : proposition visuelle moderne validée par l'utilisateur :
    navigation latérale sur grand écran, cartes KPI dans Aujourd'hui,
    fiches et composants plus aérés, thèmes sombre et clair harmonisés.
@@ -317,7 +324,7 @@ le format A4 Latin-1 du compte rendu ; garde sur feuille vide. */
    active et à faire avec l'échéance décalée de la période, ses
    sous-tâches rendues à faire et la récurrence propagée. */
 const APP = "Notion";
-const APPV = "1.0.64";
+const APPV = "1.0.65";
 const DATA_KEY = "notion-v1";
 const THEME_KEY = "notion-theme";
 const GH_KEY = "notion-gh";
@@ -681,8 +688,14 @@ function appliquerTheme() {
   const clair = themeMode === "light" || (themeMode === "system" && window.matchMedia("(prefers-color-scheme: light)").matches);
   document.documentElement.setAttribute("data-theme", clair ? "light" : "dark");
   const mt = document.querySelector('meta[name="theme-color"]');
-  if (mt) mt.setAttribute("content", clair ? "#f2f3f8" : "#0b0d14");
+  if (mt) mt.setAttribute("content", clair ? "#f3f5fb" : "#080b12");
   for (const b of document.querySelectorAll("#choix-theme button")) b.classList.toggle("act", b.dataset.themePref === themeMode);
+  const rapid = $("btn-theme-rapid");
+  if (rapid) {
+    const label = clair ? "Activer le thème sombre" : "Activer le thème clair";
+    rapid.title = label;
+    rapid.setAttribute("aria-label", label);
+  }
 }
 
 /* ---------- Toast ---------- */
@@ -1202,6 +1215,54 @@ function carteAction(a, compacte, archive) {
   return h;
 }
 
+/* v1.0.65 : cartes de pilotage de la maquette validée, calculées à partir
+   des données réelles pour ne pas inventer d'indicateurs. */
+function renduChargeSemaine(ouvertes, t) {
+  const jours = ["Dim", "Lun", "Mar", "Mer", "Jeu", "Ven", "Sam"];
+  const points = [];
+  let total = 0, maximum = 1;
+  for (let i = 0; i < 7; i++) {
+    const iso = dateISOPlusJours(t, i);
+    const nombre = ouvertes.filter(a => a.ech === iso).length;
+    total += nombre;
+    if (nombre > maximum) maximum = nombre;
+    points.push({ iso: iso, nombre: nombre, jour: jours[new Date(iso + "T12:00:00").getDay()] });
+  }
+  $("acc-charge-total").textContent = total + (total > 1 ? " actions planifiées" : " action planifiée");
+  $("acc-charge").innerHTML = '<div class="bars-modern">' + points.map((p, i) =>
+    '<div class="bar-wrap-modern' + (i === 0 ? " today" : "") + '"><div class="bar-modern" style="height:' + Math.max(8, Math.round(p.nombre / maximum * 100)) + '%"></div><span>' + p.jour + "</span></div>"
+  ).join("") + "</div>";
+}
+
+function renduRepartition(ouvertes) {
+  const familles = [
+    { id: "a-faire", label: "À faire", couleur: "#8b5cf6" },
+    { id: "encours", label: "En cours", couleur: "#22d3ee" },
+    { id: "attente", label: "En attente", couleur: "#fbbf24" }
+  ];
+  const total = ouvertes.length;
+  $("acc-repartition").innerHTML = familles.map(f => {
+    const nombre = ouvertes.filter(a => (a.statut || "a-faire") === f.id).length;
+    const part = total ? Math.round(nombre / total * 100) : 0;
+    return '<div class="repartition-ligne"><div class="repartition-top"><span>' + f.label + "</span><span>" + nombre + " · " + part + " %</span></div><div class=\"progress-modern\"><div style=\"width:" + part + "%;background:" + f.couleur + "\"></div></div></div>";
+  }).join("") + (total ? "" : '<div class="aide">Aucune action active.</div>');
+}
+
+function renduFocus(ouvertes, t) {
+  const retards = ouvertes.filter(a => a.ech && a.ech < t).length;
+  const priorities = ouvertes.filter(a => a.prio).length;
+  if (retards) {
+    $("acc-focus-titre").textContent = "Résorber les " + retards + " retard" + (retards > 1 ? "s" : "") + " avant la revue de performance.";
+    $("acc-focus-texte").textContent = "Commencez par les actions critiques pour restaurer la visibilité sur le pilotage.";
+  } else if (priorities) {
+    $("acc-focus-titre").textContent = "Traiter les " + priorities + " priorité" + (priorities > 1 ? "s" : "") + " du jour.";
+    $("acc-focus-texte").textContent = "Aucune action en retard : concentrez-vous sur les priorités pour sécuriser la journée.";
+  } else {
+    $("acc-focus-titre").textContent = "Votre journée est à jour.";
+    $("acc-focus-texte").textContent = "Aucune priorité ni retard : vous pouvez planifier les prochaines échéances avec sérénité.";
+  }
+}
+
 function renduAccueil() {
   const t = todayISO();
   $("acc-date").textContent = dateLongue();
@@ -1231,6 +1292,16 @@ function renduAccueil() {
   const avenir = actionsTriees(ouvertes.filter(a => a.ech && a.ech > t && a.ech <= borne && !a.prio)).slice(0, 6);
   $("acc-a-venir").innerHTML = avenir.length ? avenir.map(a => carteAction(a, false)).join("") :
     '<div class="vue-vide"><b>Aucune échéance à venir</b>Aucune action active n\u2019a d\u2019échéance dans les trente prochains jours.</div>';
+
+  /* v1.0.65 : taux de réalisation = actions soldées / (actions actives +
+     soldées), hors annulées et actions archivées sans solde, puis cartes de
+     pilotage calculées sur les données réelles. */
+  const soldees = state.actions.filter(a => a.statut === "fait").length;
+  const totalRealisation = ouvertes.length + soldees;
+  $("mini-taux").textContent = (totalRealisation ? Math.round(soldees / totalRealisation * 100) : 0) + " %";
+  renduChargeSemaine(ouvertes, t);
+  renduRepartition(ouvertes);
+  renduFocus(ouvertes, t);
 }
 
 /* v1.0.60 : décalage de jours d'une date ISO (midi pour neutraliser les
@@ -3725,6 +3796,21 @@ function brancherEvenements() {
   const mq = window.matchMedia("(prefers-color-scheme: light)");
   mq.addEventListener("change", () => { if (themeMode === "system") appliquerTheme(); });
 
+  /* v1.0.65 : sélecteur rapide de thème de la barre supérieure. */
+  $("btn-theme-rapid").onclick = () => {
+    const clair = document.documentElement.getAttribute("data-theme") === "light";
+    themeMode = clair ? "dark" : "light";
+    localStorage.setItem(THEME_KEY, themeMode);
+    appliquerTheme();
+  };
+  $("btn-notifications").onclick = () => {
+    const actives = state.actions.filter(estActive);
+    const retards = actives.filter(a => a.ech && a.ech < todayISO()).length;
+    const priorities = actives.filter(a => a.prio).length;
+    if (!retards && !priorities) toast("Aucune notification.");
+    else toast((retards ? retards + " action" + (retards > 1 ? "s" : "") + " en retard" : "") + (retards && priorities ? " · " : "") + (priorities ? priorities + " priorité" + (priorities > 1 ? "s" : "") : ""));
+  };
+
   $("btn-ia-tester").onclick = iaTester;
   $("ia-fournisseur").addEventListener("change", lireChampsIa);
   $("ia-cle").addEventListener("change", lireChampsIa);
@@ -3760,6 +3846,17 @@ function brancherEvenements() {
   $("modal-confirm").addEventListener("click", e => { if (e.target.id === "modal-confirm") cloturerConfirm(false); });
 
   for (const b of document.querySelectorAll("nav button")) b.onclick = () => showVue(b.dataset.vue);
+
+  /* v1.0.65 : recherche globale ; la saisie reste synchronisée avec le
+     filtre de la vue Actions et la touche Entrée ouvre cette vue. */
+  $("global-search").addEventListener("input", e => { $("act-f-texte").value = e.target.value; });
+  $("global-search").addEventListener("keydown", e => {
+    if (e.key !== "Enter") return;
+    e.preventDefault();
+    $("act-f-texte").value = e.target.value;
+    renduActions();
+    showVue("actions");
+  });
 
   $("acc-ajout").onclick = () => ouvrirAction(null);
   $("act-ajout").onclick = () => ouvrirAction(null);
