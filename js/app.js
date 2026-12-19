@@ -96,6 +96,10 @@
    « Fait » est archivée : elle rejoint l'Archive (date du jour),
    quitte les vues actives et s'y rouvre par « Rouvrir » ; les actions
    soldées d'avant le chantier sont rattrapées au chargement. */
+/* v1.0.77 : vue Indicateurs compacte : les lignes, en-têtes, boutons et
+   tuiles de mesures sont resserrés pour afficher davantage de KPI. Les
+   données, les identifiants, le rendu et toutes les interactions sont
+   conservés ; la compression est portée par le CSS final. */
 /* v1.0.76 : centre de notifications : le bouton de la barre supérieure
    ouvre une modale très visible listant les actions actives en retard ou
    marquées priorité, avec un compteur sur l'icône et l'ouverture de la
@@ -362,7 +366,7 @@ le format A4 Latin-1 du compte rendu ; garde sur feuille vide. */
    active et à faire avec l'échéance décalée de la période, ses
    sous-tâches rendues à faire et la récurrence propagée. */
 const APP = "Notion";
-const APPV = "1.0.76";
+const APPV = "1.0.77";
 const DATA_KEY = "notion-v1";
 const THEME_KEY = "notion-theme";
 const GH_KEY = "notion-gh";

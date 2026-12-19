@@ -2534,3 +2534,66 @@ main.vue-large {
   .notifications-liste { padding: 12px 16px; }
   .notifications-pied { padding: 0 16px 16px; }
 }
+
+/* v1.0.77 : vue Indicateurs compacte pour afficher davantage de KPI.
+   Les lignes, en-têtes, boutons et tuiles de mesures sont resserrés ;
+   le nom, l'unité et l'objectif peuvent se suivre sur une ligne. Les
+   tuiles gardent la date, la valeur, la tendance et le statut objectif,
+   ainsi que leur ouverture en édition. Sur petit écran, les tuiles
+   reviennent au retour à la ligne pour éviter tout débordement. */
+#vue-kpis .kpi-ligne {
+  padding: 8px 10px;
+  margin: 0 0 6px;
+  border-radius: 12px;
+  box-shadow: none;
+}
+#vue-kpis .kpi-entete {
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 5px 8px;
+  margin: 0 0 5px;
+}
+#vue-kpis .kpi-entete > div:first-child {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 2px 7px;
+  min-width: 0;
+}
+#vue-kpis .kpi-entete .titre { font-size: 13px; line-height: 1.25; }
+#vue-kpis .kpi-entete .ech { font-size: 11px; line-height: 1.3; }
+#vue-kpis .kpi-entete .actions-ligne {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  margin: 0 0 0 auto;
+}
+#vue-kpis .kpi-entete .actions-ligne .btn-sec {
+  padding: 4px 7px;
+  font-size: 11px;
+  line-height: 1.2;
+  border-radius: 8px;
+}
+#vue-kpis .kpi-mesures { gap: 5px; }
+#vue-kpis .kpi-tuile {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  flex-wrap: nowrap;
+  gap: 2px 7px;
+  padding: 5px 8px;
+  border-radius: 9px;
+  font-size: 11px;
+}
+#vue-kpis .kpi-tuile-date { font-size: 10px; line-height: 1.2; white-space: nowrap; }
+#vue-kpis .kpi-tuile-val { font-size: 16px; line-height: 1.2; }
+#vue-kpis .kpi-tuile-delta,
+#vue-kpis .kpi-tuile-objectif { font-size: 10px; line-height: 1.2; white-space: nowrap; }
+#vue-kpis .kpi-aucune { margin: 0; font-size: 11px; }
+#vue-kpis > .ligne-boutons { margin-top: 6px; }
+#vue-kpis > .ligne-boutons .btn-ajout { padding: 7px 12px; font-size: 12px; }
+@media (max-width: 760px) {
+  #vue-kpis .kpi-ligne { padding: 8px; }
+  #vue-kpis .kpi-entete .actions-ligne { margin-left: 0; }
+  #vue-kpis .kpi-tuile { flex-wrap: wrap; }
+}
