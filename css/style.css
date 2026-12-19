@@ -2208,3 +2208,55 @@ nav button svg {
     white-space: normal;
   }
 }
+
+/* v1.0.68 : correction des fiches de tâches dans les listes d'Aujourd'hui.
+   Sur une colonne étroite, la ligne d'actions pouvait prendre la place du
+   corps et imposer au titre une colonne de quelques caractères. La grille
+   réserve la case et le corps sur la première ligne, puis place les actions
+   sur une seconde ligne qui se replie sans jamais comprimer le titre. */
+.liste-modern .carte.tuile-rail {
+  display: grid;
+  grid-template-columns: 22px minmax(0, 1fr);
+  grid-template-rows: auto auto;
+  align-items: start;
+  column-gap: 12px;
+  row-gap: 10px;
+}
+.liste-modern .carte.tuile-rail .tuile-check {
+  grid-column: 1;
+  grid-row: 1;
+}
+.liste-modern .carte.tuile-rail .carte-corps {
+  grid-column: 2;
+  grid-row: 1;
+  width: 100%;
+  min-width: 0;
+}
+.liste-modern .carte.tuile-rail .carte-corps .titre {
+  overflow-wrap: break-word;
+}
+.liste-modern .carte.tuile-rail .actions-ligne {
+  grid-column: 1 / -1;
+  grid-row: 2;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-start;
+  align-items: center;
+  gap: 6px;
+  width: 100%;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+}
+.liste-modern .carte.tuile-rail .actions-ligne > * {
+  flex: 0 0 auto;
+}
+.liste-modern .carte.tuile-rail .actions-ligne .btn-sec {
+  white-space: nowrap;
+}
+@media (max-width: 480px) {
+  .liste-modern .carte.tuile-rail {
+    column-gap: 10px;
+    row-gap: 8px;
+  }
+}

@@ -96,6 +96,9 @@
    « Fait » est archivée : elle rejoint l'Archive (date du jour),
    quitte les vues actives et s'y rouvre par « Rouvrir » ; les actions
    soldées d'avant le chantier sont rattrapées au chargement. */
+/* v1.0.68 : correction de l'affichage des fiches de tâches dans les listes
+   d'Aujourd'hui : le titre conserve toute la largeur disponible et les
+   actions passent sous le contenu, avec retour à la ligne automatique. */
 /* v1.0.67 : icône de recherche bornée à 16 px et barre de statistiques
    d'Aujourd'hui compacte : les indicateurs restent recalculés depuis les
    données, sans modification des fonctionnalités ou des interactions. */
@@ -331,7 +334,7 @@ le format A4 Latin-1 du compte rendu ; garde sur feuille vide. */
    active et à faire avec l'échéance décalée de la période, ses
    sous-tâches rendues à faire et la récurrence propagée. */
 const APP = "Notion";
-const APPV = "1.0.67";
+const APPV = "1.0.68";
 const DATA_KEY = "notion-v1";
 const THEME_KEY = "notion-theme";
 const GH_KEY = "notion-gh";

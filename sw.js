@@ -1,5 +1,5 @@
-const CACHE = "notion-1.0.67";
-const NOTES = "Icône de recherche réduite à 16 px et barre de statistiques d'Aujourd'hui compacte, avec indicateurs alignés sur une ligne courte.";
+const CACHE = "notion-1.0.68";
+const NOTES = "Fiches de tâches d'Aujourd'hui corrigées : titre sur toute la largeur et actions placées sous le contenu avec retour à la ligne automatique.";
 const ASSETS = ["./", "./index.html", "./css/style.css", "./js/app.js", "./sw.js", "./manifest.webmanifest", "./icon.svg"];
 const CDN = /(^|\.)(cdn\.jsdelivr\.net|unpkg\.com|tessdata\.projectnaptha\.com)$/;
 
