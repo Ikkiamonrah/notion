@@ -96,6 +96,10 @@
    « Fait » est archivée : elle rejoint l'Archive (date du jour),
    quitte les vues actives et s'y rouvre par « Rouvrir » ; les actions
    soldées d'avant le chantier sont rattrapées au chargement. */
+/* v1.0.66 : tuiles de tâches à rail latéral dans Aujourd'hui et Actions.
+   La couleur du rail suit le site, une case de gauche solde l'action et
+   la progression des sous-tâches est affichée. Le Kanban, l'Archive,
+   les données et les interactions existantes sont conservés. */
 /* v1.0.65 : alignement structurel sur la maquette validée après retour
    de l'utilisateur sur le rendu publié. Barre latérale avec marque et
    pied de workspace, barre supérieure avec recherche globale, thème
@@ -324,7 +328,7 @@ le format A4 Latin-1 du compte rendu ; garde sur feuille vide. */
    active et à faire avec l'échéance décalée de la période, ses
    sous-tâches rendues à faire et la récurrence propagée. */
 const APP = "Notion";
-const APPV = "1.0.65";
+const APPV = "1.0.66";
 const DATA_KEY = "notion-v1";
 const THEME_KEY = "notion-theme";
 const GH_KEY = "notion-gh";
@@ -1161,6 +1165,9 @@ function carteAction(a, compacte, archive) {
      action annulée est hors du jeu actif au même titre qu'une soldée. */
   const horsJeu = a.statut === "fait" || a.statut === "annule";
   const retard = a.ech && a.ech < t && !horsJeu && !archive;
+  /* v1.0.66 : le rail des cartes actives reprend la couleur du site. */
+  const teinte = a.site ? couleurSite(a.site) : "var(--accent)";
+  const progression = progressionSousTaches(a);
   /* v1.0.6 : le site est précédé de sa pastille de couleur. */
   const morceaux = [];
   if (a.site) morceaux.push(puceSite(a.site) + esc(a.site));
@@ -1170,7 +1177,10 @@ function carteAction(a, compacte, archive) {
      cliquable (un appui hors boutons, sélecteur et cases ouvre la
      fenêtre de modification) ; le contenu est enveloppé dans un corps
      pour le partage portrait corps à gauche / boutons à droite. */
-  let h = '<div class="carte' + (archive ? "" : " cliquable") + '" data-id="' + esc(a.id) + '">';
+  let h = '<div class="carte' + (archive ? "" : " cliquable tuile-rail") + '" data-id="' + esc(a.id) + '"' + (!archive ? ' style="--tuile-site:' + esc(teinte) + '"' : "") + '>';
+  /* v1.0.66 : la case de gauche porte la soldation sans doubler le
+     bouton « Fait » de la ligne d'actions. */
+  if (!archive) h += '<button class="tuile-check" data-op="fait" data-id="' + esc(a.id) + '" title="Marquer comme faite" aria-label="Marquer comme faite">✓</button>';
   h += '<div class="carte-corps">';
   h += '<b class="titre">' + esc(a.titre) + (a.prio && !horsJeu && !archive ? ' <span class="prio">★ priorité</span>' : "") + "</b>";
   if (morceaux.length) h += '<div class="meta">' + morceaux.join(" · ") + "</div>";
@@ -1188,6 +1198,11 @@ function carteAction(a, compacte, archive) {
   /* v1.0.15 : étapes cochables de l'action, sous les notes, standard de
      Gestion des tâches ; visibles et cochables aussi sur l'Archive. */
   h += sousTachesCarte(a);
+  /* v1.0.66 : progression compacte des sous-tâches sur les cartes actives. */
+  if (!archive && progression.total) {
+    const pourcentage = Math.round(progression.faites / progression.total * 100);
+    h += '<div class="tuile-progression"><div class="tuile-progression-track"><span style="width:' + pourcentage + '%;background:' + esc(teinte) + '"></span></div><span>' + progression.faites + "/" + progression.total + " sous-tâches</span></div>";
+  }
   h += "</div>";
   h += '<div class="actions-ligne">';
   if (archive) {
@@ -1205,7 +1220,7 @@ function carteAction(a, compacte, archive) {
     h += '<select class="carte-statut" data-op="statut" data-id="' + esc(a.id) + '" aria-label="Modifier le statut">' +
       Object.keys(STATUTS).map(s => '<option value="' + s + '"' + ((a.statut && STATUTS[a.statut] ? a.statut : "a-faire") === s ? " selected" : "") + ">" + STATUTS[s] + "</option>").join("") + "</select>";
     h += '<button class="btn-sec' + (a.prio ? " actif" : "") + '" data-op="prio" data-id="' + esc(a.id) + '">' + (a.prio ? "★ Priorité" : "☆ Priorité") + "</button>";
-    h += '<button class="btn-sec" data-op="fait" data-id="' + esc(a.id) + '">' + (a.statut === "fait" ? "↩ Rouvrir" : "✓ Fait") + "</button>";
+    /* v1.0.66 : la soldation est portée par la case de gauche. */
     /* v1.0.9 : archivage au standard de Gestion des tâches. */
     h += '<button class="btn-sec" data-op="archiver" data-id="' + esc(a.id) + '">Archiver</button>';
     if (!compacte) h += '<button class="btn-sec" data-op="edit" data-id="' + esc(a.id) + '">Modifier</button>';
