@@ -1,5 +1,5 @@
-const CACHE = "notion-1.0.64";
-const NOTES = "Proposition visuelle moderne : navigation latérale sur grand écran, cartes KPI dans Aujourd'hui, fiches et composants plus aérés, thèmes sombre et clair harmonisés.";
+const CACHE = "notion-1.0.65";
+const NOTES = "Alignement structurel sur la maquette moderne : barre latérale réelle, recherche globale, sélecteur rapide de thème, cartes KPI et cockpit de pilotage recalculés depuis les données.";
 const ASSETS = ["./", "./index.html", "./css/style.css", "./js/app.js", "./sw.js", "./manifest.webmanifest", "./icon.svg"];
 const CDN = /(^|\.)(cdn\.jsdelivr\.net|unpkg\.com|tessdata\.projectnaptha\.com)$/;
 
