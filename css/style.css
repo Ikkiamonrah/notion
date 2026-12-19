@@ -2260,3 +2260,79 @@ nav button svg {
     row-gap: 8px;
   }
 }
+
+/* v1.0.69 : menu latéral replié automatiquement en rail d'icônes.
+   Entre 761 et 1399 px, les libellés et le pied de workspace sont masqués ;
+   le logo et les icônes restent accessibles, avec info-bulles natives.
+   Au-delà, la barre complète est conservée ; sous 761 px, le bandeau mobile
+   existant est inchangé. */
+@media (min-width: 761px) and (max-width: 1399px) {
+  body {
+    padding: 0 0 16px calc(76px + env(safe-area-inset-left));
+  }
+  nav {
+    top: 0;
+    right: auto;
+    bottom: 0;
+    left: 0;
+    width: 76px;
+    flex-direction: column;
+    flex-wrap: nowrap;
+    align-items: center;
+    justify-content: flex-start;
+    gap: 6px;
+    padding: 18px 10px calc(18px + env(safe-area-inset-bottom));
+    overflow-y: auto;
+    scrollbar-width: none;
+    border-top: 0;
+    border-right: 1px solid var(--line);
+  }
+  nav::-webkit-scrollbar { display: none; }
+  .nav-brand {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex: 0 0 auto;
+    gap: 0;
+    padding: 0;
+    margin: 0 0 18px;
+  }
+  .nav-brand img {
+    width: 36px;
+    height: 36px;
+    border-radius: 11px;
+  }
+  .nav-brand > div { display: none; }
+  .nav-footer { display: none; }
+  nav button {
+    width: 48px;
+    height: 48px;
+    flex: 0 0 48px;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    gap: 0;
+    padding: 0;
+    border: 1px solid transparent;
+    border-radius: 12px;
+    text-align: center;
+  }
+  nav button span { display: none; }
+  nav button svg {
+    width: 20px;
+    height: 20px;
+    min-width: 20px;
+    max-width: 20px;
+    flex: 0 0 20px;
+  }
+  nav button.act {
+    box-shadow: inset 0 0 0 1px rgba(139, 92, 246, .25);
+  }
+  main {
+    max-width: 1500px;
+    margin: 0 auto;
+    padding: 24px;
+  }
+  footer { padding: 6px 24px 16px; text-align: left; }
+  #toast { left: calc(50% + 38px); bottom: 24px; }
+}

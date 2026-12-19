@@ -96,6 +96,9 @@
    « Fait » est archivée : elle rejoint l'Archive (date du jour),
    quitte les vues actives et s'y rouvre par « Rouvrir » ; les actions
    soldées d'avant le chantier sont rattrapées au chargement. */
+/* v1.0.69 : menu latéral replié automatiquement en rail d'icônes sur les
+   largeurs intermédiaires ; les libellés deviennent des info-bulles, la
+   navigation mobile, les données et les interactions sont conservées. */
 /* v1.0.68 : correction de l'affichage des fiches de tâches dans les listes
    d'Aujourd'hui : le titre conserve toute la largeur disponible et les
    actions passent sous le contenu, avec retour à la ligne automatique. */
@@ -334,7 +337,7 @@ le format A4 Latin-1 du compte rendu ; garde sur feuille vide. */
    active et à faire avec l'échéance décalée de la période, ses
    sous-tâches rendues à faire et la récurrence propagée. */
 const APP = "Notion";
-const APPV = "1.0.68";
+const APPV = "1.0.69";
 const DATA_KEY = "notion-v1";
 const THEME_KEY = "notion-theme";
 const GH_KEY = "notion-gh";
@@ -3866,7 +3869,10 @@ function brancherEvenements() {
   $("confirm-annuler").onclick = () => cloturerConfirm(false);
   $("modal-confirm").addEventListener("click", e => { if (e.target.id === "modal-confirm") cloturerConfirm(false); });
 
-  for (const b of document.querySelectorAll("nav button")) b.onclick = () => showVue(b.dataset.vue);
+  for (const b of document.querySelectorAll("nav button")) {
+    if (!b.title) b.title = b.getAttribute("aria-label") || "";
+    b.onclick = () => showVue(b.dataset.vue);
+  }
 
   /* v1.0.65 : recherche globale ; la saisie reste synchronisée avec le
      filtre de la vue Actions et la touche Entrée ouvre cette vue. */

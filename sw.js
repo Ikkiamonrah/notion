@@ -1,5 +1,5 @@
-const CACHE = "notion-1.0.68";
-const NOTES = "Fiches de tâches d'Aujourd'hui corrigées : titre sur toute la largeur et actions placées sous le contenu avec retour à la ligne automatique.";
+const CACHE = "notion-1.0.69";
+const NOTES = "Menu latéral replié automatiquement en rail d'icônes sur les largeurs intermédiaires, avec info-bulles et navigation mobile conservée.";
 const ASSETS = ["./", "./index.html", "./css/style.css", "./js/app.js", "./sw.js", "./manifest.webmanifest", "./icon.svg"];
 const CDN = /(^|\.)(cdn\.jsdelivr\.net|unpkg\.com|tessdata\.projectnaptha\.com)$/;
 
