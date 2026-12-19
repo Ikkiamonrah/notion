@@ -1,5 +1,5 @@
-const CACHE = "notion-1.0.73";
-const NOTES = "Le menu Aujourd'hui utilise l'icône Accueil (maison).";
+const CACHE = "notion-1.0.74";
+const NOTES = "Le panneau Répartition d'Aujourd'hui est replacé dans la colonne principale pour éviter le trou vertical.";
 const ASSETS = ["./", "./index.html", "./css/style.css", "./js/app.js", "./sw.js", "./manifest.webmanifest", "./icon.svg"];
 const CDN = /(^|\.)(cdn\.jsdelivr\.net|unpkg\.com|tessdata\.projectnaptha\.com)$/;
 

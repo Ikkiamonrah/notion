@@ -2373,3 +2373,15 @@ main.vue-large {
   overflow-wrap: break-word;
 }
 #acc-a-venir .carte-avenir:hover { cursor: pointer; }
+
+/* v1.0.74 : cockpit d'Aujourd'hui en deux colonnes indépendantes.
+   Répartition rejoint la colonne principale sous Échéances et Focus
+   rejoint la colonne latérale ; la rangée commune bottom-modern est
+   supprimée afin d'éviter le trou vertical causé par les hauteurs
+   différentes des deux colonnes. */
+.dashboard-main {
+  display: grid;
+  gap: 18px;
+  align-content: start;
+  padding-bottom: 0;
+}
