@@ -96,6 +96,10 @@
    « Fait » est archivée : elle rejoint l'Archive (date du jour),
    quitte les vues actives et s'y rouvre par « Rouvrir » ; les actions
    soldées d'avant le chantier sont rattrapées au chargement. */
+/* v1.0.79 : correction de la vue Indicateurs : chaque tuile de mesure
+   conserve son contenu sur DEUX lignes en hauteur, avec une hauteur
+   minimale doublée, et non une répartition des tuiles sur deux rangées.
+   Les données, les identifiants et toutes les interactions sont conservés. */
 /* v1.0.78 : vue Indicateurs : les tuiles de mesures de chaque
    indicateur sont réparties sur deux lignes, avec les données, les
    identifiants et toutes les interactions conservés. */
@@ -369,7 +373,7 @@ le format A4 Latin-1 du compte rendu ; garde sur feuille vide. */
    active et à faire avec l'échéance décalée de la période, ses
    sous-tâches rendues à faire et la récurrence propagée. */
 const APP = "Notion";
-const APPV = "1.0.78";
+const APPV = "1.0.79";
 const DATA_KEY = "notion-v1";
 const THEME_KEY = "notion-theme";
 const GH_KEY = "notion-gh";
@@ -1893,10 +1897,7 @@ function renduKpis() {
       h += '<div class="ech kpi-aucune">Aucune mesure : appuyez sur Ajouter valeur pour saisir le premier point.</div>';
     } else {
       h += '<div class="kpi-mesures">';
-      const moitie = Math.ceil(pts.length / 2);
       pts.forEach((p, i) => {
-        if (i === 0) h += '<div class="kpi-mesures-ligne">';
-        if (i === moitie) h += '</div><div class="kpi-mesures-ligne">';
         const prec = pts[i - 1];
         /* v1.0.53 : le statut objectif est calculé AVANT la tuile pour
            colorer sa bordure et son fond (atteint = vert, manque =

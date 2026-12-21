@@ -2598,17 +2598,30 @@ main.vue-large {
   #vue-kpis .kpi-tuile { flex-wrap: wrap; }
 }
 
-/* v1.0.78 : vue Indicateurs, tuiles de mesures réparties sur deux lignes.
-   Chaque indicateur conserve une carte unique ; ses mesures sont réparties
-   en deux rangées chronologiques, avec les données et interactions intactes. */
+/* v1.0.79 : correction de la vue Indicateurs. Chaque tuile de mesure
+   conserve ses informations sur DEUX lignes en hauteur : date et valeur
+   sur la première, écart et statut objectif sur la seconde. La hauteur
+   minimale est doublée (64 px) et les tuiles restent sur une rangée
+   flexible, sans répartition chronologique en deux groupes. */
 #vue-kpis .kpi-mesures {
   display: flex;
-  flex-direction: column;
-  flex-wrap: nowrap;
-  gap: 5px;
-}
-#vue-kpis .kpi-mesures-ligne {
-  display: flex;
+  flex-direction: row;
   flex-wrap: wrap;
-  gap: 5px;
+  gap: 8px;
 }
+#vue-kpis .kpi-tuile {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  grid-template-areas:
+    "date valeur"
+    "delta objectif";
+  grid-template-rows: repeat(2, minmax(18px, auto));
+  align-items: center;
+  gap: 4px 8px;
+  min-height: 64px;
+  padding: 8px 10px;
+}
+#vue-kpis .kpi-tuile-date { grid-area: date; }
+#vue-kpis .kpi-tuile-val { grid-area: valeur; }
+#vue-kpis .kpi-tuile-delta { grid-area: delta; white-space: normal; }
+#vue-kpis .kpi-tuile-objectif { grid-area: objectif; white-space: normal; }

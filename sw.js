@@ -1,5 +1,5 @@
-const CACHE = "notion-1.0.78";
-const NOTES = "La vue Indicateurs répartit les tuiles de mesures de chaque indicateur sur deux lignes, avec les données et interactions conservées.";
+const CACHE = "notion-1.0.79";
+const NOTES = "La vue Indicateurs affiche chaque tuile de mesure sur deux lignes en hauteur, avec une hauteur doublée et les interactions conservées.";
 const ASSETS = ["./", "./index.html", "./css/style.css", "./js/app.js", "./sw.js", "./manifest.webmanifest", "./icon.svg"];
 const CDN = /(^|\.)(cdn\.jsdelivr\.net|unpkg\.com|tessdata\.projectnaptha\.com)$/;
 
