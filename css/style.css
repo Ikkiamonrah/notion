@@ -2597,3 +2597,18 @@ main.vue-large {
   #vue-kpis .kpi-entete .actions-ligne { margin-left: 0; }
   #vue-kpis .kpi-tuile { flex-wrap: wrap; }
 }
+
+/* v1.0.78 : vue Indicateurs, tuiles de mesures réparties sur deux lignes.
+   Chaque indicateur conserve une carte unique ; ses mesures sont réparties
+   en deux rangées chronologiques, avec les données et interactions intactes. */
+#vue-kpis .kpi-mesures {
+  display: flex;
+  flex-direction: column;
+  flex-wrap: nowrap;
+  gap: 5px;
+}
+#vue-kpis .kpi-mesures-ligne {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+}

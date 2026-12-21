@@ -1,5 +1,5 @@
-const CACHE = "notion-1.0.77";
-const NOTES = "La vue Indicateurs est compacte pour afficher davantage de KPI, avec des lignes, boutons et tuiles de mesures resserrés.";
+const CACHE = "notion-1.0.78";
+const NOTES = "La vue Indicateurs répartit les tuiles de mesures de chaque indicateur sur deux lignes, avec les données et interactions conservées.";
 const ASSETS = ["./", "./index.html", "./css/style.css", "./js/app.js", "./sw.js", "./manifest.webmanifest", "./icon.svg"];
 const CDN = /(^|\.)(cdn\.jsdelivr\.net|unpkg\.com|tessdata\.projectnaptha\.com)$/;
 
