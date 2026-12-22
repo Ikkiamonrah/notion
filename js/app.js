@@ -96,6 +96,10 @@
    « Fait » est archivée : elle rejoint l'Archive (date du jour),
    quitte les vues actives et s'y rouvre par « Rouvrir » ; les actions
    soldées d'avant le chantier sont rattrapées au chargement. */
+/* v1.0.81 : chantiers de fiabilité : service worker sans repli HTML pour
+   les ressources, activation des mises à jour sur action utilisateur,
+   confirmations et copies de sécurité de la synchronisation GitHub,
+   restauration d'une copie de sécurité et tests automatisés Node. */
 /* v1.0.80 : corrections de conformité : pré-cache des icônes PNG,
    harmonisation des couleurs PWA, placeholders de version statiques
    alignés et historique README limité aux deux dernières mises à jour.
@@ -377,11 +381,12 @@ le format A4 Latin-1 du compte rendu ; garde sur feuille vide. */
    active et à faire avec l'échéance décalée de la période, ses
    sous-tâches rendues à faire et la récurrence propagée. */
 const APP = "Notion";
-const APPV = "1.0.80";
+const APPV = "1.0.81";
 const DATA_KEY = "notion-v1";
 const THEME_KEY = "notion-theme";
 const GH_KEY = "notion-gh";
 const IA_KEY = "notion-ia";
+const SYNC_BACKUP_KEY = "notion-sync-backup";
 
 /* v1.0.24 : statut « Annulé » : au standard de Gestion des tâches
    « Terminée et Annulée archivent », une action annulée rejoint l'Archive
@@ -827,13 +832,61 @@ function remplirChampsGh() {
   $("gh-jeton").value = c.token;
   $("gh-auto").checked = !!c.pullOpen;
   $("gh-sauvegarde-auto").checked = c.saveAuto !== false;
+  majInfoSauvegardeSecurite();
 }
 
-function contenuSauvegarde() { return b64e(JSON.stringify({ app: APP, version: APPV, date: new Date().toISOString(), donnees: state }, null, 2)); }
+function enveloppeSauvegarde() {
+  return { app: APP, version: APPV, date: new Date().toISOString(), donnees: state };
+}
+function contenuSauvegarde() { return b64e(JSON.stringify(enveloppeSauvegarde(), null, 2)); }
+function dateIsoLisible(value) {
+  const date = new Date(value);
+  return isNaN(date.getTime()) ? "date inconnue" : date.toLocaleString("fr-FR");
+}
+function creerSauvegardeSecurite(source, donnees, date, version) {
+  const copie = {
+    app: APP,
+    version: version || APPV,
+    date: date || new Date().toISOString(),
+    source: source === "distant" ? "distant" : "local",
+    donnees: donnees
+  };
+  localStorage.setItem(SYNC_BACKUP_KEY, JSON.stringify(copie));
+  majInfoSauvegardeSecurite();
+  return copie;
+}
+function lireSauvegardeSecurite() {
+  try {
+    const copie = JSON.parse(localStorage.getItem(SYNC_BACKUP_KEY));
+    if (!copie || typeof copie !== "object" || !copie.donnees || typeof copie.donnees !== "object") return null;
+    return copie;
+  } catch (e) { return null; }
+}
+function majInfoSauvegardeSecurite() {
+  const el = $("sync-backup-info");
+  if (!el) return;
+  const copie = lireSauvegardeSecurite();
+  el.textContent = copie
+    ? "Copie de sécurité : " + (copie.source === "distant" ? "distant" : "local") + " du " + dateIsoLisible(copie.date) + "."
+    : "Aucune copie de sécurité pour le moment.";
+}
+function sauvegarderSecuriteManuelle() {
+  creerSauvegardeSecurite("local", state, new Date().toISOString(), APPV);
+  toast("Sauvegarde de sécurité créée.");
+}
+async function restaurerSauvegardeSecurite() {
+  const copie = lireSauvegardeSecurite();
+  if (!copie) { toast("Aucune sauvegarde de sécurité."); return; }
+  if (!(await confirmer("Restaurer la sauvegarde de sécurité", "La restauration remplace les données actuelles de cet appareil. Continuer ?"))) return;
+  etatDepuis(copie.donnees);
+  sauvegarder();
+  renduComplet();
+  toast("Sauvegarde de sécurité restaurée.");
+}
 
 async function ghEnvoyer(auto) {
-  const c = ghConfig();
   if (!auto) lireChampsGh();
+  const c = ghConfig();
   if (auto && c.saveAuto === false) return;
   if (!c.token || !c.owner || !c.repo) { if (!auto) toast("Renseignez propriétaire, dépôt et jeton."); return; }
   const contenu = contenuSauvegarde();
@@ -842,9 +895,30 @@ async function ghEnvoyer(auto) {
   const entetes = { "Authorization": "Bearer " + c.token, "Accept": "application/vnd.github+json" };
   try {
     let sha = null;
+    let distant = null;
     const r = await fetch(url, { headers: entetes });
-    if (r.ok) { const j = await r.json(); sha = j.sha; }
-    else if (r.status !== 404) { const msg = "Échec de la lecture distante (statut " + r.status + ")"; if (auto) { console.warn("Sync GitHub : " + msg); return; } ghStatut(msg); return; }
+    if (r.ok) {
+      const j = await r.json();
+      sha = j.sha;
+      if (!auto) {
+        try {
+          const data = JSON.parse(b64d(j.content));
+          const donnees = data && data.donnees !== undefined ? data.donnees : data;
+          if (donnees && typeof donnees === "object") distant = { data, donnees };
+        } catch (e) { distant = null; }
+      }
+    } else if (r.status !== 404) {
+      const msg = "Échec de la lecture distante (statut " + r.status + ")";
+      if (auto) { console.warn("Sync GitHub : " + msg); return; }
+      ghStatut(msg);
+      return;
+    }
+    if (!auto) {
+      const ok = await confirmer("Envoyer sur GitHub", "L'envoi remplace la sauvegarde distante. Une copie de sécurité sera conservée sur cet appareil. Date locale : " + dateIsoLisible(new Date().toISOString()) + ". Date distante : " + (distant ? dateIsoLisible(distant.data.date) : "aucune sauvegarde distante lisible") + ". Continuer ?");
+      if (!ok) return;
+      if (distant) creerSauvegardeSecurite("distant", distant.donnees, distant.data.date, distant.data.version);
+      else creerSauvegardeSecurite("local", state, new Date().toISOString(), APPV);
+    }
     const res = await fetch(url, { method: "PUT", headers: entetes, body: JSON.stringify({ message: APP + " " + APPV + (auto ? " (sauvegarde auto)" : " (envoi manuel)"), content: contenu, sha: sha || undefined }) });
     if (res.ok) {
       c.lastContent = contenu;
@@ -862,17 +936,23 @@ async function ghEnvoyer(auto) {
 }
 
 async function ghRecuperer(auto) {
+  if (!auto) lireChampsGh();
   const c = ghConfig();
-  if (!c.token || !c.owner || !c.repo) return;
+  if (!c.token || !c.owner || !c.repo) { if (!auto) toast("Renseignez propriétaire, dépôt et jeton."); return; }
   const url = "https://api.github.com/repos/" + c.owner + "/" + c.repo + "/contents/" + encodeURIComponent(c.file);
   try {
     const r = await fetch(url, { headers: { "Authorization": "Bearer " + c.token, "Accept": "application/vnd.github+json" } });
     if (!r.ok) { if (!auto) ghStatut("Fichier distant introuvable (statut " + r.status + ")."); return; }
     const j = await r.json();
-    if (j.sha === c.lastSha) return;
+    if (j.sha === c.lastSha) { if (!auto) ghStatut("Données déjà à jour."); return; }
     const data = JSON.parse(b64d(j.content));
     const donnees = data && data.donnees !== undefined ? data.donnees : data;
-    if (!donnees || typeof donnees !== "object") return;
+    if (!donnees || typeof donnees !== "object") { if (!auto) ghStatut("Fichier distant illisible."); return; }
+    if (!auto) {
+      const ok = await confirmer("Récupérer depuis GitHub", "La récupération remplace les données actuelles de cet appareil. Une copie de sécurité locale sera conservée. Date locale : " + dateIsoLisible(new Date().toISOString()) + " ; distante : " + dateIsoLisible(data.date) + ". Continuer ?");
+      if (!ok) return;
+    }
+    creerSauvegardeSecurite("local", state, new Date().toISOString(), APPV);
     etatDepuis(donnees);
     sauvegarder();
     renduComplet();
@@ -3998,6 +4078,8 @@ function brancherEvenements() {
 
   $("btn-gh-envoyer").onclick = () => ghEnvoyer(false);
   $("btn-gh-recuperer").onclick = () => ghRecuperer(false);
+  $("btn-sync-backup").onclick = sauvegarderSecuriteManuelle;
+  $("btn-sync-restore").onclick = restaurerSauvegardeSecurite;
   for (const id of ["gh-proprio", "gh-depot", "gh-fichier", "gh-jeton", "gh-auto", "gh-sauvegarde-auto"]) {
     $(id).addEventListener("change", lireChampsGh);
   }
@@ -4006,6 +4088,7 @@ function brancherEvenements() {
     if (!(await confirmer("Effacer toutes les données", "Toutes les données et réglages de cet appareil seront définitivement effacés. Continuer ?"))) return;
     localStorage.removeItem(DATA_KEY);
     localStorage.removeItem(GH_KEY);
+    localStorage.removeItem(SYNC_BACKUP_KEY);
     etatDepuis(null);
     sauvegarder();
     renduComplet();
@@ -4386,7 +4469,22 @@ function brancherEvenements() {
   for (const b of document.querySelectorAll("#ia-sugg button")) b.onclick = () => { $("ia-input").value = b.textContent; iaEnvoyer(); };
 
   $("upLater").onclick = () => { $("upCard").style.display = "none"; };
-  $("upBtn").onclick = () => location.reload();
+  /* v1.0.81 : une mise à jour attendante est activée uniquement sur
+     action utilisateur, puis la page recharge après controllerchange. */
+  $("upBtn").onclick = async () => {
+    if (!("serviceWorker" in navigator)) { location.reload(); return; }
+    const reg = await navigator.serviceWorker.getRegistration();
+    const worker = reg && reg.waiting;
+    if (!worker) { location.reload(); return; }
+    let recharge = false;
+    navigator.serviceWorker.addEventListener("controllerchange", () => {
+      if (recharge) return;
+      recharge = true;
+      location.reload();
+    }, { once: true });
+    try { worker.postMessage({ type: "SKIP_WAITING" }); }
+    catch (e) { location.reload(); }
+  };
 
   window.addEventListener("online", () => { majEtatConnexion(); toast("Connexion rétablie."); });
   window.addEventListener("offline", () => { majEtatConnexion(); toast("Connexion perdue. Les saisies restent enregistrées sur cet appareil."); });
@@ -4419,6 +4517,9 @@ showVue(paramsVue || "accueil");
 /* Service worker et carte de mise à jour. */
 if ("serviceWorker" in navigator && location.protocol === "https:") {
   navigator.serviceWorker.register("sw.js?v=" + APPV).then(reg => {
+    /* v1.0.81 : si une mise à jour est déjà en attente, la carte est
+       réaffichée au prochain chargement même après « Plus tard ». */
+    if (reg.waiting && navigator.serviceWorker.controller) majCarte();
     reg.addEventListener("updatefound", () => {
       const n = reg.installing;
       if (!n) return;
