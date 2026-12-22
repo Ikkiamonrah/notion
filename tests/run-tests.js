@@ -23,18 +23,18 @@ function base64(texte) { return Buffer.from(texte, "utf8").toString("base64"); }
 function depuisBase64(texte) { return Buffer.from(texte, "base64").toString("utf8"); }
 
 /* Contrôles statiques */
-test("versions 1.0.82 alignées", () => {
-  assert(app.includes('const APPV = "1.0.82";'));
-  assert(sw.includes('const CACHE = "notion-1.0.82";'));
-  assert(html.includes("Notion · version 1.0.82"));
-  assert(html.includes('id="upFrom">1.0.81<'));
-  assert(html.includes('id="upTo">1.0.82<'));
+test("versions 1.0.83 alignées", () => {
+  assert(app.includes('const APPV = "1.0.83";'));
+  assert(sw.includes('const CACHE = "notion-1.0.83";'));
+  assert(html.includes("Notion · version 1.0.83"));
+  assert(html.includes('id="upFrom">1.0.82<'));
+  assert(html.includes('id="upTo">1.0.83<'));
   assert(html.includes('<script src="js/pilotage.js"></script>'));
   assert(sw.includes('"./js/pilotage.js"'));
 });
 test("README limité aux deux dernières versions", () => {
   const versions = Array.from(readme.matchAll(/^- (\d+\.\d+\.\d+) :/gm)).map(m => m[1]);
-  assert.deepStrictEqual(versions, ["1.0.82", "1.0.81"]);
+  assert.deepStrictEqual(versions, ["1.0.83", "1.0.82"]);
 });
 test("identifiants HTML uniques et boutons de sécurité présents", () => {
   const ids = Array.from(html.matchAll(/\bid="([^"]+)"/g)).map(m => m[1]);
@@ -142,7 +142,7 @@ function contexteSync() {
   }
   const context = {
     console, localStorage, TextEncoder, TextDecoder, btoa, atob,
-    APP: "Notion", APPV: "1.0.82", GH_KEY: "notion-gh", SYNC_BACKUP_KEY: "notion-sync-backup",
+    APP: "Notion", APPV: "1.0.83", GH_KEY: "notion-gh", SYNC_BACKUP_KEY: "notion-sync-backup",
     state: { actions: [{ titre: "local" }] },
     $: element,
     fetch: async () => { throw new Error("fetch non configuré"); },
@@ -316,6 +316,20 @@ test("vues Multi-sites et Revue hebdomadaire présentes", () => {
   assert(app.includes('"masterplan", "sites", "ci", "archives", "revue", "ia"'));
   assert(html.indexOf('js/pilotage.js') < html.indexOf('js/app.js'));
 });
+test("Multi-sites : composants visuels communs", () => {
+  const bloc = entre(html, '<section class="vue cachee" id="vue-sites">', "    <!-- Vue Archive -->");
+  assert(bloc.includes('class="sites-filtre"'));
+  assert(bloc.includes('id="sites-kpis" class="stats-mini"'));
+  assert(bloc.includes('class="dashboard-modern sites-dashboard"'));
+  assert(bloc.includes('id="sites-liste" class="liste-modern"'));
+  assert(bloc.includes('id="sites-actions" class="liste-modern"'));
+  assert(pilotage.includes("function carteKpiSite"));
+  assert(pilotage.includes('class="carte cliquable pilotage-action-carte"'));
+  const css = fs.readFileSync(path.join(root, "css/style.css"), "utf8");
+  assert(css.includes("#vue-sites .pilotage-site"));
+  assert(css.includes("background: var(--card-hover)"));
+  assert(!css.includes(".pilotage-action {"));
+});
 test("accessibilité : évitement, clavier, aria-current et zones dynamiques", () => {
   assert(html.includes('class="lien-evitement"'));
   assert(html.includes('id="contenu-principal"'));
@@ -361,6 +375,28 @@ function contextePilotage() {
   vm.runInContext(pilotage, context);
   return context;
 }
+test("pilotage : rendu Multi-sites avec les composants communs", () => {
+  const c = contextePilotage();
+  const elements = {};
+  for (const id of ["sites-f-site", "sites-kpis", "sites-liste", "sites-actions"]) {
+    elements[id] = { value: "", innerHTML: "", addEventListener() {} };
+  }
+  c.document.getElementById = id => elements[id] || null;
+  c.listeSites = () => ["Site A"];
+  c.puceSite = () => "";
+  c.state.actions = [
+    { id: "a1", titre: "Action active", site: "Site A", statut: "a-faire", ech: "2026-12-23", prio: true },
+    { id: "a2", titre: "Action archivée", site: "Site A", statut: "fait", archivee: true }
+  ];
+  c.state.reunions = [{ id: "r1", site: "Site A" }];
+  c.state.masterplan = [{ id: "p1", site: "Site A", statut: "a-faire" }];
+  c.window.notionRendreVue("sites");
+  assert(elements["sites-kpis"].innerHTML.includes("kpi-modern"));
+  assert(elements["sites-liste"].innerHTML.includes('data-site-actions="Site A"'));
+  assert(elements["sites-actions"].innerHTML.includes("pilotage-action-carte"));
+  assert(elements["sites-actions"].innerHTML.includes('data-action-id="a1"'));
+  assert(!elements["sites-actions"].innerHTML.includes("Action archivée"));
+});
 test("pilotage : agrégation multi-sites sans perdre les données non rattachées", () => {
   const c = contextePilotage();
   const rows = c.window.notionPilotage.agregationSites([

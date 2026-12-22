@@ -2680,45 +2680,90 @@ button:disabled { opacity: .55; cursor: not-allowed; }
   font-size: 22px;
   line-height: 1.1;
 }
-.pilotage-sites {
+/* v1.0.83 : la vue Multi-sites reprend les composants de la vue
+   Aujourd'hui. Les couleurs sont portées par les variables du thème,
+   afin de conserver le même rendu en mode sombre et en mode clair. */
+.sites-filtre {
   display: grid;
-  gap: 8px;
-  margin: 12px 0 18px;
+  gap: 6px;
+  min-width: 240px;
 }
-.pilotage-site {
+.sites-filtre label {
+  color: var(--muted);
+  font-size: 11px;
+  font-weight: 700;
+}
+.vue-sites-intro { max-width: 760px; margin: 8px 0 0; }
+.sites-dashboard { align-items: start; }
+#vue-sites .pilotage-site {
   display: grid;
-  grid-template-columns: minmax(150px, 1fr) minmax(180px, 1.2fr) minmax(180px, 1.2fr);
-  gap: 8px 14px;
+  grid-template-columns: minmax(140px, .8fr) minmax(0, 1.2fr);
+  grid-template-rows: auto auto;
+  gap: 4px 14px;
   width: 100%;
+  margin: 0;
   padding: 12px;
-  border: 1px solid rgba(255,255,255,.08);
-  border-radius: 12px;
-  background: rgba(255,255,255,.045);
+  border: 1px solid transparent;
+  border-radius: 13px;
+  background: transparent;
   color: var(--fg);
+  font: inherit;
   text-align: left;
-  cursor: pointer;
 }
-.pilotage-site:hover { background: rgba(255,255,255,.075); }
-.pilotage-site-nom { display: flex; align-items: center; gap: 7px; }
-.pilotage-actions { display: grid; gap: 7px; }
-.pilotage-action {
+#vue-sites .pilotage-site:hover {
+  border-color: transparent;
+  background: var(--card-hover);
+}
+#vue-sites .pilotage-site-nom {
+  grid-column: 1;
+  grid-row: 1 / span 2;
+  align-self: center;
   display: flex;
   align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-  padding: 10px 12px;
-  border-radius: 10px;
-  background: rgba(255,255,255,.045);
+  gap: 7px;
+  min-width: 0;
 }
-.pilotage-action button {
-  padding: 0;
-  border: 0;
+#vue-sites .pilotage-site-nom .titre {
+  display: block;
+  font-size: 14px;
+  overflow-wrap: break-word;
+}
+#vue-sites .pilotage-site > .meta {
+  grid-column: 2;
+  margin: 0;
+  color: var(--muted);
+  font-size: 13px;
+  line-height: 1.4;
+}
+#vue-sites .pilotage-site-actions { grid-row: 1; }
+#vue-sites .pilotage-site-autres { grid-row: 2; }
+#vue-sites .pilotage-action-carte {
+  display: block;
+  width: 100%;
+  margin: 0;
+  padding: 12px;
+  border: 1px solid transparent;
+  border-radius: 13px;
   background: transparent;
-  color: var(--accenttx);
-  text-align: left;
-  cursor: pointer;
+  box-shadow: none;
 }
-.pilotage-action span { color: var(--muted, #a7adbd); font-size: 11px; text-align: right; }
+#vue-sites .pilotage-action-carte:hover {
+  border-color: transparent;
+  background: var(--card-hover);
+}
+#vue-sites .pilotage-action-carte .carte-corps { width: 100%; min-width: 0; }
+#vue-sites .pilotage-action-carte .titre { display: block; overflow-wrap: break-word; }
+#vue-sites .pilotage-action-carte .meta { margin-top: 3px; }
+#vue-sites .pilotage-site-statique { cursor: default; }
+#vue-sites .pilotage-site-statique:hover { background: transparent; }
+@media (max-width: 760px) {
+  .sites-filtre { width: 100%; min-width: 0; }
+  #vue-sites .pilotage-site { grid-template-columns: 1fr; }
+  #vue-sites .pilotage-site-nom { grid-column: 1; grid-row: auto; }
+  #vue-sites .pilotage-site > .meta { grid-column: 1; }
+  #vue-sites .pilotage-site-actions,
+  #vue-sites .pilotage-site-autres { grid-row: auto; }
+}
 .mp-synthese { margin: 0 0 12px; }
 .mp-synthese-saving-list { display: grid; gap: 6px; margin-top: 8px; }
 .mp-synthese-saving {
@@ -2741,9 +2786,6 @@ button:disabled { opacity: .55; cursor: not-allowed; }
 }
 @media (max-width: 900px) {
   .pilotage-kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .pilotage-site { grid-template-columns: 1fr; }
-  .pilotage-action { align-items: flex-start; flex-direction: column; }
-  .pilotage-action span { text-align: left; }
 }
 @media (max-width: 480px) {
   .pilotage-kpis { grid-template-columns: 1fr; }
@@ -2756,5 +2798,3 @@ button:disabled { opacity: .55; cursor: not-allowed; }
     animation-iteration-count: 1 !important;
   }
 }
-.pilotage-site-statique { cursor: default; }
-.pilotage-site-statique:hover { background: rgba(255,255,255,.045); }

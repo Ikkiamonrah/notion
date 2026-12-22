@@ -84,6 +84,21 @@
     return '<div class="pilotage-kpi" style="--kpi-color:' + esc(color) + '"><span>' + esc(label) + '</span><b>' + esc(value) + '</b></div>';
   }
 
+  /* La vue Multi-sites reprend les cartes KPI compactes d'Aujourd'hui.
+     Les autres vues de pilotage conservent leur rendu historique. */
+  const iconesKpiSites = {
+    actions: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="9 11 12 14 22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>',
+    retards: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>',
+    priorites: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 22c4 0 7-2.8 7-6.5 0-3-2-5.5-4.5-7.5.2 2-1 3.5-2.5 4.5.5-3.5-1.5-6.5-4-8 .5 4-3 6.5-3 11C5 19.2 8 22 12 22Z"/></svg>',
+    projets: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m3 17 6-6 4 4 8-8"/><path d="M15 7h6v6"/></svg>'
+  };
+
+  function carteKpiSite(label, value, color, icone, tendance) {
+    return '<div class="kpi-modern" style="--kpi-color:' + esc(color) + '">' +
+      '<div class="kpi-top-modern"><span class="kpi-icon-modern">' + icone + '</span><span class="kpi-trend-modern">' + esc(tendance) + '</span></div>' +
+      '<b>' + esc(value) + '</b><span class="kpi-label-modern">' + esc(label) + '</span></div>';
+  }
+
   function renduSites() {
     const select = $("sites-f-site");
     if (!select) return;
@@ -99,21 +114,21 @@
     const priorites = selection.reduce((n, r) => n + r.priorites, 0);
     const projets = selection.reduce((n, r) => n + r.projets, 0);
     $("sites-kpis").innerHTML = [
-      carteKpi("Actions actives", total, "#8b5cf6"),
-      carteKpi("En retard", retards, "#fb7185"),
-      carteKpi("Priorités", priorites, "#fbbf24"),
-      carteKpi("Projets CI", projets, "#34d399")
+      carteKpiSite("Actions actives", total, "#8b5cf6", iconesKpiSites.actions, "Portefeuille actif"),
+      carteKpiSite("En retard", retards, "#fb7185", iconesKpiSites.retards, "À résorber"),
+      carteKpiSite("Priorités", priorites, "#fbbf24", iconesKpiSites.priorites, "Focus du jour"),
+      carteKpiSite("Projets CI", projets, "#34d399", iconesKpiSites.projets, "Masterplan")
     ].join("");
     $("sites-liste").innerHTML = selection.length ? selection.map(r => {
       const puce = r.nom === "Non renseigné" ? "" : puceSite(r.nom);
       const echeance = r.prochaineEcheance ? " · prochaine échéance " + fmtDate(r.prochaineEcheance) : "";
       const tag = r.nom === "Non renseigné" ? "div" : "button";
       const attribut = tag === "button" ? ' type="button" data-site-actions="' + esc(r.nom) + '"' : "";
-      const classe = tag === "div" ? "pilotage-site pilotage-site-statique" : "pilotage-site";
+      const classe = tag === "div" ? "carte pilotage-site pilotage-site-statique" : "carte pilotage-site";
       return '<' + tag + ' class="' + classe + '"' + attribut + '>' +
-        '<span class="pilotage-site-nom">' + puce + '<b>' + esc(r.nom) + '</b></span>' +
-        '<span>' + r.actions + ' action(s) · ' + r.retards + ' retard(s) · ' + r.priorites + ' priorité(s)</span>' +
-        '<span>' + r.reunions + ' compte(s) rendu(s) · ' + r.projets + ' projet(s)' + esc(echeance) + '</span>' +
+        '<span class="pilotage-site-nom">' + puce + '<b class="titre">' + esc(r.nom) + '</b></span>' +
+        '<span class="meta pilotage-site-actions">' + r.actions + ' action(s) · ' + r.retards + ' retard(s) · ' + r.priorites + ' priorité(s)</span>' +
+        '<span class="meta pilotage-site-autres">' + r.reunions + ' compte(s) rendu(s) · ' + r.projets + ' projet(s)' + esc(echeance) + '</span>' +
         '</' + tag + '>';
     }).join("") : '<div class="vue-vide"><b>Aucun site renseigné</b>Ajoutez un site à une action ou à un compte rendu pour alimenter cette vue.</div>';
     const actions = state.actions.filter(a => active(a) && (!site || cleSite(a.site) === site))
@@ -125,8 +140,9 @@
       }).slice(0, 8);
     $("sites-actions").innerHTML = actions.length ? actions.map(a => {
       const meta = [cleSite(a.site), a.ech ? "échéance " + fmtDate(a.ech) : "sans échéance"].join(" · ");
-      return '<div class="pilotage-action"><button data-action-id="' + esc(a.id) + '">' + esc(a.titre) + '</button><span>' + esc(meta) + '</span></div>';
-    }).join("") : '<p class="aide">Aucune action active pour cette sélection.</p>';
+      return '<div class="carte cliquable pilotage-action-carte" data-id="' + esc(a.id) + '" data-action-id="' + esc(a.id) + '" tabindex="0" role="button">' +
+        '<div class="carte-corps"><b class="titre">' + esc(a.titre) + '</b><div class="meta">' + esc(meta) + '</div></div></div>';
+    }).join("") : '<div class="vue-vide"><b>Aucune action active</b>Aucune action ne correspond à cette sélection.</div>';
   }
 
   function renduSyntheseMasterplan() {

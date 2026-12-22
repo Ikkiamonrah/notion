@@ -1,5 +1,5 @@
-const CACHE = "notion-1.0.82";
-const NOTES = "Pilotage multi-sites, synthèse Masterplan, revue hebdomadaire IA, accessibilité et rendu à la demande des vues.";
+const CACHE = "notion-1.0.83";
+const NOTES = "Vue Multi-sites alignée sur la charte Aujourd'hui, pilotage multi-sites, synthèse Masterplan, revue hebdomadaire IA et accessibilité.";
 const ASSETS = ["./", "./index.html", "./css/style.css", "./js/app.js", "./js/pilotage.js", "./sw.js", "./manifest.webmanifest", "./icon.svg", "./icon-192.png", "./icon-512.png"];
 const CDN = /(^|\.)(cdn\.jsdelivr\.net|unpkg\.com|tessdata\.projectnaptha\.com)$/;
 

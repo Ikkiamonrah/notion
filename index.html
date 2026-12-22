@@ -184,20 +184,36 @@
       <div class="mp-defilement"><div id="mp-tableau"></div></div>
     </section>
 
-    <!-- Vue Multi-sites (v1.0.82) -->
+    <!-- Vue Multi-sites (v1.0.83) -->
     <section class="vue cachee" id="vue-sites">
       <div class="vue-head-modern">
-        <div><div class="eyebrow-modern">PILOTAGE GLOBAL</div><h2>Multi-sites</h2></div>
+        <div>
+          <div class="eyebrow-modern">PILOTAGE GLOBAL</div>
+          <h2>Multi-sites</h2>
+          <p class="aide vue-sites-intro">Vision consolidée des actions, retards, priorités, comptes rendus et projets CI par site. Sélectionnez un site pour filtrer la vue et ouvrir directement les fiches.</p>
+        </div>
+        <div class="sites-filtre">
+          <label for="sites-f-site">Filtrer par site</label>
+          <select id="sites-f-site"><option value="">Tous les sites</option></select>
+        </div>
       </div>
-      <p class="aide">Vision consolidée des actions, retards, priorités, comptes rendus et projets CI par site. Sélectionnez un site pour filtrer la vue et ouvrir directement les fiches.</p>
-      <div class="filtres">
-        <label for="sites-f-site" class="sr-only">Filtrer par site</label>
-        <select id="sites-f-site"><option value="">Tous les sites</option></select>
+      <div class="acc-tete">
+        <div id="sites-kpis" class="stats-mini"></div>
       </div>
-      <div id="sites-kpis" class="pilotage-kpis"></div>
-      <div id="sites-liste" class="pilotage-sites"></div>
-      <h3>Actions actives à traiter</h3>
-      <div id="sites-actions" class="pilotage-actions"></div>
+      <div class="dashboard-modern sites-dashboard">
+        <div class="dashboard-main">
+          <section class="card-modern">
+            <div class="card-modern-head"><div><h3>Synthèse par site</h3><p>Charge active et prochaines échéances</p></div></div>
+            <div id="sites-liste" class="liste-modern"></div>
+          </section>
+        </div>
+        <div class="dashboard-side">
+          <section class="card-modern">
+            <div class="card-modern-head"><div><h3>Actions actives à traiter</h3><p>Les premières échéances de la sélection</p></div></div>
+            <div id="sites-actions" class="liste-modern"></div>
+          </section>
+        </div>
+      </div>
     </section>
 
     <!-- Vue Archive -->
@@ -347,7 +363,7 @@
     </section>
   </main>
 
-  <footer id="pied">Notion · version 1.0.82<span id="pied-connexion"> · hors ligne</span></footer>
+  <footer id="pied">Notion · version 1.0.83<span id="pied-connexion"> · hors ligne</span></footer>
   <nav>
     <div class="nav-brand"><img src="icon.svg" alt="" width="40" height="40" /><div><b>Notion</b><span>Pilotage opérationnel</span></div></div>
     <!-- v1.0.73 : icône Accueil (maison) pour le menu Aujourd'hui. -->
@@ -1257,7 +1273,7 @@
   <!-- Carte « Mise à jour effectuée » (standard commun) -->
   <div class="upCard" id="upCard" role="status" aria-live="polite">
     <div class="upHead"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="var(--mod)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg><strong>Mise à jour effectuée</strong></div>
-    <div class="upJump"><span class="upOld" id="upFrom">1.0.81</span><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg><span class="upNew" id="upTo">1.0.82</span></div>
+    <div class="upJump"><span class="upOld" id="upFrom">1.0.82</span><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg><span class="upNew" id="upTo">1.0.83</span></div>
     <p class="upNotes">Nouveautés : <span id="upNotes"></span></p>
     <div class="upBtns"><button class="btn sec" id="upLater">Plus tard</button><button class="btn main" id="upBtn">Recharger</button></div>
   </div>
