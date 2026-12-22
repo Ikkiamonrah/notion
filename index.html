@@ -15,6 +15,7 @@
   <link rel="stylesheet" href="css/style.css" />
 </head>
 <body>
+  <a class="lien-evitement" href="#contenu-principal">Aller au contenu principal</a>
   <header class="entete">
     <div class="entete-interieur">
       <div class="marque">
@@ -35,7 +36,7 @@
     </div>
   </header>
 
-  <main>
+  <main id="contenu-principal" tabindex="-1">
     <!-- Vue Aujourd'hui -->
     <section class="vue" id="vue-accueil">
       <div class="vue-head-modern">
@@ -174,12 +175,29 @@
     <section class="vue cachee" id="vue-masterplan">
       <h2>Masterplan</h2>
       <p class="aide" style="margin:0 0 12px">Maître plan des projets d'amélioration continue : économies suivies projet par projet (potentiel, réalisé, extrapolé) et calendrier hebdomadaire par barres de statut.</p>
+      <div id="mp-synthese" class="mp-synthese" aria-label="Synthèse du Masterplan"></div>
       <div class="ligne-boutons" style="margin:0 0 14px">
         <button id="mp-ajout" class="btn-ajout btn-plein">+ Ajouter un projet</button>
         <!-- v1.0.24 : export du maître plan en fichier Excel. -->
         <button id="mp-export" class="btn-sec" style="flex:1">Excel</button>
       </div>
       <div class="mp-defilement"><div id="mp-tableau"></div></div>
+    </section>
+
+    <!-- Vue Multi-sites (v1.0.82) -->
+    <section class="vue cachee" id="vue-sites">
+      <div class="vue-head-modern">
+        <div><div class="eyebrow-modern">PILOTAGE GLOBAL</div><h2>Multi-sites</h2></div>
+      </div>
+      <p class="aide">Vision consolidée des actions, retards, priorités, comptes rendus et projets CI par site. Sélectionnez un site pour filtrer la vue et ouvrir directement les fiches.</p>
+      <div class="filtres">
+        <label for="sites-f-site" class="sr-only">Filtrer par site</label>
+        <select id="sites-f-site"><option value="">Tous les sites</option></select>
+      </div>
+      <div id="sites-kpis" class="pilotage-kpis"></div>
+      <div id="sites-liste" class="pilotage-sites"></div>
+      <h3>Actions actives à traiter</h3>
+      <div id="sites-actions" class="pilotage-actions"></div>
     </section>
 
     <!-- Vue Archive -->
@@ -300,6 +318,21 @@
       </div>
     </section>
 
+    <!-- Vue Revue hebdomadaire (v1.0.82) -->
+    <section class="vue cachee" id="vue-revue">
+      <div class="vue-head-modern">
+        <div><div class="eyebrow-modern">PILOTAGE HEBDOMADAIRE</div><h2>Revue hebdomadaire</h2></div>
+        <button id="revue-generer" class="btn-ajout">Générer avec l'IA</button>
+      </div>
+      <p class="aide" id="revue-periode"></p>
+      <div id="revue-kpis" class="pilotage-kpis"></div>
+      <div class="ligne-boutons" style="margin:10px 0">
+        <button id="revue-copier" class="btn-sec" disabled>Copier la revue</button>
+        <button id="revue-enregistrer" class="btn-sec" disabled>Enregistrer comme compte rendu</button>
+      </div>
+      <div id="revue-sortie" class="revue-sortie" aria-live="polite"><p class="aide">Générez une synthèse structurée à partir de vos actions, de vos échéances, de vos indicateurs et de votre Masterplan. La clé API se renseigne dans les Réglages.</p></div>
+    </section>
+
     <!-- Vue Assistant IA -->
     <section class="vue cachee" id="vue-ia">
       <h2>Assistant IA</h2>
@@ -314,7 +347,7 @@
     </section>
   </main>
 
-  <footer id="pied">Notion · version 1.0.81<span id="pied-connexion"> · hors ligne</span></footer>
+  <footer id="pied">Notion · version 1.0.82<span id="pied-connexion"> · hors ligne</span></footer>
   <nav>
     <div class="nav-brand"><img src="icon.svg" alt="" width="40" height="40" /><div><b>Notion</b><span>Pilotage opérationnel</span></div></div>
     <!-- v1.0.73 : icône Accueil (maison) pour le menu Aujourd'hui. -->
@@ -325,8 +358,10 @@
     <button data-vue="reunions" aria-label="Réunions"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 00-3-3.87"/><path d="M16 3.13a4 4 0 010 7.75"/></svg><span>Réunions</span></button>
     <button data-vue="kpis" aria-label="Indicateurs"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M4 20h16"/><path d="M6 16v-5"/><path d="M12 16V7"/><path d="M18 16v-8"/></svg><span>KPI</span></button>
     <button data-vue="masterplan" aria-label="Masterplan"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg><span>Masterplan</span></button>
+    <button data-vue="sites" aria-label="Multi-sites"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 21V8l9-5 9 5v13"/><path d="M9 21v-6h6v6M7 10h.01M12 10h.01M17 10h.01"/></svg><span>Multi-sites</span></button>
     <button data-vue="ci" aria-label="Outils CI"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></svg><span>Outils CI</span></button>
     <button data-vue="archives" aria-label="Archive"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="21 8 21 21 3 21 3 8"/><rect x="1" y="3" width="22" height="5" rx="1"/><line x1="10" y1="12" x2="14" y2="12"/></svg><span>Archive</span></button>
+    <button data-vue="revue" aria-label="Revue hebdomadaire"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 2v4M16 2v4M3 10h18"/><rect x="3" y="4" width="18" height="18" rx="2"/><path d="m9 16 2 2 4-4"/></svg><span>Revue</span></button>
     <button data-vue="ia" aria-label="Assistant IA" style="display:none"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 8V4H8"/><rect x="4" y="8" width="16" height="12" rx="2"/><path d="M2 14h2M20 14h2M15 13v2M9 13v2"/></svg><span>IA</span></button>
     <div class="nav-footer"><div class="workspace-avatar">DF</div><div><b>Direction d'usine</b><span>Espace multi-sites</span></div></div>
   </nav>
@@ -628,6 +663,10 @@
         <div class="plein">
           <label for="f-mp-titre">Projet</label>
           <input type="text" id="f-mp-titre" placeholder="Nom du projet d'amélioration continue" spellcheck="false" autocomplete="off" />
+        </div>
+        <div class="plein">
+          <label for="f-mp-site">Site</label>
+          <input type="text" id="f-mp-site" list="dl-sites" placeholder="Site du projet" spellcheck="false" autocomplete="off" />
         </div>
         <!-- v1.0.24 : unité du projet (€, kg, m²…) enregistrée avec
              l'indicateur, plus de kg codés en dur dans les économies. -->
@@ -1218,7 +1257,7 @@
   <!-- Carte « Mise à jour effectuée » (standard commun) -->
   <div class="upCard" id="upCard" role="status" aria-live="polite">
     <div class="upHead"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="var(--mod)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg><strong>Mise à jour effectuée</strong></div>
-    <div class="upJump"><span class="upOld" id="upFrom">1.0.80</span><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg><span class="upNew" id="upTo">1.0.81</span></div>
+    <div class="upJump"><span class="upOld" id="upFrom">1.0.81</span><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg><span class="upNew" id="upTo">1.0.82</span></div>
     <p class="upNotes">Nouveautés : <span id="upNotes"></span></p>
     <div class="upBtns"><button class="btn sec" id="upLater">Plus tard</button><button class="btn main" id="upBtn">Recharger</button></div>
   </div>
@@ -1227,8 +1266,9 @@
   <datalist id="dl-secteurs"></datalist>
   <datalist id="dl-resps"></datalist>
 
-  <div id="toast"></div>
+  <div id="toast" role="status" aria-live="polite"></div>
 
+  <script src="js/pilotage.js"></script>
   <script src="js/app.js"></script>
 </body>
 </html>

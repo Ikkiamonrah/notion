@@ -381,7 +381,7 @@ le format A4 Latin-1 du compte rendu ; garde sur feuille vide. */
    active et à faire avec l'échéance décalée de la période, ses
    sous-tâches rendues à faire et la récurrence propagée. */
 const APP = "Notion";
-const APPV = "1.0.81";
+const APPV = "1.0.82";
 const DATA_KEY = "notion-v1";
 const THEME_KEY = "notion-theme";
 const GH_KEY = "notion-gh";
@@ -693,6 +693,7 @@ function etatDepuis(donnees) {
       id: typeof p.id === "string" && p.id ? p.id : uid(),
       numero: String(p.numero || "").trim(),
       titre: String(p.titre || "").trim(),
+      site: String(p.site || "").trim(),
       indicateur: String(p.indicateur || "").trim(),
       /* v1.0.24 : unité du projet (€, kg, m²…) portée par la ligne. */
       unite: String(p.unite || "").trim(),
@@ -1146,22 +1147,27 @@ let vueActive = "accueil";
    moment : les faits déjà consignés restent dans les données (clé
    faits, préservée par la normalisation et l'export JSON) et la vue
    pourra être rétablie sans perte. */
-const VUES = ["accueil", "actions", "gantt", "kanban", "reunions", "kpis", "masterplan", "ci", "archives", "ia"];
+const VUES = ["accueil", "actions", "gantt", "kanban", "reunions", "kpis", "masterplan", "sites", "ci", "archives", "revue", "ia"];
 /* v1.0.71 : toutes les vues disponibles utilisent la largeur utile de
    l'affichage ; la liste reste explicite pour les futures vues. */
-const VUES_PLEINE_LARGEUR = ["accueil", "actions", "gantt", "kanban", "reunions", "kpis", "masterplan", "ci", "archives", "ia"];
+const VUES_PLEINE_LARGEUR = ["accueil", "actions", "gantt", "kanban", "reunions", "kpis", "masterplan", "sites", "ci", "archives", "revue", "ia"];
 
 function showVue(v) {
   if (VUES.indexOf(v) === -1) v = "accueil";
   vueActive = v;
-  /* v1.0.20 : Gantt et Kanban occupent toute la largeur de page. */
-  /* v1.0.23 : la vue Outils CI occupe toute la largeur aussi. */
-  /* v1.0.71 : aujourd'hui, actions, réunions, KPI, Masterplan, archive
-     et IA rejoignent ces vues en pleine largeur, y compris en paysage. */
   const m = document.querySelector("main");
   if (m) m.classList.toggle("vue-large", VUES_PLEINE_LARGEUR.indexOf(v) !== -1);
   for (const s of document.querySelectorAll("main .vue")) s.classList.toggle("cachee", s.id !== "vue-" + v);
-  for (const b of document.querySelectorAll("nav button")) b.classList.toggle("act", b.dataset.vue === v);
+  for (const b of document.querySelectorAll("nav button")) {
+    const actif = b.dataset.vue === v;
+    b.classList.toggle("act", actif);
+    if (actif) b.setAttribute("aria-current", "page");
+    else b.removeAttribute("aria-current");
+  }
+  /* v1.0.82 : la vue active est rendue à sa sélection, sans rendre les
+     vues masquées à chaque modification des données. */
+  rendreVue(v);
+  ameliorerAccessibilite();
 }
 
 /* ---------- Rendu : vue Aujourd'hui ---------- */
@@ -1220,6 +1226,7 @@ function listeSites() {
   for (const s of state.sites) if (s.nom && sites.indexOf(s.nom) === -1) sites.push(s.nom);
   for (const a of state.actions) if (a.site && sites.indexOf(a.site) === -1) sites.push(a.site);
   for (const r of state.reunions) if (r.site && sites.indexOf(r.site) === -1) sites.push(r.site);
+  for (const p of state.masterplan) if (p.site && sites.indexOf(p.site) === -1) sites.push(p.site);
   sites.sort();
   return sites;
 }
@@ -2055,6 +2062,7 @@ function renduMasterplan() {
   let h = '<table class="mp-table"><thead><tr>';
   h += '<th class="mp-n" rowspan="2">N°</th>';
   h += '<th class="mp-projet" rowspan="2">Projets</th>';
+  h += '<th rowspan="2">Site</th>';
   h += '<th rowspan="2">Indicateurs</th>';
   /* v1.0.24 : l'unité est portée par chaque projet (plus de kg codés
      en dur dans les en-têtes). */
@@ -2086,6 +2094,7 @@ function renduMasterplan() {
     h += '<tr class="mp-ligne" data-mp="' + esc(p.id) + '">';
     h += '<td class="mp-n">' + esc(p.numero) + "</td>";
     h += '<td class="mp-projet">' + esc(p.titre) + "</td>";
+    h += '<td>' + (p.site ? puceSite(p.site) + esc(p.site) : "") + "</td>";
     h += '<td class="mp-indicateur">' + esc(p.indicateur) + (p.unite ? " (" + esc(p.unite) + ")" : "") + "</td>";
     h += '<td class="mp-nb">' + esc(p.savingPot) + "</td>";
     h += '<td class="mp-nb">' + esc(p.savingReal) + "</td>";
@@ -2118,6 +2127,7 @@ function remplirDatalists() {
     if (a.resp && resps.indexOf(a.resp) === -1) resps.push(a.resp);
   }
   for (const r of state.reunions) if (r.site && sites.indexOf(r.site) === -1) sites.push(r.site);
+  for (const p of state.masterplan) if (p.site && sites.indexOf(p.site) === -1) sites.push(p.site);
   $("dl-sites").innerHTML = sites.map(s => "<option value='" + esc(s) + "'></option>").join("");
   $("dl-secteurs").innerHTML = secteurs.map(s => "<option value='" + esc(s) + "'></option>").join("");
   $("dl-resps").innerHTML = resps.map(s => "<option value='" + esc(s) + "'></option>").join("");
@@ -2151,18 +2161,39 @@ function majCouleurSite(nom, couleur) {
   return true;
 }
 
+const RENDUS_VUES = {
+  accueil: renduAccueil,
+  actions: renduActions,
+  archives: renduArchives,
+  gantt: rendreGantt,
+  kanban: rendreKanban,
+  reunions: renduReunions,
+  kpis: renduKpis,
+  masterplan: renduMasterplan
+};
+
+function rendreVue(v) {
+  const rendu = RENDUS_VUES[v];
+  if (rendu) rendu();
+  if (typeof window.notionRendreVue === "function") window.notionRendreVue(v);
+}
+
+/* v1.0.82 : les cartes cliquables deviennent aussi utilisables au clavier. */
+function ameliorerAccessibilite() {
+  for (const el of document.querySelectorAll('.cliquable[data-id], .cliquable[data-mp], tr[data-mp]')) {
+    if (!el.hasAttribute("tabindex")) el.setAttribute("tabindex", "0");
+    if (!el.hasAttribute("role")) el.setAttribute("role", "button");
+  }
+}
+
 function renduComplet() {
-  renduAccueil();
-  renduActions();
-  renduArchives();
-  rendreGantt();
-  rendreKanban();
-  renduReunions();
-  renduKpis();
-  renduMasterplan();
+  /* Performance : seule la vue active est rendue immédiatement. Les autres
+     vues sont rendues par showVue à leur ouverture. */
+  rendreVue(vueActive || "accueil");
   remplirDatalists();
   rendreSitesCouleurs();
   majBadgeNotifications();
+  ameliorerAccessibilite();
 }
 
 /* ---------- Fenêtres Action ---------- */
@@ -2945,6 +2976,7 @@ function ouvrirMp(id) {
   $("f-mp-titre-fen").textContent = p ? "Modifier le projet" : "Nouveau projet";
   $("f-mp-numero").value = p ? p.numero : "";
   $("f-mp-titre").value = p ? p.titre : "";
+  $("f-mp-site").value = p ? p.site || "" : "";
   $("f-mp-indicateur").value = p ? p.indicateur : "";
   $("f-mp-unite").value = p ? p.unite || "" : "";
   $("f-mp-saving-pot").value = p ? p.savingPot : "";
@@ -2972,6 +3004,7 @@ function enregistrerMp() {
   else { p = { id: uid() }; state.masterplan.push(p); }
   p.numero = val("f-mp-numero").trim();
   p.titre = titre;
+  p.site = val("f-mp-site").trim();
   p.indicateur = val("f-mp-indicateur").trim();
   /* v1.0.24 : unité du projet (€, kg, m²…) portée par la ligne et
      affichée avec l'indicateur et les économies. */
@@ -3011,14 +3044,14 @@ function exporterMasterplan() {
     .replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;")
     .replace(/"/g, "&quot;").replace(/'/g, "&apos;");
   const cellule = v => '<Cell><Data ss:Type="String">' + xml(v) + "</Data></Cell>";
-  const entetes = ["N°", "Projet", "Indicateur", "Unité", "Saving potentiel", "Saving réalisé à date", "Saving extrapolé", "Date de fin", "Remarques", "Pilote", "Sponsor", "Statut", "Début", "Fin"];
+  const entetes = ["N°", "Projet", "Site", "Indicateur", "Unité", "Saving potentiel", "Saving réalisé à date", "Saving extrapolé", "Date de fin", "Remarques", "Pilote", "Sponsor", "Statut", "Début", "Fin"];
   let t = '<?xml version="1.0"?>\n<?mso-application progid="Excel.Sheet"?>\n' +
     '<Workbook xmlns="urn:schemas-microsoft-com:office:spreadsheet" xmlns:ss="urn:schemas-microsoft-com:office:spreadsheet">\n' +
     '<Worksheet ss:Name="Masterplan">\n<Table>\n';
   t += "<Row>" + entetes.map(cellule).join("") + "</Row>\n";
   for (const p of liste) {
     t += "<Row>" + [
-      p.numero, p.titre, p.indicateur, p.unite, p.savingPot, p.savingReal, p.savingExt,
+      p.numero, p.titre, p.site, p.indicateur, p.unite, p.savingPot, p.savingReal, p.savingExt,
       p.dateFin, p.remarques, p.pilote, p.sponsor, STATUTS[p.statut] || p.statut, p.debut, p.fin
     ].map(cellule).join("") + "</Row>\n";
   }
@@ -4103,6 +4136,15 @@ function brancherEvenements() {
     if (!b.title) b.title = b.getAttribute("aria-label") || "";
     b.onclick = () => showVue(b.dataset.vue);
   }
+
+  /* v1.0.82 : activation clavier des cartes et lignes cliquables. */
+  document.addEventListener("keydown", e => {
+    if (e.key !== "Enter" && e.key !== " ") return;
+    const cible = e.target && e.target.closest ? e.target.closest('[role="button"][tabindex="0"]') : null;
+    if (!cible || (e.target.closest && e.target.closest("button, select, input, textarea, a"))) return;
+    e.preventDefault();
+    cible.click();
+  });
 
   /* v1.0.65 : recherche globale ; la saisie reste synchronisée avec le
      filtre de la vue Actions et la touche Entrée ouvre cette vue. */

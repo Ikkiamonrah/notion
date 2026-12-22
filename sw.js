@@ -1,6 +1,6 @@
-const CACHE = "notion-1.0.81";
-const NOTES = "Fiabilité : repli hors ligne corrigé, mises à jour sur action utilisateur, synchronisation sécurisée et tests automatisés.";
-const ASSETS = ["./", "./index.html", "./css/style.css", "./js/app.js", "./sw.js", "./manifest.webmanifest", "./icon.svg", "./icon-192.png", "./icon-512.png"];
+const CACHE = "notion-1.0.82";
+const NOTES = "Pilotage multi-sites, synthèse Masterplan, revue hebdomadaire IA, accessibilité et rendu à la demande des vues.";
+const ASSETS = ["./", "./index.html", "./css/style.css", "./js/app.js", "./js/pilotage.js", "./sw.js", "./manifest.webmanifest", "./icon.svg", "./icon-192.png", "./icon-512.png"];
 const CDN = /(^|\.)(cdn\.jsdelivr\.net|unpkg\.com|tessdata\.projectnaptha\.com)$/;
 
 self.addEventListener("install", e => {

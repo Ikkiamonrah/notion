@@ -14,5 +14,6 @@ jobs:
         with:
           node-version: 20
       - run: node --check js/app.js
+      - run: node --check js/pilotage.js
       - run: node --check sw.js
       - run: node tests/run-tests.js

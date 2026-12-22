@@ -8,6 +8,7 @@ const app = fs.readFileSync(path.join(root, "js/app.js"), "utf8");
 const sw = fs.readFileSync(path.join(root, "sw.js"), "utf8");
 const html = fs.readFileSync(path.join(root, "index.html"), "utf8");
 const readme = fs.readFileSync(path.join(root, "README.md"), "utf8");
+const pilotage = fs.readFileSync(path.join(root, "js/pilotage.js"), "utf8");
 
 const tests = [];
 function test(name, fn) { tests.push({ name, fn }); }
@@ -22,16 +23,18 @@ function base64(texte) { return Buffer.from(texte, "utf8").toString("base64"); }
 function depuisBase64(texte) { return Buffer.from(texte, "base64").toString("utf8"); }
 
 /* Contrôles statiques */
-test("versions 1.0.81 alignées", () => {
-  assert(app.includes('const APPV = "1.0.81";'));
-  assert(sw.includes('const CACHE = "notion-1.0.81";'));
-  assert(html.includes("Notion · version 1.0.81"));
-  assert(html.includes('id="upFrom">1.0.80<'));
-  assert(html.includes('id="upTo">1.0.81<'));
+test("versions 1.0.82 alignées", () => {
+  assert(app.includes('const APPV = "1.0.82";'));
+  assert(sw.includes('const CACHE = "notion-1.0.82";'));
+  assert(html.includes("Notion · version 1.0.82"));
+  assert(html.includes('id="upFrom">1.0.81<'));
+  assert(html.includes('id="upTo">1.0.82<'));
+  assert(html.includes('<script src="js/pilotage.js"></script>'));
+  assert(sw.includes('"./js/pilotage.js"'));
 });
 test("README limité aux deux dernières versions", () => {
   const versions = Array.from(readme.matchAll(/^- (\d+\.\d+\.\d+) :/gm)).map(m => m[1]);
-  assert.deepStrictEqual(versions, ["1.0.81", "1.0.80"]);
+  assert.deepStrictEqual(versions, ["1.0.82", "1.0.81"]);
 });
 test("identifiants HTML uniques et boutons de sécurité présents", () => {
   const ids = Array.from(html.matchAll(/\bid="([^"]+)"/g)).map(m => m[1]);
@@ -104,7 +107,7 @@ test("normalisation : KPI, Masterplan, sites et faits", () => {
   const c = contexteNormalisation();
   c.etatDepuis({
     kpis: [{ nom: "k", valeurs: "invalide" }],
-    masterplan: [{ titre: " p ", debut: "invalide", statut: "inconnu" }],
+    masterplan: [{ titre: " p ", site: " Site A ", debut: "invalide", statut: "inconnu" }],
     sites: [{ nom: " site ", couleur: "#A1B2C3" }, { nom: "", couleur: "#A1B2C3" }],
     faits: [{ texte: " fait ", date: "2026-12-01", section: "inconnue" }, { texte: " " }]
   });
@@ -112,6 +115,7 @@ test("normalisation : KPI, Masterplan, sites et faits", () => {
   assert.strictEqual(Array.isArray(s.kpis[0].valeurs), true);
   assert.strictEqual(s.kpis[0].valeurs.length, 0);
   assert.strictEqual(s.masterplan[0].titre, "p");
+  assert.strictEqual(s.masterplan[0].site, "Site A");
   assert.strictEqual(s.masterplan[0].debut, "");
   assert.strictEqual(s.masterplan[0].statut, "a-faire");
   assert.strictEqual(JSON.stringify(s.sites), JSON.stringify([{ nom: "site", couleur: "#a1b2c3" }]));
@@ -138,7 +142,7 @@ function contexteSync() {
   }
   const context = {
     console, localStorage, TextEncoder, TextDecoder, btoa, atob,
-    APP: "Notion", APPV: "1.0.81", GH_KEY: "notion-gh", SYNC_BACKUP_KEY: "notion-sync-backup",
+    APP: "Notion", APPV: "1.0.82", GH_KEY: "notion-gh", SYNC_BACKUP_KEY: "notion-sync-backup",
     state: { actions: [{ titre: "local" }] },
     $: element,
     fetch: async () => { throw new Error("fetch non configuré"); },
@@ -303,6 +307,110 @@ test("service worker : ressource cachée servie sans réseau", async () => {
   const response = await event.response;
   assert.strictEqual(response.body, "cache js");
 });
+
+/* Contrôles statiques des améliorations 1.0.82 */
+test("vues Multi-sites et Revue hebdomadaire présentes", () => {
+  for (const id of ["vue-sites", "vue-revue", "sites-f-site", "sites-kpis", "revue-generer", "revue-sortie", "mp-synthese", "f-mp-site"]) {
+    assert(html.includes('id="' + id + '"'), "Identifiant absent : " + id);
+  }
+  assert(app.includes('"masterplan", "sites", "ci", "archives", "revue", "ia"'));
+  assert(html.indexOf('js/pilotage.js') < html.indexOf('js/app.js'));
+});
+test("accessibilité : évitement, clavier, aria-current et zones dynamiques", () => {
+  assert(html.includes('class="lien-evitement"'));
+  assert(html.includes('id="contenu-principal"'));
+  assert(html.includes('id="toast" role="status" aria-live="polite"'));
+  assert(app.includes('aria-current'));
+  assert(app.includes('ameliorerAccessibilite'));
+  assert(app.includes('e.key !== "Enter" && e.key !== " "'));
+  assert(cssincludes());
+});
+function cssincludes() {
+  const css = fs.readFileSync(path.join(root, "css/style.css"), "utf8");
+  return css.includes("prefers-reduced-motion") && css.includes(".pilotage-kpis") && css.includes(".revue-sortie");
+}
+test("performance : rendu à la demande de la vue active", () => {
+  const bloc = entre(app, "function renduComplet() {", "\n}\n\n/* ---------- Fenêtres Action");
+  assert(bloc.includes("rendreVue(vueActive || \"accueil\")"));
+  assert(!bloc.includes("rendreGantt();"));
+  assert(!bloc.includes("rendreKanban();"));
+  assert(app.includes("function rendreVue(v)"));
+});
+
+/* Tests fonctionnels du module de pilotage, sans dépendance DOM. */
+function contextePilotage() {
+  const context = {
+    window: {},
+    document: { readyState: "loading", addEventListener() {} },
+    state: { actions: [], reunions: [], masterplan: [] },
+    todayISO: () => "2026-12-22",
+    fmtNombre: v => String(v).replace(".", ","),
+    esc: v => String(v),
+    lundiDe: d => new Date(Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), d.getUTCDate() - ((d.getUTCDay() + 6) % 7), 12)),
+    isoDe: d => d.toISOString().slice(0, 10),
+    dateISOPlusJours: (iso, jours) => {
+      const d = new Date(iso + "T12:00:00Z");
+      d.setUTCDate(d.getUTCDate() + jours);
+      return d.toISOString().slice(0, 10);
+    },
+    numeroSemaine: () => 52,
+    fmtDate: iso => iso,
+    iaContexte: () => "Contexte IA existant"
+  };
+  vm.createContext(context);
+  vm.runInContext(pilotage, context);
+  return context;
+}
+test("pilotage : agrégation multi-sites sans perdre les données non rattachées", () => {
+  const c = contextePilotage();
+  const rows = c.window.notionPilotage.agregationSites([
+    { site: "Site A", statut: "a-faire", ech: "2026-12-21", prio: true },
+    { site: "Site A", statut: "fait" },
+    { site: "", statut: "a-faire" }
+  ], [{ site: "Site A" }], [{ site: "Site A", statut: "a-faire" }, { statut: "fait" }], "2026-12-22", ["Site A", "Site B"]);
+  const a = rows.find(r => r.nom === "Site A");
+  const b = rows.find(r => r.nom === "Site B");
+  const nonRenseigne = rows.find(r => r.nom === "Non renseigné");
+  assert.strictEqual(a.actions, 1);
+  assert.strictEqual(a.retards, 1);
+  assert.strictEqual(a.priorites, 1);
+  assert.strictEqual(a.reunions, 1);
+  assert.strictEqual(a.projets, 1);
+  assert.strictEqual(b.actions, 0);
+  assert.strictEqual(nonRenseigne.actions, 1);
+  assert.strictEqual(nonRenseigne.projets, 1);
+});
+test("pilotage : synthèse Masterplan totalisée par unité", () => {
+  const c = contextePilotage();
+  const synth = c.window.notionPilotage.syntheseMasterplan([
+    { unite: "€", savingPot: "100", savingReal: "40", statut: "a-faire" },
+    { unite: "€", savingPot: "50,5", savingReal: "10", statut: "fait" },
+    { unite: "kg", savingPot: "2", statut: "encours" }
+  ]);
+  assert.strictEqual(synth.total, 3);
+  assert.strictEqual(synth.ouverts, 2);
+  assert.strictEqual(synth.realises, 1);
+  const euros = synth.groupes.find(g => g.unite === "€");
+  const kilos = synth.groupes.find(g => g.unite === "kg");
+  assert.strictEqual(euros.potentiel, 150.5);
+  assert.strictEqual(euros.realise, 50);
+  assert.strictEqual(kilos.potentiel, 2);
+});
+test("pilotage : contexte de revue hebdomadaire calculé localement", () => {
+  const c = contextePilotage();
+  c.state.actions = [
+    { titre: "en retard", site: "Site A", statut: "a-faire", ech: "2026-12-20" },
+    { titre: "cette semaine", site: "Site A", statut: "encours", ech: "2026-12-23" }
+  ];
+  c.state.masterplan = [{ titre: "Projet", site: "Site A", statut: "a-faire", unite: "€", savingPot: "100" }];
+  const texte = c.window.notionPilotage.contexteRevueHebdomadaire("2026-12-22");
+  assert(texte.includes("Revue hebdomadaire S52"));
+  assert(texte.includes("Actions en retard : 1"));
+  assert(texte.includes("Échéances de la semaine : 1"));
+  assert(texte.includes("Masterplan"));
+  assert(texte.includes("Contexte IA existant"));
+});
+
 
 (async () => {
   let reussis = 0;
