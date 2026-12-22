@@ -24,21 +24,8 @@ Application web progressive (PWA) de pilotage du quotidien professionnel : prior
 
 Seules les deux dernières mises à jour sont conservées ici pour simplifier la lecture.
 
+- 1.0.80 : corrections de conformité : icônes PNG ajoutées au pré-cache, couleurs PWA harmonisées, placeholders de version statiques alignés et historique limité aux deux dernières mises à jour ; données, identifiants et interactions conservés
 - 1.0.79 : correction de la vue Indicateurs : chaque tuile de mesure se déploie sur deux lignes en hauteur, avec une hauteur doublée, au lieu de répartir les tuiles sur deux rangées ; données, identifiants et interactions conservés
-- 1.0.78 : vue Indicateurs : les tuiles de mesures de chaque indicateur sont réparties sur deux lignes, avec les données, les identifiants et les interactions conservés
-- 1.0.77 : vue Indicateurs compacte pour afficher davantage de KPI : lignes, en-têtes, boutons et tuiles de mesures resserrés, nom, unité et objectif regroupés, avec retour à la ligne des tuiles sur petit écran ; données, identifiants, rendu et interactions conservés
-- 1.0.76 : centre de notifications très visible dans la barre supérieure : la cloche ouvre une modale listant les actions actives en retard ou marquées priorité du jour, avec un badge de compteur sur l'icône, des cartes cliquables ouvrant la fiche de l'action, une fermeture par bouton, clic extérieur ou touche Échap ; les données et les autres fenêtres sont conservées
-- 1.0.75 : panneau Focus du jour remonté en tête de la colonne latérale d'Aujourd'hui pour le rendre visible dès l'ouverture de la vue
-- 1.0.74 : panneau Répartition des actions actives replacé dans la colonne principale d'Aujourd'hui et Focus dans la colonne latérale, sans rangée commune source de trou vertical
-- 1.0.73 : icône Accueil (maison) pour le menu Aujourd'hui, avec libellé et navigation conservés
-- 1.0.72 : Prochaines échéances d'Aujourd'hui affichées par titre seul, avec info-bulle des informations complémentaires au survol et ouverture de la fiche complète au clic
-- 1.0.71 : vues Aujourd'hui, Actions, Réunions, KPI, Masterplan, Archive et IA en pleine largeur, notamment en mode paysage
-- 1.0.70 : correction du repli automatique du menu latéral, désormais effectif sur tous les écrans de bureau et de tablette, avec navigation mobile conservée
-- 1.0.69 : menu latéral replié automatiquement en rail d'icônes sur les largeurs intermédiaires, avec info-bulles et navigation mobile conservée
-- 1.0.68 : correction des fiches de tâches dans Aujourd'hui et Prochaines échéances, avec titre sur toute la largeur et actions repliées sous le contenu
-- 1.0.67 : icône de recherche bornée à 16 px et barre de statistiques d'Aujourd'hui compactée, avec icônes, valeurs et libellés alignés sur une ligne courte
-- 1.0.66 : tuiles de tâches à rail latéral coloré par site dans Aujourd'hui et Actions, avec case de soldation et progression des sous-tâches
-- 1.0.65 : alignement structurel sur la maquette moderne validée : barre latérale réelle, recherche globale, sélecteur rapide de thème, cartes KPI et cockpit de pilotage recalculés depuis les données
 
 ## Installation
 

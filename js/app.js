@@ -96,6 +96,10 @@
    « Fait » est archivée : elle rejoint l'Archive (date du jour),
    quitte les vues actives et s'y rouvre par « Rouvrir » ; les actions
    soldées d'avant le chantier sont rattrapées au chargement. */
+/* v1.0.80 : corrections de conformité : pré-cache des icônes PNG,
+   harmonisation des couleurs PWA, placeholders de version statiques
+   alignés et historique README limité aux deux dernières mises à jour.
+   Les données, les identifiants et toutes les interactions sont conservés. */
 /* v1.0.79 : correction de la vue Indicateurs : chaque tuile de mesure
    conserve son contenu sur DEUX lignes en hauteur, avec une hauteur
    minimale doublée, et non une répartition des tuiles sur deux rangées.
@@ -373,7 +377,7 @@ le format A4 Latin-1 du compte rendu ; garde sur feuille vide. */
    active et à faire avec l'échéance décalée de la période, ses
    sous-tâches rendues à faire et la récurrence propagée. */
 const APP = "Notion";
-const APPV = "1.0.79";
+const APPV = "1.0.80";
 const DATA_KEY = "notion-v1";
 const THEME_KEY = "notion-theme";
 const GH_KEY = "notion-gh";

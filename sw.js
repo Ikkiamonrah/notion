@@ -1,6 +1,6 @@
-const CACHE = "notion-1.0.79";
-const NOTES = "La vue Indicateurs affiche chaque tuile de mesure sur deux lignes en hauteur, avec une hauteur doublée et les interactions conservées.";
-const ASSETS = ["./", "./index.html", "./css/style.css", "./js/app.js", "./sw.js", "./manifest.webmanifest", "./icon.svg"];
+const CACHE = "notion-1.0.80";
+const NOTES = "Conformité : icônes PNG pré-cachées, couleurs PWA harmonisées, versions statiques alignées et historique README limité à deux entrées.";
+const ASSETS = ["./", "./index.html", "./css/style.css", "./js/app.js", "./sw.js", "./manifest.webmanifest", "./icon.svg", "./icon-192.png", "./icon-512.png"];
 const CDN = /(^|\.)(cdn\.jsdelivr\.net|unpkg\.com|tessdata\.projectnaptha\.com)$/;
 
 self.addEventListener("install", e => {
