@@ -96,6 +96,10 @@
    « Fait » est archivée : elle rejoint l'Archive (date du jour),
    quitte les vues actives et s'y rouvre par « Rouvrir » ; les actions
    soldées d'avant le chantier sont rattrapées au chargement. */
+/* v1.0.85 : vue Multi-sites enrichie : espace de détail utilisé pour les
+   comptes rendus et les projets CI, compteurs et échéances cliquables,
+   filtres de site dans les vues Actions, Réunions et Masterplan. Données,
+   identifiants et interactions existantes conservés. */
 /* v1.0.84 : chantiers de fiabilité et de pilotage : suspicion de conflit
    sur les envois GitHub automatiques, calculs KPI testables, occurrences
    récurrentes réelles, import et export JSON couverts par des tests, et
@@ -389,7 +393,7 @@ le format A4 Latin-1 du compte rendu ; garde sur feuille vide. */
    active et à faire avec l'échéance décalée de la période, ses
    sous-tâches rendues à faire et la récurrence propagée. */
 const APP = "Notion";
-const APPV = "1.0.84";
+const APPV = "1.0.85";
 const DATA_KEY = "notion-v1";
 const THEME_KEY = "notion-theme";
 const GH_KEY = "notion-gh";
@@ -1569,10 +1573,18 @@ function renduActions() {
   const site = $("act-f-site").value;
   const resp = $("act-f-resp").value;
   const texte = $("act-f-texte").value.trim().toLowerCase();
+  const t = todayISO();
+  const raccourci = statut === "retards" || statut === "priorites";
   let liste = state.actions.filter(a => {
     if (a.archivee) return false;
-    if (statut === "ouvertes" && (a.statut === "fait" || a.statut === "annule")) return false;
-    if (statut !== "tous" && statut !== "ouvertes" && a.statut !== statut) return false;
+    if (raccourci) {
+      if (a.statut === "fait" || a.statut === "annule") return false;
+      if (statut === "retards" && (!a.ech || a.ech >= t)) return false;
+      if (statut === "priorites" && !a.prio) return false;
+    } else {
+      if (statut === "ouvertes" && (a.statut === "fait" || a.statut === "annule")) return false;
+      if (statut !== "tous" && statut !== "ouvertes" && a.statut !== statut) return false;
+    }
     if (site && a.site !== site) return false;
     if (resp && a.resp !== resp) return false;
     if (texte) {
@@ -1978,10 +1990,21 @@ function brancherKanban() {
 
 /* ---------- Rendu : vue Réunions ---------- */
 
+function remplirFiltresReunions() {
+  const sel = $("reu-f-site");
+  if (!sel) return;
+  const sites = listeSites();
+  const precedent = sel.value;
+  sel.innerHTML = '<option value="">Tous les sites</option>' + sites.map(s => '<option value="' + esc(s) + '">' + esc(s) + "</option>").join("");
+  sel.value = sites.indexOf(precedent) !== -1 ? precedent : "";
+}
+
 function renduReunions() {
-  const liste = state.reunions.slice().sort((a, b) => (a.date < b.date ? 1 : a.date > b.date ? -1 : 0));
+  remplirFiltresReunions();
+  const site = $("reu-f-site") ? $("reu-f-site").value : "";
+  const liste = state.reunions.filter(r => !site || (r.site || "") === site).slice().sort((a, b) => (a.date < b.date ? 1 : a.date > b.date ? -1 : 0));
   /* v1.0.26 : fiche de liste allégée par compte rendu : la date, le
-     sujet et les participants seuls restent affichés ; le contenu du
+     sujet, le site et les participants restent affichés ; le contenu du
      compte rendu et des décisions se lit dans la fenêtre ouverte par
      un appui sur la fiche (modification, suppression et création
      d'action y restent accessibles). */
@@ -1989,10 +2012,11 @@ function renduReunions() {
     let h = '<div class="carte reu-carte cliquable" data-id="' + esc(r.id) + '">';
     h += '<div class="reu-entete"><b class="titre">' + esc(r.titre || "Compte rendu") + '</b><span class="ech">' + esc(fmtDate(r.date)) + "</span></div>";
     const participants = (r.participants || "").trim();
-    if (participants) h += '<div class="meta">' + esc(participants) + "</div>";
+    const meta = [r.site || "Site non renseigné", participants].filter(Boolean).join(" · ");
+    if (meta) h += '<div class="meta">' + esc(meta) + "</div>";
     h += "</div>";
     return h;
-  }).join("") : '<div class="vue-vide"><b>Aucun compte rendu</b>Consignez chaque réunion : points abordés et décisions prises.</div>';
+  }).join("") : '<div class="vue-vide"><b>Aucun compte rendu</b>' + (site ? "Aucun compte rendu ne correspond à ce site." : "Consignez chaque réunion : points abordés et décisions prises.") + '</div>';
 }
 
 /* ---------- Rendu : vue Indicateurs ---------- */
@@ -2106,11 +2130,22 @@ function mpMoisCourt(lundi) {
   return lundi.toLocaleDateString("fr-FR", { month: "short" }).replace(".", "");
 }
 
+function remplirFiltresMasterplan() {
+  const sel = $("mp-f-site");
+  if (!sel) return;
+  const sites = listeSites();
+  const precedent = sel.value;
+  sel.innerHTML = '<option value="">Tous les sites</option>' + sites.map(s => '<option value="' + esc(s) + '">' + esc(s) + "</option>").join("");
+  sel.value = sites.indexOf(precedent) !== -1 ? precedent : "";
+}
+
 function renduMasterplan() {
   const cont = $("mp-tableau");
-  const liste = state.masterplan.slice().sort((a, b) => (a.numero < b.numero ? -1 : a.numero > b.numero ? 1 : 0));
+  remplirFiltresMasterplan();
+  const site = $("mp-f-site") ? $("mp-f-site").value : "";
+  const liste = state.masterplan.filter(p => !site || (p.site || "") === site).slice().sort((a, b) => (a.numero < b.numero ? -1 : a.numero > b.numero ? 1 : 0));
   if (!liste.length) {
-    cont.innerHTML = '<div class="vue-vide"><b>Aucun projet dans le maître plan</b>Ajoutez les projets d\'amélioration continue : économies suivies et calendrier hebdomadaire.</div>';
+    cont.innerHTML = '<div class="vue-vide"><b>Aucun projet dans le maître plan</b>' + (site ? "Aucun projet ne correspond à ce site." : "Ajoutez les projets d\'amélioration continue : économies suivies et calendrier hebdomadaire.") + '</div>';
     return;
   }
   /* Bornes du calendrier : lundi de la semaine du plus tôt début au dimanche
@@ -4781,6 +4816,8 @@ function brancherEvenements() {
 
   for (const id of ["act-f-statut", "act-f-site", "act-f-resp"]) $(id).addEventListener("change", renduActions);
   $("act-f-texte").addEventListener("input", renduActions);
+  $("reu-f-site").addEventListener("change", renduReunions);
+  $("mp-f-site").addEventListener("change", () => rendreVue("masterplan"));
 
   /* v1.0.10 : filtres rapides du Kanban, à la manière de Gestion des tâches. */
   $("kanban-f-prio").addEventListener("change", e => { kanbanFiltrePrio = e.target.value; rendreKanban(); });

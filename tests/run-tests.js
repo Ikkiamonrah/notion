@@ -23,18 +23,18 @@ function base64(texte) { return Buffer.from(texte, "utf8").toString("base64"); }
 function depuisBase64(texte) { return Buffer.from(texte, "base64").toString("utf8"); }
 
 /* Contrôles statiques */
-test("versions 1.0.84 alignées", () => {
-  assert(app.includes('const APPV = "1.0.84";'));
-  assert(sw.includes('const CACHE = "notion-1.0.84";'));
-  assert(html.includes("Notion · version 1.0.84"));
-  assert(html.includes('id="upFrom">1.0.83<'));
-  assert(html.includes('id="upTo">1.0.84<'));
+test("versions 1.0.85 alignées", () => {
+  assert(app.includes('const APPV = "1.0.85";'));
+  assert(sw.includes('const CACHE = "notion-1.0.85";'));
+  assert(html.includes("Notion · version 1.0.85"));
+  assert(html.includes('id="upFrom">1.0.84<'));
+  assert(html.includes('id="upTo">1.0.85<'));
   assert(html.includes('<script src="js/pilotage.js"></script>'));
   assert(sw.includes('"./js/pilotage.js"'));
 });
 test("README limité aux deux dernières versions", () => {
   const versions = Array.from(readme.matchAll(/^- (\d+\.\d+\.\d+) :/gm)).map(m => m[1]);
-  assert.deepStrictEqual(versions, ["1.0.84", "1.0.83"]);
+  assert.deepStrictEqual(versions, ["1.0.85", "1.0.84"]);
 });
 test("identifiants HTML uniques et boutons de sécurité présents", () => {
   const ids = Array.from(html.matchAll(/\bid="([^"]+)"/g)).map(m => m[1]);
@@ -142,7 +142,7 @@ function contexteSync() {
   }
   const context = {
     console, localStorage, TextEncoder, TextDecoder, btoa, atob,
-    APP: "Notion", APPV: "1.0.84", GH_KEY: "notion-gh", SYNC_BACKUP_KEY: "notion-sync-backup",
+    APP: "Notion", APPV: "1.0.85", GH_KEY: "notion-gh", SYNC_BACKUP_KEY: "notion-sync-backup",
     state: { actions: [{ titre: "local" }] },
     $: element,
     fetch: async () => { throw new Error("fetch non configuré"); },
@@ -372,6 +372,21 @@ test("Multi-sites : composants visuels communs", () => {
   assert(css.includes("background: var(--card-hover)"));
   assert(!css.includes(".pilotage-action {"));
 });
+test("Multi-sites : raccourcis et filtres de destination présents", () => {
+  for (const id of ["sites-reunions", "sites-projets", "sites-detail-titre", "reu-f-site", "mp-f-site"]) {
+    assert(html.includes('id="' + id + '"'), "Identifiant absent : " + id);
+  }
+  assert(html.includes('<option value="retards">En retard</option>'));
+  assert(html.includes('<option value="priorites">Priorités du jour</option>'));
+  assert(pilotage.includes('data-site-kpi='));
+  assert(pilotage.includes('data-site-reunions='));
+  assert(pilotage.includes('data-site-projets='));
+  assert(pilotage.includes('data-reunion-id='));
+  assert(pilotage.includes('data-projet-id='));
+  const css = fs.readFileSync(path.join(root, "css/style.css"), "utf8");
+  assert(css.includes(".sites-detail-grille"));
+  assert(css.includes(".pilotage-metrique"));
+});
 test("accessibilité : évitement, clavier, aria-current et zones dynamiques", () => {
   assert(html.includes('class="lien-evitement"'));
   assert(html.includes('id="contenu-principal"'));
@@ -438,6 +453,41 @@ test("pilotage : rendu Multi-sites avec les composants communs", () => {
   assert(elements["sites-actions"].innerHTML.includes("pilotage-action-carte"));
   assert(elements["sites-actions"].innerHTML.includes('data-action-id="a1"'));
   assert(!elements["sites-actions"].innerHTML.includes("Action archivée"));
+});
+test("pilotage : Multi-sites filtre les détails et expose les raccourcis", () => {
+  const c = contextePilotage();
+  const elements = {};
+  for (const id of ["sites-f-site", "sites-kpis", "sites-liste", "sites-actions", "sites-reunions", "sites-projets", "sites-detail-titre"]) {
+    elements[id] = { value: "", innerHTML: "", textContent: "", addEventListener() {} };
+  }
+  c.document.getElementById = id => elements[id] || null;
+  c.listeSites = () => ["Site A", "Site B"];
+  c.puceSite = () => "";
+  c.state.actions = [
+    { id: "a1", titre: "Action A", site: "Site A", statut: "a-faire", ech: "2026-12-21", prio: true },
+    { id: "a2", titre: "Action B", site: "Site B", statut: "a-faire", ech: "2026-12-23" }
+  ];
+  c.state.reunions = [
+    { id: "r1", titre: "Compte rendu A", site: "Site A", date: "2026-12-20" },
+    { id: "r2", titre: "Compte rendu B", site: "Site B", date: "2026-12-21" }
+  ];
+  c.state.masterplan = [
+    { id: "p1", numero: "CI-01", titre: "Projet A", site: "Site A" },
+    { id: "p2", numero: "CI-02", titre: "Projet B", site: "Site B" }
+  ];
+  c.window.notionRendreVue("sites");
+  assert(elements["sites-kpis"].innerHTML.includes('data-site-kpi="retards"'));
+  assert(elements["sites-liste"].innerHTML.includes('data-site-focus="retards"'));
+  assert(elements["sites-liste"].innerHTML.includes('data-site-reunions="Site A"'));
+  assert(elements["sites-reunions"].innerHTML.includes('data-reunion-id="r1"'));
+  assert(elements["sites-projets"].innerHTML.includes('data-projet-id="p1"'));
+  elements["sites-f-site"].value = "Site A";
+  c.window.notionRendreVue("sites");
+  assert(elements["sites-reunions"].innerHTML.includes("Compte rendu A"));
+  assert(!elements["sites-reunions"].innerHTML.includes("Compte rendu B"));
+  assert(elements["sites-projets"].innerHTML.includes("Projet A"));
+  assert(!elements["sites-projets"].innerHTML.includes("Projet B"));
+  assert(elements["sites-detail-titre"].textContent.includes("Site A"));
 });
 test("pilotage : agrégation multi-sites sans perdre les données non rattachées", () => {
   const c = contextePilotage();
@@ -560,7 +610,7 @@ function contexteImportExport() {
     "\n;globalThis.__test = { exporterSauvegarde, importerSauvegarde, setConfirm(fn) { confirmer = fn; } };";
   const calls = { blobs: [], clicks: 0, normalisees: 0, sauvegardes: 0, rendus: 0, toasts: [] };
   const context = {
-    APP: "Notion", APPV: "1.0.84", state: { actions: [{ titre: "local" }] },
+    APP: "Notion", APPV: "1.0.85", state: { actions: [{ titre: "local" }] },
     Blob: class { constructor(parts, options) { this.parts = parts; this.options = options; calls.blobs.push(this); } },
     URL: { createObjectURL: () => "blob:test", revokeObjectURL: () => {} },
     document: { createElement: () => ({ click() { calls.clicks += 1; } }) },
@@ -580,7 +630,7 @@ test("import/export JSON : enveloppe, restauration et confirmation", async () =>
   assert.strictEqual(calls.clicks, 1);
   const exporte = JSON.parse(calls.blobs[0].parts[0]);
   assert.strictEqual(exporte.app, "Notion");
-  assert.strictEqual(exporte.version, "1.0.84");
+  assert.strictEqual(exporte.version, "1.0.85");
   assert.strictEqual(exporte.donnees.actions[0].titre, "local");
   context.__test.setConfirm(async () => true);
   await context.__test.importerSauvegarde(JSON.stringify({ donnees: { actions: [{ titre: "import" }] } }));
