@@ -2798,3 +2798,22 @@ button:disabled { opacity: .55; cursor: not-allowed; }
     animation-iteration-count: 1 !important;
   }
 }
+
+/* v1.0.84 : conversion et suivi des actions issues des outils CI. */
+.ci-actions-panel { margin-top: 16px; }
+.ci-actions-reglages { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; margin: 12px 0; }
+.ci-actions-reglages label { display: block; margin-bottom: 5px; }
+.ci-actions-reglages input, .ci-actions-reglages select { width: 100%; }
+.ci-actions-liste { display: grid; gap: 8px; margin-top: 12px; }
+.ci-source, .ci-action-liee { display: flex; align-items: center; gap: 10px; padding: 10px; border: var(--bl); border-radius: 10px; background: var(--card); }
+.ci-source-titre, .ci-action-liee > span:first-child { flex: 1; min-width: 0; }
+.ci-source-titre b, .ci-action-liee b { display: block; font-size: 13px; }
+.ci-source-titre .aide, .ci-action-liee .aide { display: block; margin-top: 3px; }
+.ci-source > .btn-sec, .ci-action-liee > .btn-sec { flex: none; }
+.ci-actions-suivi-titre { margin: 14px 0 4px; font-size: 14px; }
+.badge.ci-source { color: var(--accenttx); border-color: var(--accent); }
+@media (max-width: 620px) {
+  .ci-actions-reglages { grid-template-columns: 1fr; }
+  .ci-source, .ci-action-liee { align-items: flex-start; flex-wrap: wrap; }
+  .ci-source-titre, .ci-action-liee > span:first-child { flex-basis: 100%; }
+}

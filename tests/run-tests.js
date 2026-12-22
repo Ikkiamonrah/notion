@@ -23,18 +23,18 @@ function base64(texte) { return Buffer.from(texte, "utf8").toString("base64"); }
 function depuisBase64(texte) { return Buffer.from(texte, "base64").toString("utf8"); }
 
 /* Contrôles statiques */
-test("versions 1.0.83 alignées", () => {
-  assert(app.includes('const APPV = "1.0.83";'));
-  assert(sw.includes('const CACHE = "notion-1.0.83";'));
-  assert(html.includes("Notion · version 1.0.83"));
-  assert(html.includes('id="upFrom">1.0.82<'));
-  assert(html.includes('id="upTo">1.0.83<'));
+test("versions 1.0.84 alignées", () => {
+  assert(app.includes('const APPV = "1.0.84";'));
+  assert(sw.includes('const CACHE = "notion-1.0.84";'));
+  assert(html.includes("Notion · version 1.0.84"));
+  assert(html.includes('id="upFrom">1.0.83<'));
+  assert(html.includes('id="upTo">1.0.84<'));
   assert(html.includes('<script src="js/pilotage.js"></script>'));
   assert(sw.includes('"./js/pilotage.js"'));
 });
 test("README limité aux deux dernières versions", () => {
   const versions = Array.from(readme.matchAll(/^- (\d+\.\d+\.\d+) :/gm)).map(m => m[1]);
-  assert.deepStrictEqual(versions, ["1.0.83", "1.0.82"]);
+  assert.deepStrictEqual(versions, ["1.0.84", "1.0.83"]);
 });
 test("identifiants HTML uniques et boutons de sécurité présents", () => {
   const ids = Array.from(html.matchAll(/\bid="([^"]+)"/g)).map(m => m[1]);
@@ -142,7 +142,7 @@ function contexteSync() {
   }
   const context = {
     console, localStorage, TextEncoder, TextDecoder, btoa, atob,
-    APP: "Notion", APPV: "1.0.83", GH_KEY: "notion-gh", SYNC_BACKUP_KEY: "notion-sync-backup",
+    APP: "Notion", APPV: "1.0.84", GH_KEY: "notion-gh", SYNC_BACKUP_KEY: "notion-sync-backup",
     state: { actions: [{ titre: "local" }] },
     $: element,
     fetch: async () => { throw new Error("fetch non configuré"); },
@@ -232,6 +232,48 @@ test("restauration de la copie avec confirmation", async () => {
   await context.__sync.restaurerSauvegardeSecurite();
   assert.strictEqual(calls.normalisees.length, 1);
   assert.strictEqual(calls.normalisees[0].actions[0].titre, "copie");
+});
+
+test("envoi auto : version distante non confirmée non remplacée", async () => {
+  const { context } = contexteSync();
+  const distant = { app: "Notion", version: "1.0.83", date: "2026-01-01T00:00:00.000Z", donnees: { actions: [{ titre: "distant" }] } };
+  const requetes = [];
+  context.fetch = async (url, opts = {}) => {
+    requetes.push({ url, opts });
+    if (!opts.method) return { ok: true, status: 200, json: async () => ({ sha: "sha-nouveau", content: base64(JSON.stringify(distant)) }) };
+    return { ok: true, status: 200, json: async () => ({}) };
+  };
+  let confirmations = 0;
+  context.__sync.setConfirm(async () => { confirmations += 1; return true; });
+  await context.__sync.ghEnvoyer(true);
+  assert.strictEqual(requetes.filter(r => r.opts.method === "PUT").length, 0);
+  assert.strictEqual(confirmations, 0);
+});
+test("envoi auto : réponse distante vide suspendue sans envoi", async () => {
+  const { context } = contexteSync();
+  const requetes = [];
+  context.fetch = async (url, opts = {}) => {
+    requetes.push({ url, opts });
+    if (!opts.method) return { ok: true, status: 200, json: async () => null };
+    return { ok: true, status: 200, json: async () => ({}) };
+  };
+  await context.__sync.ghEnvoyer(true);
+  assert.strictEqual(requetes.filter(r => r.opts.method === "PUT").length, 0);
+});
+test("envoi auto : version de référence autorisée remplacée", async () => {
+  const { context, store } = contexteSync();
+  const configuration = JSON.parse(store.get("notion-gh"));
+  configuration.lastSha = "sha-connu";
+  store.set("notion-gh", JSON.stringify(configuration));
+  const requetes = [];
+  context.fetch = async (url, opts = {}) => {
+    requetes.push({ url, opts });
+    if (!opts.method) return { ok: true, status: 200, json: async () => ({ sha: "sha-connu", content: base64(JSON.stringify({ donnees: { actions: [] } })) }) };
+    return { ok: true, status: 200, json: async () => ({ content: { sha: "sha-nouveau" } }) };
+  };
+  await context.__sync.ghEnvoyer(true);
+  assert.strictEqual(requetes.filter(r => r.opts.method === "PUT").length, 1);
+  assert.strictEqual(JSON.parse(store.get("notion-gh")).lastSha, "sha-nouveau");
 });
 
 /* Service worker avec mocks */
@@ -447,6 +489,164 @@ test("pilotage : contexte de revue hebdomadaire calculé localement", () => {
   assert(texte.includes("Contexte IA existant"));
 });
 
+
+/* Tests fonctionnels des chantiers 1.0.84 */
+function contexteRecurrence() {
+  const source = entre(app, "function creerOccurrenceSuivante(a) {", "\nfunction basculerFait") +
+    "\n;globalThis.__test = { creerOccurrenceSuivante };";
+  let sequence = 0;
+  const context = {
+    RECURRENCES: [
+      { id: "hebdo", label: "Chaque semaine" },
+      { id: "2sem", label: "Toutes les deux semaines" },
+      { id: "mensuel", label: "Chaque mois" }
+    ],
+    state: { actions: [] },
+    dateValide: v => /^\d{4}-\d{2}-\d{2}$/.test(String(v || "")),
+    todayISO: () => "2026-12-22",
+    fmtDate: iso => iso,
+    uid: () => "occurrence-" + (++sequence),
+    toast: () => {}
+  };
+  vm.createContext(context);
+  vm.runInContext(source, context);
+  return context;
+}
+test("récurrence : création effective de l'occurrence suivante", () => {
+  const c = contexteRecurrence();
+  const original = { titre: "Contrôle", site: "Site A", secteur: "Production", resp: "Alice", ech: "2026-12-22", recurrence: "hebdo", prio: true, notes: "note", sousTaches: [{ t: "Étape", f: true }] };
+  const occurrence = c.__test.creerOccurrenceSuivante(original);
+  assert.strictEqual(occurrence.ech, "2026-12-29");
+  assert.strictEqual(occurrence.statut, "a-faire");
+  assert.strictEqual(occurrence.archivee, false);
+  assert.strictEqual(occurrence.recurrence, "hebdo");
+  assert.strictEqual(occurrence.sousTaches[0].f, false);
+  assert.strictEqual(original.sousTaches[0].f, true);
+  assert.strictEqual(c.state.actions.length, 1);
+});
+test("récurrence : mensuelle et absence de récurrence", () => {
+  const c = contexteRecurrence();
+  const occurrence = c.__test.creerOccurrenceSuivante({ titre: "Mensuelle", ech: "2026-01-15", recurrence: "mensuel", sousTaches: [] });
+  assert.strictEqual(occurrence.ech, "2026-02-15");
+  assert.strictEqual(c.__test.creerOccurrenceSuivante({ titre: "Unique", recurrence: "" }), null);
+});
+
+function contexteKpiCalcul() {
+  const source = entre(app, "function kpiObjectifAtteint", "\nfunction renduKpis") +
+    "\n;globalThis.__test = { kpiMesuresCalculees, kpiObjectifAtteint };";
+  const context = {};
+  vm.createContext(context);
+  vm.runInContext(source, context);
+  return context;
+}
+test("KPI : tri, écarts, sens de tendance et objectif", () => {
+  const c = contexteKpiCalcul();
+  const haut = c.__test.kpiMesuresCalculees({ sens: "haut", objectif: 10, valeurs: [{ date: "2026-02-01", val: 12 }, { date: "2026-01-01", val: 8 }] });
+  assert.strictEqual(haut[0].point.date, "2026-01-01");
+  assert.strictEqual(haut[0].delta, null);
+  assert.strictEqual(haut[0].objectifAtteint, false);
+  assert.strictEqual(haut[1].delta, 4);
+  assert.strictEqual(haut[1].bon, true);
+  assert.strictEqual(haut[1].objectifAtteint, true);
+  const bas = c.__test.kpiMesuresCalculees({ sens: "bas", objectif: 10, valeurs: [{ date: "2026-01-01", val: 12 }, { date: "2026-02-01", val: 8 }] });
+  assert.strictEqual(bas[1].delta, -4);
+  assert.strictEqual(bas[1].bon, true);
+  assert.strictEqual(bas[1].objectifAtteint, true);
+  assert.strictEqual(c.__test.kpiObjectifAtteint({ objectif: null }, 8), null);
+});
+
+function contexteImportExport() {
+  const source = entre(app, "/* ---------- Export et import ---------- */", "\n/* ---------- Indicateur hors ligne ---------- */") +
+    "\n;globalThis.__test = { exporterSauvegarde, importerSauvegarde, setConfirm(fn) { confirmer = fn; } };";
+  const calls = { blobs: [], clicks: 0, normalisees: 0, sauvegardes: 0, rendus: 0, toasts: [] };
+  const context = {
+    APP: "Notion", APPV: "1.0.84", state: { actions: [{ titre: "local" }] },
+    Blob: class { constructor(parts, options) { this.parts = parts; this.options = options; calls.blobs.push(this); } },
+    URL: { createObjectURL: () => "blob:test", revokeObjectURL: () => {} },
+    document: { createElement: () => ({ click() { calls.clicks += 1; } }) },
+    etatDepuis: d => { calls.normalisees += 1; context.state = d; },
+    sauvegarder: () => { calls.sauvegardes += 1; },
+    renduComplet: () => { calls.rendus += 1; },
+    confirmer: async () => true,
+    toast: m => calls.toasts.push(m)
+  };
+  vm.createContext(context);
+  vm.runInContext(source, context);
+  return { context, calls };
+}
+test("import/export JSON : enveloppe, restauration et confirmation", async () => {
+  const { context, calls } = contexteImportExport();
+  context.__test.exporterSauvegarde();
+  assert.strictEqual(calls.clicks, 1);
+  const exporte = JSON.parse(calls.blobs[0].parts[0]);
+  assert.strictEqual(exporte.app, "Notion");
+  assert.strictEqual(exporte.version, "1.0.84");
+  assert.strictEqual(exporte.donnees.actions[0].titre, "local");
+  context.__test.setConfirm(async () => true);
+  await context.__test.importerSauvegarde(JSON.stringify({ donnees: { actions: [{ titre: "import" }] } }));
+  assert.strictEqual(calls.normalisees, 1);
+  assert.strictEqual(calls.sauvegardes, 1);
+  assert.strictEqual(calls.rendus, 1);
+  context.__test.setConfirm(async () => false);
+  await context.__test.importerSauvegarde(JSON.stringify({ donnees: { actions: [{ titre: "annule" }] } }));
+  assert.strictEqual(calls.normalisees, 1);
+});
+
+function contexteCiActions() {
+  const source = entre(app, "/* ---------- Actions issues des outils CI (v1.0.84) ---------- */", "\n/* ---------- Fenêtre Réglages ---------- */") +
+    "\n;globalThis.__test = { ciActionsParser, ciActionsDate, ciActionsSources, creerActionsDepuisCi, rendreCiActions };";
+  const elements = {
+    "ci-actions-site": { value: "Site B" },
+    "ci-actions-projet": { value: "p1", innerHTML: "" },
+    "ci-actions-liste": { innerHTML: "" }
+  };
+  const calls = { sauvegardes: 0, rendus: 0, toasts: [] };
+  let sequence = 0;
+  const context = {
+    state: {
+      actions: [],
+      masterplan: [{ id: "p1", numero: "CI-01", titre: "Projet CI", site: "Site A" }],
+      ci: { a3: { theme: "Sujet A3", actions: "Action un ; Alice ; 22/12/2026\nAction deux ; Bob ; 2026-12-23" }, enregistrees: [] }
+    },
+    dateValide: v => /^\d{4}-\d{2}-\d{2}$/.test(String(v || "")),
+    todayISO: () => "2026-12-22",
+    fmtDate: iso => iso,
+    uid: () => "ci-" + (++sequence),
+    val: id => elements[id] ? String(elements[id].value || "") : "",
+    confirmer: async () => true,
+    toast: m => calls.toasts.push(m),
+    sauvegarder: () => { calls.sauvegardes += 1; },
+    renduComplet: () => { calls.rendus += 1; },
+    $: id => elements[id] || null,
+    esc: v => String(v),
+    STATUTS: { "a-faire": "À faire", "encours": "En cours", "attente": "En attente", "fait": "Fait", "annule": "Annulé" }
+  };
+  vm.createContext(context);
+  vm.runInContext(source, context);
+  return { context, elements, calls };
+}
+test("CI : parsing des lignes et conversion sans doublon", async () => {
+  const { context, elements, calls } = contexteCiActions();
+  const complet = context.__test.ciActionsParser("Constat ; Action corrective ; Alice ; 22/12/2026");
+  assert.strictEqual(complet.titre, "Action corrective");
+  assert.strictEqual(complet.resp, "Alice");
+  assert.strictEqual(complet.ech, "2026-12-22");
+  assert.strictEqual(complet.detail, "Constat");
+  const simple = context.__test.ciActionsParser("Action simple ; Bob ; 2026-12-23");
+  assert.strictEqual(simple.titre, "Action simple");
+  assert.strictEqual(simple.ech, "2026-12-23");
+  await context.__test.creerActionsDepuisCi("a3:courante");
+  assert.strictEqual(context.state.actions.length, 2);
+  assert.strictEqual(context.state.actions[0].site, "Site B");
+  assert.strictEqual(context.state.actions[0].sourceCi.projetId, "p1");
+  assert.strictEqual(context.state.actions[0].ech, "2026-12-22");
+  assert.strictEqual(calls.sauvegardes, 1);
+  await context.__test.creerActionsDepuisCi("a3:courante");
+  assert.strictEqual(context.state.actions.length, 2);
+  context.__test.rendreCiActions();
+  assert(elements["ci-actions-liste"].innerHTML.includes("Suivi des actions CI"));
+  assert(elements["ci-actions-liste"].innerHTML.includes('data-action-ci="ci-1"'));
+});
 
 (async () => {
   let reussis = 0;

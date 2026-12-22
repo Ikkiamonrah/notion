@@ -96,6 +96,11 @@
    « Fait » est archivée : elle rejoint l'Archive (date du jour),
    quitte les vues actives et s'y rouvre par « Rouvrir » ; les actions
    soldées d'avant le chantier sont rattrapées au chargement. */
+/* v1.0.84 : chantiers de fiabilité et de pilotage : suspicion de conflit
+   sur les envois GitHub automatiques, calculs KPI testables, occurrences
+   récurrentes réelles, import et export JSON couverts par des tests, et
+   actions issues des outils CI rattachées à un site et à un projet avec
+   suivi des statuts. Données, identifiants et interactions conservés. */
 /* v1.0.83 : vue Multi-sites alignée sur les composants visuels
    d'Aujourd'hui : KPI compacts, panneaux cartographiés, filtre borné et
    thèmes sombre et clair harmonisés. Données et interactions conservées. */
@@ -384,7 +389,7 @@ le format A4 Latin-1 du compte rendu ; garde sur feuille vide. */
    active et à faire avec l'échéance décalée de la période, ses
    sous-tâches rendues à faire et la récurrence propagée. */
 const APP = "Notion";
-const APPV = "1.0.83";
+const APPV = "1.0.84";
 const DATA_KEY = "notion-v1";
 const THEME_KEY = "notion-theme";
 const GH_KEY = "notion-gh";
@@ -792,7 +797,7 @@ function cloturerConfirm(ok) {
 
 /* ---------- Synchronisation GitHub (module commun) ---------- */
 
-const GH_DEFAUT = { owner: "", repo: "", file: "notion.json", token: "", pullOpen: false, saveAuto: true, lastSha: null, lastContent: null, lastSend: 0 };
+const GH_DEFAUT = { owner: "", repo: "", file: "notion.json", token: "", pullOpen: false, saveAuto: true, lastSha: null, lastContent: null, lastData: null, lastSend: 0 };
 
 function ghConfig() {
   try { return Object.assign({}, GH_DEFAUT, JSON.parse(localStorage.getItem(GH_KEY)) || {}); }
@@ -888,33 +893,65 @@ async function restaurerSauvegardeSecurite() {
   toast("Sauvegarde de sécurité restaurée.");
 }
 
+function ghEmpreinteDonnees(donnees) {
+  try { return JSON.stringify(donnees || state); } catch (e) { return ""; }
+}
+function ghContenuDistantIdentique(content, lastContent) {
+  if (!content || !lastContent) return false;
+  return String(content).replace(/\s/g, "") === String(lastContent).replace(/\s/g, "");
+}
+function ghLireDistant(j) {
+  try {
+    const data = JSON.parse(b64d(j.content));
+    const donnees = data && data.donnees !== undefined ? data.donnees : data;
+    if (!donnees || typeof donnees !== "object" || Array.isArray(donnees)) return null;
+    return { data, donnees };
+  } catch (e) { return null; }
+}
+function ghConflitAuto(c, j, sha) {
+  /* Une réponse vide ne permet pas de reconnaître la version de référence :
+     la sauvegarde automatique doit se suspendre au lieu de remplacer distant. */
+  if (!j || typeof j !== "object") return true;
+  if (c.lastSha && sha === c.lastSha) return false;
+  if (ghContenuDistantIdentique(j.content, c.lastContent)) return false;
+  return true;
+}
+function ghSuspendreAuto(message) {
+  const texte = "Sauvegarde auto suspendue : " + message + " Utilisez Envoyer ou Récupérer pour choisir en connaissance de cause.";
+  ghStatut(texte);
+  console.warn("Sync GitHub : " + texte);
+}
+
 async function ghEnvoyer(auto) {
   if (!auto) lireChampsGh();
   const c = ghConfig();
   if (auto && c.saveAuto === false) return;
   if (!c.token || !c.owner || !c.repo) { if (!auto) toast("Renseignez propriétaire, dépôt et jeton."); return; }
+  const etatLocal = ghEmpreinteDonnees(state);
+  if (auto && c.lastData === etatLocal) return;
   const contenu = contenuSauvegarde();
-  if (auto && c.lastContent === contenu) return;
   const url = "https://api.github.com/repos/" + c.owner + "/" + c.repo + "/contents/" + encodeURIComponent(c.file);
   const entetes = { "Authorization": "Bearer " + c.token, "Accept": "application/vnd.github+json" };
   try {
     let sha = null;
+    let j = null;
     let distant = null;
     const r = await fetch(url, { headers: entetes });
     if (r.ok) {
-      const j = await r.json();
-      sha = j.sha;
-      if (!auto) {
-        try {
-          const data = JSON.parse(b64d(j.content));
-          const donnees = data && data.donnees !== undefined ? data.donnees : data;
-          if (donnees && typeof donnees === "object") distant = { data, donnees };
-        } catch (e) { distant = null; }
-      }
+      j = await r.json();
+      sha = j && j.sha ? j.sha : null;
+      distant = ghLireDistant(j);
     } else if (r.status !== 404) {
       const msg = "Échec de la lecture distante (statut " + r.status + ")";
       if (auto) { console.warn("Sync GitHub : " + msg); return; }
       ghStatut(msg);
+      return;
+    }
+    /* Une sauvegarde automatique ne remplace jamais une version distante
+       que cet appareil n'a pas encore acceptée. Le SHA ou le contenu de
+       référence permet de reconnaître une version déjà synchronisée. */
+    if (auto && ((r.ok && ghConflitAuto(c, j, sha)) || (!r.ok && (c.lastSha || c.lastContent)))) {
+      ghSuspendreAuto(r.ok ? "la version distante a changé sans confirmation." : "le fichier distant a été supprimé depuis la dernière synchronisation.");
       return;
     }
     if (!auto) {
@@ -925,9 +962,19 @@ async function ghEnvoyer(auto) {
     }
     const res = await fetch(url, { method: "PUT", headers: entetes, body: JSON.stringify({ message: APP + " " + APPV + (auto ? " (sauvegarde auto)" : " (envoi manuel)"), content: contenu, sha: sha || undefined }) });
     if (res.ok) {
-      c.lastContent = contenu;
-      c.lastSend = Date.now();
-      ghSave(c);
+      let nouveauSha = null;
+      try {
+        if (typeof res.json === "function") {
+          const reponse = await res.json();
+          nouveauSha = reponse.sha || (reponse.content && reponse.content.sha) || null;
+        }
+      } catch (e) { /* le contenu de référence reste utilisable au prochain passage */ }
+      const nc = ghConfig();
+      nc.lastSha = nouveauSha;
+      nc.lastContent = contenu;
+      nc.lastData = etatLocal;
+      nc.lastSend = Date.now();
+      ghSave(nc);
       if (!auto) { ghStatut("Sauvegarde envoyée sur GitHub."); toast("Sauvegarde envoyée."); }
     } else {
       const msg = "Échec de l'envoi (statut " + res.status + ")";
@@ -962,7 +1009,8 @@ async function ghRecuperer(auto) {
     renduComplet();
     const nc = ghConfig();
     nc.lastSha = j.sha;
-    nc.lastContent = contenuSauvegarde();
+    nc.lastContent = j.content;
+    nc.lastData = ghEmpreinteDonnees(donnees);
     ghSave(nc);
     if (!auto) { ghStatut("Données récupérées depuis GitHub."); toast("Données récupérées."); }
   } catch (e) {
@@ -1329,7 +1377,7 @@ function carteAction(a, compacte, archive) {
   h += '<div><span class="badge ' + esc(a.statut || "a-faire") + '">' + esc(STATUTS[a.statut] || a.statut || "À faire") + "</span>";
   if (a.ech) h += ' <span class="ech' + (retard ? " retard" : "") + '"> · ' + (retard ? "En retard : " : "Échéance : ") + esc(fmtDate(a.ech)) + "</span>";
   /* v1.0.19 : badge de récurrence après l'échéance, actif et Archive. */
-  h += " " + badgeRecurrence(a);
+  h += " " + badgeRecurrence(a) + (a.sourceCi ? " " + badgeSourceCi(a) : "");
   /* v1.0.42 : la date d'archivage rejoint la ligne du statut (v1.0.9 :
      portée par la fiche, elle vivait sur une ligne propre) pour que la
      fiche archivée garde ligne pour ligne la hauteur de la fiche
@@ -1972,9 +2020,33 @@ function renduReunions() {
    objectif la tuile reste neutre. Le statut d'une mesure suit le sens
    déclaré de l'indicateur (plus bas est mieux ou plus haut est mieux),
    exactement comme le badge de statut existant. */
+function kpiObjectifAtteint(k, valeur) {
+  const aObj = k.objectif !== null && k.objectif !== undefined && k.objectif !== "";
+  if (!aObj) return null;
+  return k.sens === "bas" ? Number(valeur) <= Number(k.objectif) : Number(valeur) >= Number(k.objectif);
+}
+
+/* Calcul pur des mesures et de leurs tendances, réutilisé par le rendu
+   et par les tests de non-régression. Les dates sont triées sans modifier
+   l'historique enregistré. */
+function kpiMesuresCalculees(k) {
+  const pts = (k.valeurs || []).slice().sort((a, b) => (a.date < b.date ? -1 : a.date > b.date ? 1 : 0));
+  return pts.map((p, i) => {
+    const precedent = pts[i - 1] || null;
+    const delta = precedent ? Number(p.val) - Number(precedent.val) : null;
+    return {
+      point: p,
+      precedent: precedent,
+      delta: delta,
+      bon: delta === null ? false : k.sens === "bas" ? delta < 0 : delta > 0,
+      objectifAtteint: kpiObjectifAtteint(k, p.val)
+    };
+  });
+}
+
 function renduKpis() {
   $("kpi-liste").innerHTML = state.kpis.length ? state.kpis.map((k, idx) => {
-    const pts = k.valeurs.slice().sort((a, b) => (a.date < b.date ? -1 : a.date > b.date ? 1 : 0));
+    const pts = kpiMesuresCalculees(k);
     let h = '<div class="kpi-ligne">';
     h += '<div class="kpi-entete"><div><b class="titre">' + esc(k.nom) + "</b>";
     if (k.unite) h += ' <span class="ech">' + esc(k.unite) + "</span>";
@@ -1991,20 +2063,21 @@ function renduKpis() {
       h += '<div class="ech kpi-aucune">Aucune mesure : appuyez sur Ajouter valeur pour saisir le premier point.</div>';
     } else {
       h += '<div class="kpi-mesures">';
-      pts.forEach((p, i) => {
-        const prec = pts[i - 1];
+      pts.forEach(m => {
+        const p = m.point;
+        const prec = m.precedent;
         /* v1.0.53 : le statut objectif est calculé AVANT la tuile pour
            colorer sa bordure et son fond (atteint = vert, manque =
            rouge) ; une indicateur sans objectif garde une tuile
            neutre. */
         const aObj = k.objectif !== null && k.objectif !== undefined && k.objectif !== "";
-        const ok = aObj ? (k.sens === "bas" ? Number(p.val) <= Number(k.objectif) : Number(p.val) >= Number(k.objectif)) : null;
+        const ok = m.objectifAtteint;
         h += '<button class="kpi-tuile' + (aObj ? (ok ? " atteint" : " manque") : "") + '" data-op="mesure" data-id="' + esc(k.id) + '" data-date="' + esc(p.date) + '" title="Modifier la mesure du ' + esc(fmtDate(p.date)) + '">';
         h += '<span class="kpi-tuile-date">' + esc(fmtDate(p.date)) + "</span>";
         h += '<span class="kpi-tuile-val">' + esc(fmtNombre(p.val)) + "</span>";
         if (prec) {
-          const d = Number(p.val) - Number(prec.val);
-          const bon = k.sens === "bas" ? d < 0 : d > 0;
+          const d = m.delta;
+          const bon = m.bon;
           h += '<span class="kpi-tuile-delta ' + (d === 0 ? "" : bon ? "hausse" : "baisse") + '">' + (d > 0 ? "▲ +" : d < 0 ? "▼ " : "± ") + esc(fmtNombre(d)) + " " + esc(k.unite || "") + "</span>";
         } else h += '<span class="kpi-tuile-delta">première mesure</span>';
         if (aObj) {
@@ -2172,7 +2245,8 @@ const RENDUS_VUES = {
   kanban: rendreKanban,
   reunions: renduReunions,
   kpis: renduKpis,
-  masterplan: renduMasterplan
+  masterplan: renduMasterplan,
+  ci: rendreCiActions
 };
 
 function rendreVue(v) {
@@ -3975,6 +4049,202 @@ async function effacerCi(outil) {
   toast("Formulaire effacé.");
 }
 
+/* ---------- Actions issues des outils CI (v1.0.84) ---------- */
+
+/* Seules les feuilles portant un plan d'actions structuré sont converties.
+   Le SWOT reste une matrice de réflexion et ne crée aucune action implicite. */
+const CI_ACTIONS_OUTILS = [
+  { id: "5p", nom: "5 pourquoi", champ: "action", titre: "probleme" },
+  { id: "gw", nom: "Gemba Walk", champ: "plan", titre: "secteur" },
+  { id: "6m", nom: "6M", champ: "plan", titre: "effet" },
+  { id: "bs", nom: "Brainstorming", champ: "plan", titre: "theme" },
+  { id: "qq", nom: "QQOQCP", champ: "plan", titre: "quoi" },
+  { id: "a5s", nom: "Audit 5S", champ: "plan", titre: "zone" },
+  { id: "qr", nom: "QR/QC", champ: "mesures", titre: "dommage" },
+  { id: "pareto", nom: "Pareto", champ: "plan", titre: "theme" },
+  { id: "a3", nom: "Feuille A3", champ: "actions", titre: "theme" }
+];
+
+function ciActionsLignes(texte) {
+  return String(texte || "").split(/\r?\n/).map(l => l.trim()
+    .replace(/^[-*•]\s+/, "")
+    .replace(/^\d+[.)]\s+/, "")).filter(Boolean);
+}
+
+function ciActionsDate(texte) {
+  const t = String(texte || "").trim();
+  if (dateValide(t)) return t;
+  const iso = /\b(\d{4}-\d{2}-\d{2})\b/.exec(t);
+  if (iso && dateValide(iso[1])) return iso[1];
+  const fr = /\b(\d{1,2})[\/\-.](\d{1,2})[\/\-.](\d{4})\b/.exec(t);
+  if (!fr) return "";
+  const candidate = fr[3] + "-" + fr[2].padStart(2, "0") + "-" + fr[1].padStart(2, "0");
+  return dateValide(candidate) ? candidate : "";
+}
+
+function ciActionsHash(texte) {
+  let h = 0x811c9dc5;
+  const s = String(texte || "");
+  for (let i = 0; i < s.length; i++) h = Math.imul(h ^ s.charCodeAt(i), 0x01000193);
+  return (h >>> 0).toString(16).padStart(8, "0");
+}
+
+function ciActionsSourceTitre(def, donnees, trame) {
+  if (trame && trame.titre) return String(trame.titre);
+  const brut = String((donnees && donnees[def.titre]) || "").trim();
+  return brut || def.nom;
+}
+
+/* Les feuilles vivantes et les trames enregistrées sont des sources
+   distinctes. Une empreinte commune évite de recréer deux fois une même
+   ligne lorsque le contenu est dupliqué entre les deux. */
+function ciActionsSources() {
+  const sources = [];
+  const enregistrees = state.ci && Array.isArray(state.ci.enregistrees) ? state.ci.enregistrees : [];
+  for (const def of CI_ACTIONS_OUTILS) {
+    const donnees = state.ci && state.ci[def.id] ? state.ci[def.id] : {};
+    const lignes = ciActionsLignes(donnees[def.champ]);
+    if (lignes.length) sources.push({
+      cle: def.id + ":courante", outil: def.id, nom: def.nom,
+      titre: ciActionsSourceTitre(def, donnees, null), date: donnees.date || "",
+      secteur: donnees.secteur || "", trameId: "", lignes: lignes
+    });
+    for (const t of enregistrees) {
+      if (!t || t.outil !== def.id) continue;
+      const d = t.donnees || {};
+      const lignesTrame = ciActionsLignes(d[def.champ]);
+      if (!lignesTrame.length) continue;
+      sources.push({
+        cle: def.id + ":" + t.id, outil: def.id, nom: def.nom,
+        titre: ciActionsSourceTitre(def, d, t), date: t.date || "",
+        secteur: d.secteur || "", trameId: t.id || "", lignes: lignesTrame
+      });
+    }
+  }
+  return sources;
+}
+
+function ciActionsEmpreinte(source, ligne) {
+  return ciActionsHash(source.outil + "|" + source.titre + "|" + String(ligne).trim().toLowerCase());
+}
+
+function ciActionsExistante(source, index, empreinte) {
+  return state.actions.find(a => a.sourceCi && (
+    (a.sourceCi.cle === source.cle && Number(a.sourceCi.ligne) === index) ||
+    a.sourceCi.empreinte === empreinte
+  )) || null;
+}
+
+/* Lecture des formats documentés dans les feuilles CI. Les informations
+   non convertibles restent dans les notes de l'action pour ne rien perdre. */
+function ciActionsParser(ligne) {
+  const nettoyee = String(ligne || "").trim();
+  const parties = nettoyee.split(/[;\uFF1B]/).map(p => p.trim());
+  let titre = nettoyee, resp = "", dateTexte = "", detail = "";
+  if (parties.length >= 4) {
+    detail = parties[0];
+    titre = parties[1];
+    resp = parties[2];
+    dateTexte = parties.slice(3).join(" ");
+  } else if (parties.length === 3) {
+    titre = parties[0];
+    resp = parties[1];
+    dateTexte = parties[2];
+  } else if (parties.length === 2) {
+    titre = parties[0];
+    if (ciActionsDate(parties[1])) dateTexte = parties[1];
+    else resp = parties[1];
+  }
+  titre = String(titre || nettoyee).trim().slice(0, 120) || nettoyee.slice(0, 120);
+  return { titre: titre, resp: String(resp || "").trim(), ech: ciActionsDate(dateTexte), dateTexte: String(dateTexte || "").trim(), detail: detail, ligne: nettoyee };
+}
+
+function ciActionsDuSource(source) {
+  return source.lignes.map((ligne, i) => {
+    const parse = ciActionsParser(ligne);
+    const empreinte = ciActionsEmpreinte(source, ligne);
+    return Object.assign(parse, {
+      index: i + 1,
+      empreinte: empreinte,
+      existante: ciActionsExistante(source, i + 1, empreinte)
+    });
+  });
+}
+
+async function creerActionsDepuisCi(cle) {
+  const source = ciActionsSources().find(s => s.cle === cle);
+  if (!source) { toast("Source CI introuvable."); return; }
+  const aCreer = ciActionsDuSource(source).filter(d => !d.existante);
+  if (!aCreer.length) { toast("Toutes les actions de cette source sont déjà créées."); return; }
+  const siteDefaut = val("ci-actions-site").trim();
+  const projet = state.masterplan.find(p => p.id === val("ci-actions-projet")) || null;
+  const ok = await confirmer("Créer les actions CI", aCreer.length + " action(s) sera(ont) créée(s) depuis « " + source.nom + " · " + source.titre + " ». Le site et le projet choisis seront appliqués. Continuer ?");
+  if (!ok) return;
+  let nombre = 0;
+  for (const d of aCreer) {
+    const notes = [
+      "Source CI : " + source.nom + " (" + source.titre + ")" + (source.date ? " du " + fmtDate(source.date) : ""),
+      "Ligne " + d.index + " : " + d.ligne
+    ];
+    if (d.detail) notes.push("Détail : " + d.detail);
+    if (d.dateTexte && !d.ech) notes.push("Échéance CI à vérifier : " + d.dateTexte);
+    if (projet) notes.push("Projet Masterplan : " + (projet.numero ? projet.numero + " " : "") + projet.titre);
+    state.actions.push({
+      id: uid(), titre: d.titre,
+      site: siteDefaut || (projet && projet.site) || "",
+      secteur: source.secteur || (projet ? projet.titre : ""),
+      resp: d.resp, ech: d.ech, debut: "", statut: "a-faire", prio: false,
+      notes: notes.join("\n"), cree: todayISO(), sousTaches: [], recurrence: "",
+      archivee: false, dateArchive: "",
+      sourceCi: {
+        cle: source.cle, empreinte: d.empreinte, outil: source.outil, outilNom: source.nom,
+        trameId: source.trameId, trameTitre: source.titre, date: source.date || "",
+        ligne: d.index, projetId: projet ? projet.id : "", projet: projet ? projet.titre : ""
+      }
+    });
+    nombre++;
+  }
+  sauvegarder();
+  renduComplet();
+  toast(nombre + " action(s) CI créée(s).");
+}
+
+function badgeSourceCi(a) {
+  if (!a || !a.sourceCi || !a.sourceCi.outilNom) return "";
+  const projet = a.sourceCi.projet ? " · Projet : " + a.sourceCi.projet : "";
+  return '<span class="badge ci-source" title="' + esc("Issue de " + a.sourceCi.outilNom + projet) + '">CI · ' + esc(a.sourceCi.outilNom) + "</span>";
+}
+
+function rendreCiActions() {
+  const cont = $("ci-actions-liste");
+  if (!cont) return;
+  const select = $("ci-actions-projet");
+  if (select) {
+    const precedent = select.value;
+    select.innerHTML = '<option value="">Aucun projet</option>' + state.masterplan.map(p => '<option value="' + esc(p.id) + '">' + esc((p.numero ? p.numero + " · " : "") + p.titre) + "</option>").join("");
+    select.value = state.masterplan.some(p => p.id === precedent) ? precedent : "";
+  }
+  const sources = ciActionsSources();
+  const liees = state.actions.filter(a => a.sourceCi);
+  let h = "";
+  for (const source of sources) {
+    const lignes = ciActionsDuSource(source);
+    const restantes = lignes.filter(d => !d.existante).length;
+    const deja = lignes.length - restantes;
+    h += '<div class="ci-source" data-source-ci="' + esc(source.cle) + '">';
+    h += '<div class="ci-source-titre"><b>' + esc(source.nom + " · " + source.titre) + '</b><span class="aide">' + lignes.length + " ligne(s) · " + deja + " déjà liée(s)</span></div>";
+    h += '<button class="btn-sec" data-op="creer-actions-ci" data-cle="' + esc(source.cle) + '"' + (restantes ? "" : " disabled") + '>' + (restantes ? "Créer " + restantes + " action" + (restantes > 1 ? "s" : "") : "Actions déjà créées") + "</button></div>";
+  }
+  if (liees.length) {
+    h += '<h4 class="ci-actions-suivi-titre">Suivi des actions CI</h4>';
+    h += liees.map(a => {
+      const statut = a.statut === "fait" || a.statut === "annule" ? "Archivée" : STATUTS[a.statut] || a.statut || "À faire";
+      return '<div class="ci-action-liee" data-action-ci="' + esc(a.id) + '"><span><b>' + esc(a.titre) + '</b><span class="aide">' + esc(a.sourceCi.outilNom || "CI") + (a.sourceCi.projet ? " · " + esc(a.sourceCi.projet) : "") + '</span></span><span class="badge ' + esc(a.statut || "a-faire") + '">' + esc(statut) + '</span><button class="btn-sec" data-op="ouvrir-action-ci" data-id="' + esc(a.id) + '">Ouvrir</button></div>';
+    }).join("");
+  }
+  cont.innerHTML = h || '<div class="vue-vide"><b>Aucun plan d\'actions CI à convertir</b>Renseignez une ligne de plan dans une feuille CI pour créer une action suivie.</div>';
+}
+
 /* ---------- Fenêtre Réglages ---------- */
 
 function ouvrirReglages() {
@@ -4500,6 +4770,14 @@ function brancherEvenements() {
   $("f-pa-pdf").onclick = () => exporterCiPdf("pareto");
   $("f-a3-pdf").onclick = () => exporterCiPdf("a3");
   $("modal-mp").addEventListener("click", e => { if (e.target.id === "modal-mp") fermerMp(); });
+
+  /* v1.0.84 : conversion et suivi des actions issues des feuilles CI. */
+  $("ci-actions-liste").addEventListener("click", async e => {
+    const b = boutonListe(e);
+    if (!b) return;
+    if (b.dataset.op === "creer-actions-ci") await creerActionsDepuisCi(b.dataset.cle);
+    else if (b.dataset.op === "ouvrir-action-ci") ouvrirAction(b.dataset.id);
+  });
 
   for (const id of ["act-f-statut", "act-f-site", "act-f-resp"]) $(id).addEventListener("change", renduActions);
   $("act-f-texte").addEventListener("input", renduActions);
