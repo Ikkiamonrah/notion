@@ -401,14 +401,15 @@ le format A4 Latin-1 du compte rendu ; garde sur feuille vide. */
    active et à faire avec l'échéance décalée de la période, ses
    sous-tâches rendues à faire et la récurrence propagée. */
 const APP = "Notion";
-/* v1.0.89 : conseil IA quotidien en cache, alertes d'échéances et charge par responsable. */
-const APPV = "1.0.90";
+/* v1.0.91 : revue hebdomadaire enregistrée directement et conseils IA sur trois domaines. */
+const APPV = "1.0.91";
 const DATA_KEY = "notion-v1";
 const NAV_KEY = "notion-navigation";
 const THEME_KEY = "notion-theme";
 const GH_KEY = "notion-gh";
 const IA_KEY = "notion-ia";
 const CONSEIL_IA_KEY = "notion-conseil-ia";
+const CONSEIL_IA_VERSION = 2;
 const SYNC_BACKUP_KEY = "notion-sync-backup";
 
 /* v1.0.24 : statut « Annulé » : au standard de Gestion des tâches
@@ -1211,9 +1212,11 @@ async function iaEnvoyer() {
    force une actualisation manuelle. L'indicateur de tentative évite de
    relancer automatiquement un appel déjà échoué le même jour. */
 function conseilIaPrompt() {
-  return "Vous êtes un conseiller en amélioration continue, management et pilotage industriel. " +
-    "À partir du contexte fourni, proposez un conseil court et actionnable en français : " +
-    "une priorité concrète, une action à lancer et un indicateur de suivi. " +
+  return "Vous êtes un conseiller en amélioration continue, gestion industrielle et management. " +
+    "À partir du contexte fourni, proposez en français trois conseils courts et actionnables, " +
+    "un pour chaque domaine : amélioration continue, gestion industrielle et management. " +
+    "Pour chacun, indiquez une priorité concrète, une action à lancer et un indicateur de suivi. " +
+    "Structurez la réponse avec les trois titres « Amélioration continue », « Gestion industrielle » et « Management ». " +
     "N'inventez aucun chiffre et signalez les données manquantes.\n\nContexte :\n" + iaContexte();
 }
 
@@ -1221,8 +1224,8 @@ function lireConseilIaCache() {
   if (typeof localStorage === "undefined") return null;
   try {
     const c = JSON.parse(localStorage.getItem(CONSEIL_IA_KEY) || "null");
-    if (c && c.date === todayISO() && typeof c.texte === "string") return c;
-  } catch (e) { /* cache illisible : nouvelle génération possible */ }
+    if (c && c.date === todayISO() && c.version === CONSEIL_IA_VERSION && typeof c.texte === "string") return c;
+  } catch (e) { /* cache illisible ou ancien format : nouvelle génération possible */ }
   return null;
 }
 
@@ -1230,7 +1233,7 @@ function ecrireConseilIaCache(texte, tentative) {
   if (typeof localStorage === "undefined") return;
   try {
     localStorage.setItem(CONSEIL_IA_KEY, JSON.stringify({
-      date: todayISO(), texte: String(texte || ""), tentative: !!tentative
+      date: todayISO(), version: CONSEIL_IA_VERSION, texte: String(texte || ""), tentative: !!tentative
     }));
   } catch (e) { /* stockage indisponible : le conseil reste affiché */ }
 }
@@ -1238,7 +1241,7 @@ function ecrireConseilIaCache(texte, tentative) {
 function afficherConseilIa(texte) {
   const sortie = $("conseil-ia-sortie"), bouton = $("conseil-ia-generer");
   if (sortie) sortie.textContent = texte;
-  if (bouton) bouton.textContent = "Actualiser le conseil";
+  if (bouton) bouton.textContent = "Actualiser les conseils";
 }
 
 let conseilIaEnCours = null;
@@ -1260,8 +1263,8 @@ async function genererConseilIa(options) {
   if (automatique && cache && cache.tentative) return null;
   const c = iaConfig();
   if (!c.key) {
-    bouton.textContent = "Générer un conseil";
-    sortie.innerHTML = '<p class="aide">Renseignez la clé API dans les Réglages. Le conseil sera généré automatiquement une fois par jour.</p>';
+    bouton.textContent = "Générer les conseils";
+    sortie.innerHTML = '<p class="aide">Renseignez la clé API dans les Réglages. Les conseils seront générés automatiquement une fois par jour.</p>';
     if (!automatique) toast("Renseignez la clé API dans les Réglages.");
     return null;
   }
@@ -1281,8 +1284,8 @@ async function genererConseilIa(options) {
       return texte;
     } catch (e) {
       sortie.textContent = "Échec : " + (e && e.message ? e.message : "connexion impossible") + ".";
-      bouton.textContent = "Générer un conseil";
-      if (!automatique) toast("Échec de la génération du conseil.");
+      bouton.textContent = "Générer les conseils";
+      if (!automatique) toast("Échec de la génération des conseils.");
       return null;
     } finally {
       bouton.disabled = false;

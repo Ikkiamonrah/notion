@@ -1,5 +1,5 @@
-const CACHE = "notion-1.0.90";
-const NOTES = "Suppression des halos décoratifs des tuiles KPI de Multi-sites, sans modification des données ni des interactions.";
+const CACHE = "notion-1.0.91";
+const NOTES = "Enregistrement direct des revues hebdomadaires comme comptes rendus et conseils IA quotidiens sur l'amélioration continue, la gestion industrielle et le management.";
 const ASSETS = ["./", "./index.html", "./css/style.css", "./js/app.js", "./js/pilotage.js", "./sw.js", "./manifest.webmanifest", "./icon.svg", "./icon-192.png", "./icon-512.png"];
 const CDN = /(^|\.)(cdn\.jsdelivr\.net|unpkg\.com|tessdata\.projectnaptha\.com)$/;
 

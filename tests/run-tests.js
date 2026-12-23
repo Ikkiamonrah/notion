@@ -23,18 +23,18 @@ function base64(texte) { return Buffer.from(texte, "utf8").toString("base64"); }
 function depuisBase64(texte) { return Buffer.from(texte, "base64").toString("utf8"); }
 
 /* Contrôles statiques */
-test("versions 1.0.90 alignées", () => {
-  assert(app.includes('const APPV = "1.0.90";'));
-  assert(sw.includes('const CACHE = "notion-1.0.90";'));
-  assert(html.includes("Notion · version 1.0.90"));
-  assert(html.includes('id="upFrom">1.0.89<'));
-  assert(html.includes('id="upTo">1.0.90<'));
+test("versions 1.0.91 alignées", () => {
+  assert(app.includes('const APPV = "1.0.91";'));
+  assert(sw.includes('const CACHE = "notion-1.0.91";'));
+  assert(html.includes("Notion · version 1.0.91"));
+  assert(html.includes('id="upFrom">1.0.90<'));
+  assert(html.includes('id="upTo">1.0.91<'));
   assert(html.includes('<script src="js/pilotage.js"></script>'));
   assert(sw.includes('"./js/pilotage.js"'));
 });
 test("README limité aux deux dernières versions", () => {
   const versions = Array.from(readme.matchAll(/^- (\d+\.\d+\.\d+) :/gm)).map(m => m[1]);
-  assert.deepStrictEqual(versions, ["1.0.90", "1.0.89"]);
+  assert.deepStrictEqual(versions, ["1.0.91", "1.0.90"]);
 });
 test("identifiants HTML uniques et boutons de sécurité présents", () => {
   const ids = Array.from(html.matchAll(/\bid="([^"]+)"/g)).map(m => m[1]);
@@ -72,9 +72,10 @@ test("conseil IA : consigne et contexte transmis", () => {
   vm.createContext(context);
   vm.runInContext(source, context);
   const prompt = context.__test.conseilIaPrompt();
+  assert(prompt.includes("trois conseils"));
   assert(prompt.includes("amélioration continue"));
+  assert(prompt.includes("gestion industrielle"));
   assert(prompt.includes("management"));
-  assert(prompt.includes("pilotage industriel"));
   assert(prompt.includes("Contexte test"));
 });
 test("conseil IA : cache quotidien et actualisation manuelle", async () => {
@@ -88,6 +89,7 @@ test("conseil IA : cache quotidien et actualisation manuelle", async () => {
   let appels = 0;
   const context = {
     CONSEIL_IA_KEY: "notion-conseil-ia",
+    CONSEIL_IA_VERSION: 2,
     todayISO: () => "2026-12-23",
     localStorage: {
       getItem: k => store.has(k) ? store.get(k) : null,
@@ -108,10 +110,11 @@ test("conseil IA : cache quotidien et actualisation manuelle", async () => {
   await context.__test.genererConseilIa({ forcer: true });
   assert.strictEqual(appels, 2, "L'actualisation manuelle doit forcer un nouvel appel");
   assert.strictEqual(elements["conseil-ia-sortie"].textContent, "Conseil test 2");
-  assert.strictEqual(elements["conseil-ia-generer"].textContent, "Actualiser le conseil");
+  assert.strictEqual(elements["conseil-ia-generer"].textContent, "Actualiser les conseils");
   assert.strictEqual(elements["conseil-ia-generer"].disabled, false);
   const cache = JSON.parse(store.get("notion-conseil-ia"));
   assert.strictEqual(cache.date, "2026-12-23");
+  assert.strictEqual(cache.version, 2);
   assert.strictEqual(cache.texte, "Conseil test 2");
 });
 test("clés localStorage existantes conservées", () => {
@@ -645,6 +648,38 @@ test("pilotage : contexte de revue hebdomadaire calculé localement", () => {
   assert(texte.includes("Échéances de la semaine : 1"));
   assert(texte.includes("Masterplan"));
   assert(texte.includes("Contexte IA existant"));
+});
+test("pilotage : revue hebdomadaire enregistrée directement comme compte rendu", () => {
+  const source = entre(pilotage, "function enregistrerRevueCommeCompteRendu()", "\n\n  /* Points d'extension") +
+    "\n;globalThis.__test = { enregistrerRevueCommeCompteRendu };";
+  const elements = { "revue-sortie": { textContent: "Synthèse de la semaine" } };
+  const context = {
+    state: { reunions: [] },
+    $: id => elements[id] || null,
+    todayISO: () => "2026-12-23",
+    lundiDe: () => new Date("2026-12-21T12:00:00Z"),
+    numeroSemaine: () => 52,
+    uid: () => "r-revue",
+    sauvegarder: () => { context.sauvegardes += 1; },
+    renduComplet: () => { context.rendus += 1; },
+    toast: message => { context.message = message; },
+    sauvegardes: 0,
+    rendus: 0,
+    message: ""
+  };
+  vm.createContext(context);
+  vm.runInContext(source, context);
+  context.__test.enregistrerRevueCommeCompteRendu();
+  assert.strictEqual(context.state.reunions.length, 1);
+  assert.strictEqual(context.state.reunions[0].titre, "Revue hebdomadaire S52");
+  assert.strictEqual(context.state.reunions[0].notes, "Synthèse de la semaine");
+  assert.strictEqual(context.sauvegardes, 1);
+  assert.strictEqual(context.rendus, 1);
+  elements["revue-sortie"].textContent = "Synthèse actualisée";
+  context.__test.enregistrerRevueCommeCompteRendu();
+  assert.strictEqual(context.state.reunions.length, 1, "Une deuxième enveloppe ne doit pas dupliquer le compte rendu");
+  assert.strictEqual(context.state.reunions[0].notes, "Synthèse actualisée");
+  assert(context.message.includes("mise à jour"));
 });
 
 

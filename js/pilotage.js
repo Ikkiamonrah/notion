@@ -326,19 +326,25 @@
     } catch (e) { toast("Copie automatique impossible sur cet appareil."); }
   }
 
+  /* v1.0.91 : l'enregistrement crée ou met à jour directement le compte
+     rendu, sans passer par la fenêtre de réunion. */
   function enregistrerRevueCommeCompteRendu() {
     const contenu = $("revue-sortie").textContent.trim();
     if (!contenu) { toast("Générez d'abord la revue hebdomadaire."); return; }
-    const lundi = lundiDe(new Date(todayISO() + "T12:00"));
-    ouvrirReunion(null);
-    $("f-r-date").value = todayISO();
-    $("f-r-titre").value = "Revue hebdomadaire S" + numeroSemaine(lundi);
-    $("f-r-site").value = "";
-    $("f-r-participants").value = "";
-    $("f-r-notes").value = contenu;
-    $("f-r-decisions").value = "";
-    adapterHauteurChamp($("f-r-notes"));
-    adapterHauteurChamp($("f-r-decisions"));
+    const date = todayISO();
+    const lundi = lundiDe(new Date(date + "T12:00"));
+    const titre = "Revue hebdomadaire S" + numeroSemaine(lundi);
+    const reunions = Array.isArray(state.reunions) ? state.reunions : (state.reunions = []);
+    const existant = reunions.find(r => r && r.date === date && r.titre === titre);
+    if (existant) {
+      existant.notes = contenu;
+      toast("Revue hebdomadaire mise à jour dans les comptes rendus.");
+    } else {
+      reunions.push({ id: uid(), date, titre, site: "", participants: "", notes: contenu, decisions: "" });
+      toast("Revue hebdomadaire enregistrée comme compte rendu.");
+    }
+    sauvegarder();
+    renduComplet();
   }
 
   /* Points d'extension utilisés par app.js : rendu à la demande de chaque vue. */
