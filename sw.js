@@ -1,5 +1,5 @@
-const CACHE = "notion-1.0.88";
-const NOTES = "Tuiles Outils CI et Masterplan revues, et conseil IA dans Aujourd'hui sur l'amélioration continue, le management et le pilotage industriel.";
+const CACHE = "notion-1.0.89";
+const NOTES = "Conseil IA quotidien en cache, alertes d'échéances à J-7, J-1 et en retard, et charge par responsable dans Aujourd'hui.";
 const ASSETS = ["./", "./index.html", "./css/style.css", "./js/app.js", "./js/pilotage.js", "./sw.js", "./manifest.webmanifest", "./icon.svg", "./icon-192.png", "./icon-512.png"];
 const CDN = /(^|\.)(cdn\.jsdelivr\.net|unpkg\.com|tessdata\.projectnaptha\.com)$/;
 

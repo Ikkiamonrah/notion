@@ -401,13 +401,14 @@ le format A4 Latin-1 du compte rendu ; garde sur feuille vide. */
    active et à faire avec l'échéance décalée de la période, ses
    sous-tâches rendues à faire et la récurrence propagée. */
 const APP = "Notion";
-/* v1.0.88 : tuiles CI et Masterplan revues, conseil IA dans Aujourd'hui. */
-const APPV = "1.0.88";
+/* v1.0.89 : conseil IA quotidien en cache, alertes d'échéances et charge par responsable. */
+const APPV = "1.0.89";
 const DATA_KEY = "notion-v1";
 const NAV_KEY = "notion-navigation";
 const THEME_KEY = "notion-theme";
 const GH_KEY = "notion-gh";
 const IA_KEY = "notion-ia";
+const CONSEIL_IA_KEY = "notion-conseil-ia";
 const SYNC_BACKUP_KEY = "notion-sync-backup";
 
 /* v1.0.24 : statut « Annulé » : au standard de Gestion des tâches
@@ -1205,39 +1206,97 @@ async function iaEnvoyer() {
   chat.scrollTop = chat.scrollHeight;
 }
 
-/* v1.0.88 : tuile Conseil IA d'Aujourd'hui. La génération reste manuelle
-   pour ne déclencher aucun appel API sans action de l'utilisateur. */
+/* v1.0.89 : conseil IA quotidien mis en cache sur l'appareil. L'amorçage
+   utilise le cache du jour et ne fait qu'un appel automatique ; le bouton
+   force une actualisation manuelle. L'indicateur de tentative évite de
+   relancer automatiquement un appel déjà échoué le même jour. */
 function conseilIaPrompt() {
   return "Vous êtes un conseiller en amélioration continue, management et pilotage industriel. " +
     "À partir du contexte fourni, proposez un conseil court et actionnable en français : " +
     "une priorité concrète, une action à lancer et un indicateur de suivi. " +
-    "Ne inventez aucun chiffre et signalez les données manquantes.\n\nContexte :\n" + iaContexte();
+    "N'inventez aucun chiffre et signalez les données manquantes.\n\nContexte :\n" + iaContexte();
 }
 
-async function genererConseilIa() {
+function lireConseilIaCache() {
+  if (typeof localStorage === "undefined") return null;
+  try {
+    const c = JSON.parse(localStorage.getItem(CONSEIL_IA_KEY) || "null");
+    if (c && c.date === todayISO() && typeof c.texte === "string") return c;
+  } catch (e) { /* cache illisible : nouvelle génération possible */ }
+  return null;
+}
+
+function ecrireConseilIaCache(texte, tentative) {
+  if (typeof localStorage === "undefined") return;
+  try {
+    localStorage.setItem(CONSEIL_IA_KEY, JSON.stringify({
+      date: todayISO(), texte: String(texte || ""), tentative: !!tentative
+    }));
+  } catch (e) { /* stockage indisponible : le conseil reste affiché */ }
+}
+
+function afficherConseilIa(texte) {
+  const sortie = $("conseil-ia-sortie"), bouton = $("conseil-ia-generer");
+  if (sortie) sortie.textContent = texte;
+  if (bouton) bouton.textContent = "Actualiser le conseil";
+}
+
+let conseilIaEnCours = null;
+
+async function genererConseilIa(options) {
+  const opts = options && typeof options === "object" ? options : {};
+  const automatique = opts.automatique === true;
+  const forcer = opts.forcer === true;
   const bouton = $("conseil-ia-generer");
   const sortie = $("conseil-ia-sortie");
-  if (!bouton || !sortie) return;
+  if (!bouton || !sortie) return null;
+  const cache = lireConseilIaCache();
+  if (cache && cache.texte.trim() && !forcer) {
+    afficherConseilIa(cache.texte);
+    return cache.texte;
+  }
+  /* Une tentative automatique déjà effectuée ce jour n'est pas relancée,
+     même en cas d'échec. Le bouton manuel reste toujours disponible. */
+  if (automatique && cache && cache.tentative) return null;
   const c = iaConfig();
   if (!c.key) {
     bouton.textContent = "Générer un conseil";
-    sortie.innerHTML = '<p class="aide">Renseignez la clé API dans les Réglages pour obtenir un conseil.</p>';
-    toast("Renseignez la clé API dans les Réglages.");
-    return;
+    sortie.innerHTML = '<p class="aide">Renseignez la clé API dans les Réglages. Le conseil sera généré automatiquement une fois par jour.</p>';
+    if (!automatique) toast("Renseignez la clé API dans les Réglages.");
+    return null;
   }
+  if (conseilIaEnCours) return conseilIaEnCours;
+  /* Sans conseil exploitable, toute tentative est datée pour éviter une
+     nouvel appel automatique le même jour. Un ancien conseil valide
+     est conservé si une actualisation manuelle échoue. */
+  if (!cache || !cache.texte.trim()) ecrireConseilIaCache("", true);
   bouton.disabled = true;
-  bouton.textContent = "Génération…";
+  bouton.textContent = automatique ? "Génération automatique…" : "Génération…";
   sortie.textContent = "Analyse de vos données…";
+  conseilIaEnCours = (async () => {
+    try {
+      const texte = await iaAppel(conseilIaPrompt());
+      ecrireConseilIaCache(texte, true);
+      afficherConseilIa(texte);
+      return texte;
+    } catch (e) {
+      sortie.textContent = "Échec : " + (e && e.message ? e.message : "connexion impossible") + ".";
+      bouton.textContent = "Générer un conseil";
+      if (!automatique) toast("Échec de la génération du conseil.");
+      return null;
+    } finally {
+      bouton.disabled = false;
+    }
+  })();
   try {
-    const texte = await iaAppel(conseilIaPrompt());
-    sortie.textContent = texte;
-    bouton.textContent = "Actualiser le conseil";
-  } catch (e) {
-    sortie.textContent = "Échec : " + (e && e.message ? e.message : "connexion impossible") + ".";
-    bouton.textContent = "Générer un conseil";
+    return await conseilIaEnCours;
   } finally {
-    bouton.disabled = false;
+    conseilIaEnCours = null;
   }
+}
+
+function initialiserConseilIa() {
+  genererConseilIa({ automatique: true }).catch(() => {});
 }
 
 /* ---------- Navigation entre vues ---------- */
@@ -1571,6 +1630,52 @@ function renduChargeSemaine(ouvertes, t) {
   ).join("") + "</div>";
 }
 
+/* v1.0.89 : charge consolidée par responsable, calculée uniquement sur les
+   actions actives. Les retards et les priorités sont comptés séparément pour
+   faciliter la redistribution des affectations. */
+function chargeParResponsable(ouvertes, t) {
+  const date = t || todayISO();
+  const lignes = new Map();
+  for (const a of ouvertes) {
+    const nomBrut = String(a.resp || "").trim();
+    const nom = nomBrut || "Non renseigné";
+    if (!lignes.has(nom)) lignes.set(nom, {
+      nom: nom, sansResponsable: !nomBrut, ouvertes: 0, retards: 0, priorites: 0
+    });
+    const ligne = lignes.get(nom);
+    ligne.ouvertes += 1;
+    if (a.ech && a.ech < date) ligne.retards += 1;
+    if (a.prio) ligne.priorites += 1;
+  }
+  return Array.from(lignes.values()).sort((a, b) =>
+    b.retards - a.retards || b.priorites - a.priorites || b.ouvertes - a.ouvertes ||
+    Number(a.sansResponsable) - Number(b.sansResponsable) || a.nom.localeCompare(b.nom)
+  );
+}
+
+function renduChargeResponsables(ouvertes) {
+  const cont = $("acc-responsables");
+  if (!cont) return;
+  const lignes = chargeParResponsable(ouvertes, todayISO());
+  if (!lignes.length) {
+    cont.innerHTML = '<p class="aide">Aucune action active à répartir.</p>';
+    return;
+  }
+  cont.innerHTML = lignes.map(ligne => {
+    const metriques = '<span class="charge-responsable-metriques">' +
+      '<span>' + ligne.ouvertes + ' ouverte' + (ligne.ouvertes > 1 ? 's' : '') + '</span>' +
+      '<span' + (ligne.retards ? ' class="retard"' : '') + '>' + ligne.retards + ' retard' + (ligne.retards > 1 ? 's' : '') + '</span>' +
+      '<span>' + ligne.priorites + ' priorité' + (ligne.priorites > 1 ? 's' : '') + '</span></span>';
+    if (ligne.sansResponsable) {
+      return '<div class="charge-responsable sans-responsable"><span class="charge-responsable-nom">' +
+        esc(ligne.nom) + '</span>' + metriques + '</div>';
+    }
+    return '<button type="button" class="charge-responsable" data-resp="' + esc(ligne.nom) + '" ' +
+      'title="Filtrer les actions de ' + esc(ligne.nom) + '"><span class="charge-responsable-nom">' +
+      esc(ligne.nom) + '</span>' + metriques + '</button>';
+  }).join("");
+}
+
 function renduRepartition(ouvertes) {
   const familles = [
     { id: "a-faire", label: "À faire", couleur: "#8b5cf6" },
@@ -1637,6 +1742,7 @@ function renduAccueil() {
   const totalRealisation = ouvertes.length + soldees;
   $("mini-taux").textContent = (totalRealisation ? Math.round(soldees / totalRealisation * 100) : 0) + " %";
   renduChargeSemaine(ouvertes, t);
+  renduChargeResponsables(ouvertes);
   renduRepartition(ouvertes);
   renduFocus(ouvertes, t);
 }
@@ -2520,17 +2626,33 @@ function fermerAction() {
 
 /* ---------- Centre de notifications ---------- */
 
-/* Une notification par action active en retard ou marquée priorité du
-   jour. Une action portant les deux statuts reste une seule carte, avec
-   les deux badges, pour éviter les doublons dans la centrale. */
+/* v1.0.89 : alerte locale à J-7, J-1 et en retard. Les dates invalides
+   restent ignorées et les actions archivées ou soldées sont exclues. */
+function alerteEcheanceAction(a, t) {
+  if (!a.ech || !dateValide(a.ech)) return { retard: false, j7: false, j1: false };
+  const delai = ecartJours(t, a.ech);
+  return { retard: delai < 0, j7: delai === 7, j1: delai === 1 };
+}
+
+/* Une notification par action active en retard, à J-7, à J-1 ou marquée
+   priorité du jour. Une action portant plusieurs statuts reste une seule
+   carte, avec tous les badges, pour éviter les doublons dans la centrale. */
 function notificationsAction() {
   const t = todayISO();
   const actives = state.actions.filter(estActive);
-  return actionsTriees(actives.filter(a => (a.ech && a.ech < t) || a.prio)).map(a => ({
-    action: a,
-    retard: !!(a.ech && a.ech < t),
-    priorite: !!a.prio
-  }));
+  return actionsTriees(actives.filter(a => {
+    const alerte = alerteEcheanceAction(a, t);
+    return alerte.retard || alerte.j7 || alerte.j1 || a.prio;
+  })).map(a => {
+    const alerte = alerteEcheanceAction(a, t);
+    return {
+      action: a,
+      retard: alerte.retard,
+      j7: alerte.j7,
+      j1: alerte.j1,
+      priorite: !!a.prio
+    };
+  });
 }
 
 function majBadgeNotifications() {
@@ -2556,8 +2678,11 @@ function carteNotification(n) {
   if (a.resp) metas.push(a.resp);
   const badges = [];
   if (n.retard) badges.push('<span class="notification-badge retard">En retard</span>');
+  if (n.j7) badges.push('<span class="notification-badge echeance">J-7</span>');
+  if (n.j1) badges.push('<span class="notification-badge echeance">J-1</span>');
   if (n.priorite) badges.push('<span class="notification-badge priorite">Priorité du jour</span>');
-  return '<button type="button" class="notification-item' + (n.retard ? " retard" : " priorite") + '" data-id="' + esc(a.id) + '">' +
+  const classe = n.retard ? " retard" : (n.j7 || n.j1 ? " echeance" : " priorite");
+  return '<button type="button" class="notification-item' + classe + '" data-id="' + esc(a.id) + '">' +
     '<span class="notification-badges">' + badges.join("") + "</span>" +
     '<span class="notification-titre">' + esc(a.titre || "Action sans titre") + "</span>" +
     (metas.length ? '<span class="notification-meta">' + esc(metas.join(" · ")) + "</span>" : "") +
@@ -2572,9 +2697,9 @@ function rendreNotifications() {
   $("notifications-compteur").classList.toggle("zero", nombre === 0);
   $("notifications-sous-titre").textContent = nombre ?
     nombre + " action" + (nombre > 1 ? "s" : "") + " nécessite" + (nombre > 1 ? "nt" : "") + " votre attention" :
-    "Retards et priorités du jour";
+    "Retards, échéances à J-7/J-1 et priorités du jour";
   $("notifications-liste").innerHTML = nombre ? notifications.map(carteNotification).join("") :
-    '<div class="notifications-vide"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9"/><path d="M10 21h4"/></svg><b>Aucune notification</b><span>Les actions en retard ou marquées priorité du jour apparaîtront ici.</span></div>';
+    '<div class="notifications-vide"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9"/><path d="M10 21h4"/></svg><b>Aucune notification</b><span>Les retards, échéances à J-7 ou J-1 et priorités du jour apparaîtront ici.</span></div>';
 }
 
 function ouvrirNotifications() {
@@ -4508,6 +4633,7 @@ function fermerReglages() {
   lireChampsIa();
   majNavIa();
   majIaMsg();
+  initialiserConseilIa();
   $("modal-reglages").classList.remove("open");
 }
 
@@ -4644,6 +4770,7 @@ function brancherEvenements() {
     localStorage.removeItem(DATA_KEY);
     localStorage.removeItem(NAV_KEY);
     localStorage.removeItem(GH_KEY);
+    localStorage.removeItem(CONSEIL_IA_KEY);
     localStorage.removeItem(SYNC_BACKUP_KEY);
     etatDepuis(null);
     sauvegarder();
@@ -4739,6 +4866,20 @@ function brancherEvenements() {
     else if (b.dataset.op === "prio") basculerPrio(b.dataset.id);
     else if (b.dataset.op === "archiver") archiverAction(b.dataset.id);
     else if (b.dataset.op === "suppr") supprimerAction(b.dataset.id);
+  });
+  /* v1.0.89 : une ligne de charge par responsable ouvre les actions
+     ouvertes de cette personne, sans conserver les anciens filtres. */
+  $("acc-responsables").addEventListener("click", e => {
+    const bouton = e.target.closest ? e.target.closest("button[data-resp]") : null;
+    if (!bouton) return;
+    const resp = bouton.getAttribute("data-resp");
+    $("act-f-statut").value = "ouvertes";
+    $("act-f-site").value = "";
+    $("act-f-resp").value = resp;
+    $("act-f-texte").value = "";
+    renduActions();
+    memoriserFiltresVue("actions");
+    showVue("actions", { restaurer: false });
   });
   /* v1.0.14 : le sélecteur de statut des fiches actives est délégué aux
      conteneurs qui les rendent (v1.0.60 : prochaines échéances ajoutée). */
@@ -5074,7 +5215,7 @@ function brancherEvenements() {
   $("kanban-f-ech").addEventListener("change", e => { kanbanFiltreEch = e.target.value; rendreKanban(); });
 
   $("ia-envoyer").onclick = iaEnvoyer;
-  $("conseil-ia-generer").onclick = genererConseilIa;
+  $("conseil-ia-generer").onclick = () => genererConseilIa({ forcer: true });
   $("ia-input").addEventListener("keydown", e => { if (e.key === "Enter") iaEnvoyer(); });
   $("ia-sugg").innerHTML = IA_SUGGESTIONS.map(s => "<button>" + esc(s) + "</button>").join("");
   for (const b of document.querySelectorAll("#ia-sugg button")) b.onclick = () => { $("ia-input").value = b.textContent; iaEnvoyer(); };
@@ -5099,6 +5240,9 @@ function brancherEvenements() {
 
   window.addEventListener("online", () => { majEtatConnexion(); toast("Connexion rétablie."); });
   window.addEventListener("offline", () => { majEtatConnexion(); toast("Connexion perdue. Les saisies restent enregistrées sur cet appareil."); });
+  /* v1.0.89 : au retour dans l'onglet, le cache du jour est vérifié ;
+     l'indicateur de tentative limite les appels après minuit comme au chargement. */
+  document.addEventListener("visibilitychange", () => { if (!document.hidden) initialiserConseilIa(); });
 }
 
 /* ---------- Amorçage ---------- */
@@ -5116,6 +5260,9 @@ const paramsVue = new URLSearchParams(location.search).get("vue");
 /* v1.0.71 : appliquer aussi la classe de pleine largeur à la vue
    aujourd'hui affichée sans paramètre d'URL au chargement initial. */
 showVue(paramsVue || "accueil");
+
+/* v1.0.89 : un seul essai automatique par jour, avec cache local. */
+initialiserConseilIa();
 
 /* Récupération automatique à l'ouverture si l'option est cochée. */
 (async () => {

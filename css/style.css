@@ -2959,3 +2959,40 @@ button:disabled { opacity: .55; cursor: not-allowed; }
   .conseil-ia-corps { padding: 0 16px 16px; }
 }
 
+/* v1.0.89 : charge par responsable et alertes d'échéances. */
+.charge-responsables { display: grid; gap: 8px; padding: 0 19px 18px; }
+.charge-responsable {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 10px 12px;
+  border: var(--bl);
+  border-radius: 11px;
+  background: var(--card);
+  color: var(--fg);
+  text-align: left;
+  font: inherit;
+}
+button.charge-responsable { cursor: pointer; }
+button.charge-responsable:hover { border-color: var(--accent); background: rgba(139, 92, 246, .08); }
+.charge-responsable.sans-responsable { color: var(--muted); }
+.charge-responsable-nom { min-width: 0; font-weight: 700; overflow-wrap: anywhere; }
+.charge-responsable-metriques {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 5px 10px;
+  color: var(--muted);
+  font-size: 11px;
+}
+.charge-responsable-metriques .retard { color: #fda4af; }
+.notification-item.echeance { border-left-color: #fbbf24; }
+.notification-badge.echeance { background: rgba(251, 191, 36, .16); color: #fcd34d; }
+@media (max-width: 620px) {
+  .charge-responsables { padding: 0 16px 16px; }
+  .charge-responsable { align-items: flex-start; flex-direction: column; gap: 7px; }
+  .charge-responsable-metriques { justify-content: flex-start; }
+}
+

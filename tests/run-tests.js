@@ -23,18 +23,18 @@ function base64(texte) { return Buffer.from(texte, "utf8").toString("base64"); }
 function depuisBase64(texte) { return Buffer.from(texte, "base64").toString("utf8"); }
 
 /* Contrôles statiques */
-test("versions 1.0.88 alignées", () => {
-  assert(app.includes('const APPV = "1.0.88";'));
-  assert(sw.includes('const CACHE = "notion-1.0.88";'));
-  assert(html.includes("Notion · version 1.0.88"));
-  assert(html.includes('id="upFrom">1.0.87<'));
-  assert(html.includes('id="upTo">1.0.88<'));
+test("versions 1.0.89 alignées", () => {
+  assert(app.includes('const APPV = "1.0.89";'));
+  assert(sw.includes('const CACHE = "notion-1.0.89";'));
+  assert(html.includes("Notion · version 1.0.89"));
+  assert(html.includes('id="upFrom">1.0.88<'));
+  assert(html.includes('id="upTo">1.0.89<'));
   assert(html.includes('<script src="js/pilotage.js"></script>'));
   assert(sw.includes('"./js/pilotage.js"'));
 });
 test("README limité aux deux dernières versions", () => {
   const versions = Array.from(readme.matchAll(/^- (\d+\.\d+\.\d+) :/gm)).map(m => m[1]);
-  assert.deepStrictEqual(versions, ["1.0.88", "1.0.87"]);
+  assert.deepStrictEqual(versions, ["1.0.89", "1.0.88"]);
 });
 test("identifiants HTML uniques et boutons de sécurité présents", () => {
   const ids = Array.from(html.matchAll(/\bid="([^"]+)"/g)).map(m => m[1]);
@@ -60,6 +60,10 @@ test("tuiles CI, Masterplan et conseil IA présentes", () => {
   assert(pilotage.includes('carteKpiSite("Projets"'));
   assert(app.includes("function conseilIaPrompt"));
   assert(app.includes("function genererConseilIa"));
+  assert(html.includes('id="acc-responsables"'));
+  assert(app.includes("function chargeParResponsable"));
+  assert(app.includes("function alerteEcheanceAction"));
+  assert(app.includes("initialiserConseilIa();"));
 });
 test("conseil IA : consigne et contexte transmis", () => {
   const source = entre(app, "function conseilIaPrompt()", "\nasync function genererConseilIa") +
@@ -73,29 +77,45 @@ test("conseil IA : consigne et contexte transmis", () => {
   assert(prompt.includes("pilotage industriel"));
   assert(prompt.includes("Contexte test"));
 });
-test("conseil IA : génération manuelle et affichage de la réponse", async () => {
-  const source = entre(app, "async function genererConseilIa()", "\n\n/* ---------- Navigation") +
-    "\n;globalThis.__test = { genererConseilIa };";
+test("conseil IA : cache quotidien et actualisation manuelle", async () => {
+  const source = entre(app, "function conseilIaPrompt()", "\n\n/* ---------- Navigation") +
+    "\n;globalThis.__test = { genererConseilIa, initialiserConseilIa };";
   const elements = {
     "conseil-ia-generer": { disabled: false, textContent: "" },
     "conseil-ia-sortie": { textContent: "", innerHTML: "" }
   };
+  const store = new Map();
+  let appels = 0;
   const context = {
+    CONSEIL_IA_KEY: "notion-conseil-ia",
+    todayISO: () => "2026-12-23",
+    localStorage: {
+      getItem: k => store.has(k) ? store.get(k) : null,
+      setItem: (k, v) => store.set(k, String(v))
+    },
     $: id => elements[id] || null,
     iaConfig: () => ({ key: "cle" }),
-    iaAppel: async () => "Conseil test",
-    conseilIaPrompt: () => "Prompt test",
+    iaContexte: () => "Contexte test",
+    iaAppel: async () => { appels += 1; return "Conseil test " + appels; },
     toast: () => {}
   };
   vm.createContext(context);
   vm.runInContext(source, context);
-  await context.__test.genererConseilIa();
-  assert.strictEqual(elements["conseil-ia-sortie"].textContent, "Conseil test");
+  await context.__test.genererConseilIa({ automatique: true });
+  await context.__test.genererConseilIa({ automatique: true });
+  assert.strictEqual(appels, 1, "Le cache du jour doit éviter un second appel");
+  assert.strictEqual(elements["conseil-ia-sortie"].textContent, "Conseil test 1");
+  await context.__test.genererConseilIa({ forcer: true });
+  assert.strictEqual(appels, 2, "L'actualisation manuelle doit forcer un nouvel appel");
+  assert.strictEqual(elements["conseil-ia-sortie"].textContent, "Conseil test 2");
   assert.strictEqual(elements["conseil-ia-generer"].textContent, "Actualiser le conseil");
   assert.strictEqual(elements["conseil-ia-generer"].disabled, false);
+  const cache = JSON.parse(store.get("notion-conseil-ia"));
+  assert.strictEqual(cache.date, "2026-12-23");
+  assert.strictEqual(cache.texte, "Conseil test 2");
 });
 test("clés localStorage existantes conservées", () => {
-  for (const cle of ['const DATA_KEY = "notion-v1";', 'const THEME_KEY = "notion-theme";', 'const GH_KEY = "notion-gh";', 'const IA_KEY = "notion-ia";', 'const SYNC_BACKUP_KEY = "notion-sync-backup";']) {
+  for (const cle of ['const DATA_KEY = "notion-v1";', 'const THEME_KEY = "notion-theme";', 'const GH_KEY = "notion-gh";', 'const IA_KEY = "notion-ia";', 'const CONSEIL_IA_KEY = "notion-conseil-ia";', 'const SYNC_BACKUP_KEY = "notion-sync-backup";']) {
     assert(app.includes(cle), "Clé absente : " + cle);
   }
   assert(app.includes("localStorage.removeItem(SYNC_BACKUP_KEY)"));
@@ -941,6 +961,62 @@ test("traçabilité : les champs en cours sont enregistrés avant le lien", () =
   assert.strictEqual(r.titre, "Compte rendu du 2026-12-22");
   assert.strictEqual(context.state.reunions.length, 1);
   assert.strictEqual(context.reunionId, "r-nouveau");
+});
+
+/* Contrôles spécifiques à la version 1.0.89 */
+test("notifications : alertes J-7, J-1, retards et priorités", () => {
+  const source = entre(app, "function alerteEcheanceAction", "\nfunction majBadgeNotifications") +
+    "\n;globalThis.__test = { notificationsAction };";
+  const context = {
+    state: { actions: [
+      { id: "retard", titre: "Retard", ech: "2026-12-21", statut: "a-faire", archivee: false },
+      { id: "j7", titre: "J-7", ech: "2026-12-30", statut: "a-faire", archivee: false },
+      { id: "j1", titre: "J-1", ech: "2026-12-24", statut: "a-faire", archivee: false },
+      { id: "autre", titre: "Hors alerte", ech: "2026-12-25", statut: "a-faire", archivee: false },
+      { id: "archive", titre: "Archivée", ech: "2026-12-21", statut: "a-faire", archivee: true },
+      { id: "fait", titre: "Soldée", ech: "2026-12-21", statut: "fait", archivee: true },
+      { id: "prio", titre: "Priorité", statut: "a-faire", archivee: false, prio: true }
+    ] },
+    todayISO: () => "2026-12-23",
+    dateValide: v => /^\d{4}-\d{2}-\d{2}$/.test(String(v || "")),
+    ecartJours: (a, b) => Math.round((new Date(b + "T12:00:00Z") - new Date(a + "T12:00:00Z")) / 86400000),
+    estActive: a => a.statut !== "fait" && a.statut !== "annule" && !a.archivee,
+    actionsTriees: liste => liste
+  };
+  vm.createContext(context);
+  vm.runInContext(source, context);
+  const notes = context.__test.notificationsAction();
+  assert.strictEqual(notes.length, 4);
+  assert.strictEqual(notes.find(n => n.action.id === "retard").retard, true);
+  assert.strictEqual(notes.find(n => n.action.id === "j7").j7, true);
+  assert.strictEqual(notes.find(n => n.action.id === "j1").j1, true);
+  assert.strictEqual(notes.find(n => n.action.id === "prio").priorite, true);
+  assert(!notes.some(n => n.action.id === "autre" || n.action.id === "archive" || n.action.id === "fait"));
+});
+
+test("charge par responsable : ouverts, retards et priorités", () => {
+  const source = entre(app, "function chargeParResponsable", "\nfunction renduChargeResponsables") +
+    "\n;globalThis.__test = { chargeParResponsable };";
+  const context = { todayISO: () => "2026-12-23" };
+  vm.createContext(context);
+  vm.runInContext(source, context);
+  const rows = context.__test.chargeParResponsable([
+    { resp: "Alice", ech: "2026-12-21", prio: true },
+    { resp: "Alice", ech: "2026-12-30", prio: false },
+    { resp: "Alice", ech: "", prio: false },
+    { resp: "Bob", ech: "2026-12-24", prio: false },
+    { resp: "", ech: "2026-12-20", prio: false }
+  ], "2026-12-23");
+  const alice = rows.find(r => r.nom === "Alice");
+  const bob = rows.find(r => r.nom === "Bob");
+  const sans = rows.find(r => r.nom === "Non renseigné");
+  assert.strictEqual(alice.ouvertes, 3);
+  assert.strictEqual(alice.retards, 1);
+  assert.strictEqual(alice.priorites, 1);
+  assert.strictEqual(bob.ouvertes, 1);
+  assert.strictEqual(bob.retards, 0);
+  assert.strictEqual(sans.sansResponsable, true);
+  assert.strictEqual(rows[0].nom, "Alice");
 });
 
 (async () => {
