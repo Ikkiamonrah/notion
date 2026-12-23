@@ -965,3 +965,388 @@
         <!-- v1.0.33 : bouton Effacer, vide la feuille après
              confirmation, trames enregistrées intactes. -->
         <button id="f-gw-effacer" class="btn-sec" style="flex:1">Effacer</button>
+        <button id="f-gw-fermer" class="btn-sec" style="flex:1">Fermer</button>
+      </div>
+      <div id="gw-trames"></div>
+    </div>
+  </div>
+
+  <!-- Fenêtre 6M (v1.0.38, quatrième outil CI, diagramme des causes :
+       effet constaté en tête, six familles de causes — matière,
+       machine, main-d'œuvre, méthode, milieu, mesure, une cause par
+       ligne —, plan d'actions une ligne par action). -->
+  <div class="modale" id="modal-ci-6m" role="dialog" aria-modal="true" aria-labelledby="f-6m-titre-fen">
+    <div class="modale-contenu">
+      <h3 id="f-6m-titre-fen">6M</h3>
+      <div class="grille-form">
+        <div class="plein">
+          <label for="f-6m-effet">Effet / problème constaté</label>
+          <input type="text" id="f-6m-effet" placeholder="Décrire l'effet constaté à analyser" spellcheck="false" autocomplete="off" />
+        </div>
+      </div>
+      <p class="section-titre" style="margin:16px 0 8px">Familles de causes (6M)</p>
+      <div class="sixm-grille">
+        <div class="sixm-branche">
+          <div class="sixm-entete"><b>Matière</b><span>Matières, produits, pièces</span></div>
+          <textarea id="f-6m-matiere" rows="3" placeholder="Une cause par ligne"></textarea>
+        </div>
+        <div class="sixm-branche">
+          <div class="sixm-entete"><b>Machine</b><span>Équipements, outillage, réglages</span></div>
+          <textarea id="f-6m-machine" rows="3" placeholder="Une cause par ligne"></textarea>
+        </div>
+        <div class="sixm-branche">
+          <div class="sixm-entete"><b>Main-d'œuvre</b><span>Compétences, effectif, organisation</span></div>
+          <textarea id="f-6m-mainoeuvre" rows="3" placeholder="Une cause par ligne"></textarea>
+        </div>
+        <div class="sixm-branche">
+          <div class="sixm-entete"><b>Méthode</b><span>Modes opératoires, procédures, standards</span></div>
+          <textarea id="f-6m-methode" rows="3" placeholder="Une cause par ligne"></textarea>
+        </div>
+        <div class="sixm-branche">
+          <div class="sixm-entete"><b>Milieu</b><span>Environnement, conditions de travail</span></div>
+          <textarea id="f-6m-milieu" rows="3" placeholder="Une cause par ligne"></textarea>
+        </div>
+        <div class="sixm-branche">
+          <div class="sixm-entete"><b>Mesure</b><span>Mesures, contrôles, moyens de mesure</span></div>
+          <textarea id="f-6m-mesure" rows="3" placeholder="Une cause par ligne"></textarea>
+        </div>
+      </div>
+      <p class="section-titre" style="margin:16px 0 8px">Plan d'actions</p>
+      <div class="grille-form">
+        <div class="plein">
+          <textarea id="f-6m-plan" rows="5" placeholder="Une ligne par action : action ; pilote ; échéance"></textarea>
+        </div>
+      </div>
+      <div class="ligne-boutons" style="margin-top:14px">
+        <button id="f-6m-copier" class="btn-primaire" style="flex:1">Copier</button>
+        <!-- v1.0.59 : export PDF de la feuille en cours (champs enregistrés ou non). -->
+        <button id="f-6m-pdf" class="btn-sec" style="flex:1" title="Exporter la feuille en PDF" aria-label="Exporter la feuille en PDF">PDF</button>
+        <!-- v1.0.24 (mécanisme commun) : la trame renseignée peut être
+             enregistrée, puis rechargée ou supprimée depuis la liste
+             sous les boutons. v1.0.33 (mécanisme commun) : le bouton
+             Effacer vide la feuille après confirmation (« Voulez-vous
+             effacer le formulaire ? »), les trames enregistrées restent
+             intactes. -->
+        <button id="f-6m-enregistrer" class="btn-sec" style="flex:1">Enregistrer</button>
+        <button id="f-6m-effacer" class="btn-sec" style="flex:1">Effacer</button>
+        <button id="f-6m-fermer" class="btn-sec" style="flex:1">Fermer</button>
+      </div>
+      <div id="sixm-trames"></div>
+    </div>
+  </div>
+
+  <!-- Fenêtre Brainstorming (v1.0.39, cinquième outil CI, production
+       d'idées sur un thème : thème ou question en tête, idées émises
+       une par ligne, sélection des idées retenues une par ligne, plan
+       d'actions une ligne par action). -->
+  <div class="modale" id="modal-ci-bs" role="dialog" aria-modal="true" aria-labelledby="f-bs-titre-fen">
+    <div class="modale-contenu">
+      <h3 id="f-bs-titre-fen">Brainstorming</h3>
+      <div class="grille-form">
+        <div class="plein">
+          <label for="f-bs-theme">Thème / question du brainstorming</label>
+          <input type="text" id="f-bs-theme" placeholder="Décrire le thème exploré ou la question posée" spellcheck="false" autocomplete="off" />
+        </div>
+      </div>
+      <p class="section-titre" style="margin:16px 0 8px">Idées émises</p>
+      <div class="grille-form">
+        <div class="plein">
+          <textarea id="f-bs-idees" rows="7" placeholder="Une idée par ligne, sans filtre"></textarea>
+        </div>
+      </div>
+      <p class="section-titre" style="margin:16px 0 8px">Idées retenues</p>
+      <div class="grille-form">
+        <div class="plein">
+          <textarea id="f-bs-retenues" rows="4" placeholder="Une idée par ligne"></textarea>
+        </div>
+      </div>
+      <p class="section-titre" style="margin:16px 0 8px">Plan d'actions</p>
+      <div class="grille-form">
+        <div class="plein">
+          <textarea id="f-bs-plan" rows="5" placeholder="Une ligne par action : action ; pilote ; échéance"></textarea>
+        </div>
+      </div>
+      <div class="ligne-boutons" style="margin-top:14px">
+        <button id="f-bs-copier" class="btn-primaire" style="flex:1">Copier</button>
+        <!-- v1.0.59 : export PDF de la feuille en cours (champs enregistrés ou non). -->
+        <button id="f-bs-pdf" class="btn-sec" style="flex:1" title="Exporter la feuille en PDF" aria-label="Exporter la feuille en PDF">PDF</button>
+        <!-- v1.0.24 (mécanisme commun) : la trame renseignée peut être
+             enregistrée, puis rechargée ou supprimée depuis la liste
+             sous les boutons. v1.0.33 (mécanisme commun) : le bouton
+             Effacer vide la feuille après confirmation (« Voulez-vous
+             effacer le formulaire ? »), les trames enregistrées restent
+             intactes. -->
+        <button id="f-bs-enregistrer" class="btn-sec" style="flex:1">Enregistrer</button>
+        <button id="f-bs-effacer" class="btn-sec" style="flex:1">Effacer</button>
+        <button id="f-bs-fermer" class="btn-sec" style="flex:1">Fermer</button>
+      </div>
+      <div id="bs-trames"></div>
+    </div>
+  </div>
+
+  <!-- v1.0.43 : sixième outil CI, le « QQOQCP » : cadrage complet d'un
+       problème par les six questions (quoi, où, quand, qui, comment,
+       pourquoi), puis plan d'actions (une ligne par action). -->
+  <div class="modale" id="modal-ci-qq" role="dialog" aria-modal="true" aria-labelledby="f-qq-titre-fen">
+    <div class="modale-contenu">
+      <h3 id="f-qq-titre-fen">QQOQCP</h3>
+      <div class="grille-form">
+        <div class="plein">
+          <label for="f-qq-quoi">Quoi / problème constaté</label>
+          <input type="text" id="f-qq-quoi" placeholder="Décrire le problème ou l'écart constaté" spellcheck="false" autocomplete="off" />
+        </div>
+        <div>
+          <label for="f-qq-ou">Où</label>
+          <input type="text" id="f-qq-ou" placeholder="Lieu, poste, installation" spellcheck="false" autocomplete="off" />
+        </div>
+        <div>
+          <label for="f-qq-quand">Quand</label>
+          <input type="text" id="f-qq-quand" placeholder="Moment, fréquence, durée" spellcheck="false" autocomplete="off" />
+        </div>
+        <div>
+          <label for="f-qq-qui">Qui</label>
+          <input type="text" id="f-qq-qui" placeholder="Acteurs et personnes concernés" spellcheck="false" autocomplete="off" />
+        </div>
+        <div>
+          <label for="f-qq-comment">Comment</label>
+          <input type="text" id="f-qq-comment" placeholder="Déroulement, méthode, circonstances" spellcheck="false" autocomplete="off" />
+        </div>
+        <div class="plein">
+          <label for="f-qq-pourquoi">Pourquoi</label>
+          <input type="text" id="f-qq-pourquoi" placeholder="Finalité, objectif, enjeu" spellcheck="false" autocomplete="off" />
+        </div>
+      </div>
+      <p class="section-titre" style="margin:16px 0 8px">Plan d'actions</p>
+      <div class="grille-form">
+        <div class="plein">
+          <textarea id="f-qq-plan" rows="5" placeholder="Une ligne par action : action ; pilote ; échéance"></textarea>
+        </div>
+      </div>
+      <div class="ligne-boutons" style="margin-top:14px">
+        <button id="f-qq-copier" class="btn-primaire" style="flex:1">Copier</button>
+        <!-- v1.0.59 : export PDF de la feuille en cours (champs enregistrés ou non). -->
+        <button id="f-qq-pdf" class="btn-sec" style="flex:1" title="Exporter la feuille en PDF" aria-label="Exporter la feuille en PDF">PDF</button>
+        <!-- v1.0.24 (mécanisme commun) : la trame renseignée peut être
+             enregistrée, puis rechargée ou supprimée depuis la liste
+             sous les boutons. v1.0.33 (mécanisme commun) : le bouton
+             Effacer vide la feuille après confirmation (« Voulez-vous
+             effacer le formulaire ? »), les trames enregistrées restent
+             intactes. -->
+        <button id="f-qq-enregistrer" class="btn-sec" style="flex:1">Enregistrer</button>
+        <button id="f-qq-effacer" class="btn-sec" style="flex:1">Effacer</button>
+        <button id="f-qq-fermer" class="btn-sec" style="flex:1">Fermer</button>
+      </div>
+      <div id="qq-trames"></div>
+    </div>
+  </div>
+
+  <!-- Fenêtre Audit 5S (v1.0.44, septième outil CI : diagnostic d'une
+       zone par les cinq piliers — trier, ranger, nettoyer,
+       standardiser, pérenniser —, en-tête de l'audit, grille
+       d'évaluation par pilier avec statut et constat pour chaque
+       point de contrôle, score global, plan d'actions de suivi des
+       écarts). -->
+  <div class="modale" id="modal-ci-a5s" role="dialog" aria-modal="true" aria-labelledby="f-a5s-titre-fen">
+    <div class="modale-contenu">
+      <h3 id="f-a5s-titre-fen">Audit 5S</h3>
+      <div class="grille-form">
+        <div>
+          <label for="f-a5s-date">Date de l'audit</label>
+          <input type="date" id="f-a5s-date" />
+        </div>
+        <div>
+          <label for="f-a5s-auditeurs">Auditeur(s)</label>
+          <input type="text" id="f-a5s-auditeurs" placeholder="Qui conduit l'audit" spellcheck="false" autocomplete="off" />
+        </div>
+        <div class="plein">
+          <label for="f-a5s-zone">Zone auditée</label>
+          <input type="text" id="f-a5s-zone" placeholder="Atelier, ligne, poste audité" spellcheck="false" autocomplete="off" />
+        </div>
+      </div>
+      <p class="section-titre" style="margin:16px 0 8px">Grille d'évaluation par pilier</p>
+      <div id="a5s-grille"></div>
+      <div id="a5s-score" class="a5s-score"></div>
+      <p class="section-titre" style="margin:16px 0 8px">Plan d'actions sur les écarts</p>
+      <div class="grille-form">
+        <div class="plein">
+          <textarea id="f-a5s-plan" rows="5" placeholder="Une ligne par écart : description ; action ; pilote ; échéance"></textarea>
+        </div>
+      </div>
+      <div class="ligne-boutons" style="margin-top:14px">
+        <button id="f-a5s-copier" class="btn-primaire" style="flex:1">Copier</button>
+        <!-- v1.0.59 : export PDF de la feuille en cours (champs enregistrés ou non). -->
+        <button id="f-a5s-pdf" class="btn-sec" style="flex:1" title="Exporter la feuille en PDF" aria-label="Exporter la feuille en PDF">PDF</button>
+        <!-- v1.0.24 (mécanisme commun) : la trame renseignée peut être
+             enregistrée, puis rechargée ou supprimée depuis la liste
+             sous les boutons. v1.0.33 (mécanisme commun) : le bouton
+             Effacer vide la feuille après confirmation (« Voulez-vous
+             effacer le formulaire ? »), les trames enregistrées restent
+             intactes. -->
+        <button id="f-a5s-enregistrer" class="btn-sec" style="flex:1">Enregistrer</button>
+        <button id="f-a5s-effacer" class="btn-sec" style="flex:1">Effacer</button>
+        <button id="f-a5s-fermer" class="btn-sec" style="flex:1">Fermer</button>
+      </div>
+      <div id="a5s-trames"></div>
+    </div>
+  </div>
+
+  <!-- Fenêtre QR/QC (v1.0.44, huitième outil CI : résolution rapide
+       d'un problème qualité en quatre étapes — dommage constaté,
+       analyse des causes, contre-mesures, suivi et vérification). -->
+  <div class="modale" id="modal-ci-qr" role="dialog" aria-modal="true" aria-labelledby="f-qr-titre-fen">
+    <div class="modale-contenu">
+      <h3 id="f-qr-titre-fen">QR/QC</h3>
+      <div class="grille-form">
+        <div class="plein">
+          <label for="f-qr-dommage">1. Dommage constaté</label>
+          <input type="text" id="f-qr-dommage" placeholder="Qu'est-ce qui ne va pas : objet, lieu, moment, quantité" spellcheck="false" autocomplete="off" />
+        </div>
+        <div class="plein">
+          <label for="f-qr-analyse">2. Analyse des causes</label>
+          <textarea id="f-qr-analyse" rows="5" placeholder="Causes remontées jusqu'à la cause racine, une par ligne"></textarea>
+        </div>
+        <div class="plein">
+          <label for="f-qr-mesures">3. Contre-mesures</label>
+          <textarea id="f-qr-mesures" rows="5" placeholder="Actions immédiates et définitives, une par ligne : action ; pilote ; échéance"></textarea>
+        </div>
+        <div class="plein">
+          <label for="f-qr-suivi">4. Suivi et vérification</label>
+          <textarea id="f-qr-suivi" rows="4" placeholder="Vérification d'efficacité, standardisation, leçon retenue"></textarea>
+        </div>
+      </div>
+      <div class="ligne-boutons" style="margin-top:14px">
+        <button id="f-qr-copier" class="btn-primaire" style="flex:1">Copier</button>
+        <!-- v1.0.59 : export PDF de la feuille en cours (champs enregistrés ou non). -->
+        <button id="f-qr-pdf" class="btn-sec" style="flex:1" title="Exporter la feuille en PDF" aria-label="Exporter la feuille en PDF">PDF</button>
+        <!-- v1.0.24 (mécanisme commun) : la trame renseignée peut être
+             enregistrée, puis rechargée ou supprimée depuis la liste
+             sous les boutons. v1.0.33 (mécanisme commun) : le bouton
+             Effacer vide la feuille après confirmation (« Voulez-vous
+             effacer le formulaire ? »), les trames enregistrées restent
+             intactes. -->
+        <button id="f-qr-enregistrer" class="btn-sec" style="flex:1">Enregistrer</button>
+        <button id="f-qr-effacer" class="btn-sec" style="flex:1">Effacer</button>
+        <button id="f-qr-fermer" class="btn-sec" style="flex:1">Fermer</button>
+      </div>
+      <div id="qr-trames"></div>
+    </div>
+  </div>
+
+  <!-- Fenêtre Pareto (v1.0.55, neuvième outil CI : classement des
+       causes d'un problème par ordre décroissant — les lignes
+       « libellé ; quantité » se classent seules, le diagramme à
+       barres porte quantités, part et cumul en pourcentages, la
+       classe A (causes rassemblant 80 % des effets) porte l'accent,
+       plan d'actions de traitement). -->
+  <div class="modale" id="modal-ci-pareto" role="dialog" aria-modal="true" aria-labelledby="f-pa-titre-fen">
+    <div class="modale-contenu">
+      <h3 id="f-pa-titre-fen">Diagramme de Pareto</h3>
+      <div class="grille-form">
+        <div class="plein">
+          <label for="f-pa-theme">Thème de l'analyse</label>
+          <input type="text" id="f-pa-theme" placeholder="Problème analysé, périmètre, période" spellcheck="false" autocomplete="off" />
+        </div>
+        <div class="plein">
+          <label for="f-pa-items">Données (une ligne par cause)</label>
+          <textarea id="f-pa-items" rows="6" placeholder="Une ligne par cause : libellé ; quantité (ex. Rayures ; 12)"></textarea>
+        </div>
+      </div>
+      <p class="section-titre" style="margin:14px 0 4px">Diagramme</p>
+      <div id="pareto-diagramme"></div>
+      <p class="section-titre" style="margin:14px 0 4px">Plan d'actions</p>
+      <div class="grille-form">
+        <div class="plein">
+          <textarea id="f-pa-plan" rows="4" placeholder="Une ligne par action : action ; pilote ; échéance"></textarea>
+        </div>
+      </div>
+      <div class="ligne-boutons" style="margin-top:14px">
+        <button id="f-pa-copier" class="btn-primaire" style="flex:1">Copier</button>
+        <!-- v1.0.59 : export PDF de la feuille en cours (champs enregistrés ou non). -->
+        <button id="f-pa-pdf" class="btn-sec" style="flex:1" title="Exporter la feuille en PDF" aria-label="Exporter la feuille en PDF">PDF</button>
+        <!-- v1.0.24 (mécanisme commun) : la trame renseignée peut être
+             enregistrée, puis rechargée ou supprimée depuis la liste
+             sous les boutons. v1.0.33 (mécanisme commun) : le bouton
+             Effacer vide la feuille après confirmation (« Voulez-vous
+             effacer le formulaire ? »), les trames enregistrées restent
+             intactes. -->
+        <button id="f-pa-enregistrer" class="btn-sec" style="flex:1">Enregistrer</button>
+        <button id="f-pa-effacer" class="btn-sec" style="flex:1">Effacer</button>
+        <button id="f-pa-fermer" class="btn-sec" style="flex:1">Fermer</button>
+      </div>
+      <div id="pa-trames"></div>
+    </div>
+  </div>
+
+  <!-- Fenêtre A3 (v1.0.56, dixième outil CI : résolution de problème
+       en une page — titre du sujet, contexte et justification,
+       problème constaté, analyse des causes une par ligne, objectif,
+       plan d'actions, suivi et leçons retenues). -->
+  <div class="modale" id="modal-ci-a3" role="dialog" aria-modal="true" aria-labelledby="f-a3-titre-fen">
+    <div class="modale-contenu">
+      <h3 id="f-a3-titre-fen">Feuille A3</h3>
+      <div class="grille-form">
+        <div class="plein">
+          <label for="f-a3-theme">1. Titre du sujet</label>
+          <input type="text" id="f-a3-theme" placeholder="Problème traité, pilote, période" spellcheck="false" autocomplete="off" />
+        </div>
+        <div class="plein">
+          <label for="f-a3-contexte">2. Contexte et justification</label>
+          <textarea id="f-a3-contexte" rows="3" placeholder="Pourquoi traiter ce sujet : enjeu, périmètre, chiffres clés"></textarea>
+        </div>
+        <div class="plein">
+          <label for="f-a3-probleme">3. Problème constaté</label>
+          <textarea id="f-a3-probleme" rows="4" placeholder="État actuel : constat chiffré, écart par rapport à la cible"></textarea>
+        </div>
+        <div class="plein">
+          <label for="f-a3-analyse">4. Analyse des causes</label>
+          <textarea id="f-a3-analyse" rows="5" placeholder="Causes racines, une par ligne (5 pourquoi, Ishikawa, Pareto)"></textarea>
+        </div>
+        <div class="plein">
+          <label for="f-a3-objectif">5. Objectif</label>
+          <textarea id="f-a3-objectif" rows="3" placeholder="État cible mesurable et échéance visée"></textarea>
+        </div>
+        <div class="plein">
+          <label for="f-a3-actions">6. Plan d'actions</label>
+          <textarea id="f-a3-actions" rows="5" placeholder="Une ligne par action : action ; pilote ; échéance"></textarea>
+        </div>
+        <div class="plein">
+          <label for="f-a3-suivi">7. Suivi et leçons retenues</label>
+          <textarea id="f-a3-suivi" rows="4" placeholder="Vérification d'efficacité, standardisation, acquis de la démarche"></textarea>
+        </div>
+      </div>
+      <div class="ligne-boutons" style="margin-top:14px">
+        <button id="f-a3-copier" class="btn-primaire" style="flex:1">Copier</button>
+        <!-- v1.0.59 : export PDF de la feuille en cours (champs enregistrés ou non). -->
+        <button id="f-a3-pdf" class="btn-sec" style="flex:1" title="Exporter la feuille en PDF" aria-label="Exporter la feuille en PDF">PDF</button>
+        <!-- v1.0.24 (mécanisme commun) : la trame renseignée peut être
+             enregistrée, puis rechargée ou supprimée depuis la liste
+             sous les boutons. v1.0.33 (mécanisme commun) : le bouton
+             Effacer vide la feuille après confirmation (« Voulez-vous
+             effacer le formulaire ? »), les trames enregistrées restent
+             intactes. -->
+        <button id="f-a3-enregistrer" class="btn-sec" style="flex:1">Enregistrer</button>
+        <button id="f-a3-effacer" class="btn-sec" style="flex:1">Effacer</button>
+        <button id="f-a3-fermer" class="btn-sec" style="flex:1">Fermer</button>
+      </div>
+      <div id="a3-trames"></div>
+    </div>
+  </div>
+
+  <!-- Carte « Mise à jour effectuée » (standard commun) -->
+  <div class="upCard" id="upCard" role="status" aria-live="polite">
+    <div class="upHead"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="var(--mod)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg><strong>Mise à jour effectuée</strong></div>
+    <div class="upJump"><span class="upOld" id="upFrom">1.0.89</span><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg><span class="upNew" id="upTo">1.0.90</span></div>
+    <p class="upNotes">Nouveautés : <span id="upNotes"></span></p>
+    <div class="upBtns"><button class="btn sec" id="upLater">Plus tard</button><button class="btn main" id="upBtn">Recharger</button></div>
+  </div>
+
+  <datalist id="dl-sites"></datalist>
+  <datalist id="dl-secteurs"></datalist>
+  <datalist id="dl-resps"></datalist>
+
+  <div id="toast" role="status" aria-live="polite"></div>
+
+  <script src="js/pilotage.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
