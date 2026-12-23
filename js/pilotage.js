@@ -104,6 +104,15 @@
     echeances: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 11h18"/></svg>'
   };
 
+  /* v1.0.88 : icônes propres à la synthèse Masterplan, sans modifier
+     celles de la vue Multi-sites. */
+  const iconesKpiMasterplan = {
+    projets: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/></svg>',
+    ouverts: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>',
+    realises: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="m8 12 3 3 5-6"/></svg>',
+    taux: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m3 17 6-6 4 4 8-8"/><path d="M15 7h6v6"/></svg>'
+  };
+
   function carteKpiSite(label, value, color, icone, tendance, cible) {
     const interactif = !!cible;
     const attributs = interactif ? ' role="button" tabindex="0" data-site-kpi="' + esc(cible) + '" aria-label="' + esc(label + " : " + value + ". Ouvrir la vue correspondante.") + '"' : "";
@@ -224,12 +233,14 @@
     const economies = synth.groupes.length ? synth.groupes.map(g =>
       '<div class="mp-synthese-saving"><b>' + esc(g.unite) + '</b><span>Potentiel ' + esc(nombreLisible(g.potentiel)) + ' · réalisé ' + esc(nombreLisible(g.realise)) + ' · extrapolé ' + esc(nombreLisible(g.extrapole)) + '</span></div>'
     ).join("") : '<p class="aide">Aucune économie chiffrée renseignée.</p>';
-    cont.innerHTML = '<div class="pilotage-kpis">' +
-      carteKpi("Projets", synth.total, "#8b5cf6") +
-      carteKpi("Ouverts", synth.ouverts, "#fbbf24") +
-      carteKpi("Réalisés", synth.realises, "#34d399") +
-      carteKpi("Taux de réalisation", taux + " %", "#60a5fa") +
-      '</div><div class="mp-synthese-saving-list">' + economies + '</div>';
+    /* v1.0.88 : la synthèse reprend les composants compacts du haut
+       d'Aujourd'hui, avec icônes, valeurs et libellés identiques. */
+    cont.innerHTML = '<div class="acc-tete"><div class="stats-mini">' +
+      carteKpiSite("Projets", synth.total, "#8b5cf6", iconesKpiMasterplan.projets, "Portefeuille CI") +
+      carteKpiSite("Ouverts", synth.ouverts, "#fbbf24", iconesKpiMasterplan.ouverts, "À piloter") +
+      carteKpiSite("Réalisés", synth.realises, "#34d399", iconesKpiMasterplan.realises, "Projets soldés") +
+      carteKpiSite("Taux de réalisation", taux + " %", "#60a5fa", iconesKpiMasterplan.taux, "Avancement") +
+      '</div></div><div class="mp-synthese-saving-list">' + economies + '</div>';
   }
 
   /* Contexte semanal destiné à l'IA : les chiffres de la semaine sont calculés

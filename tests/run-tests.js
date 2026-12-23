@@ -23,18 +23,18 @@ function base64(texte) { return Buffer.from(texte, "utf8").toString("base64"); }
 function depuisBase64(texte) { return Buffer.from(texte, "base64").toString("utf8"); }
 
 /* Contrôles statiques */
-test("versions 1.0.87 alignées", () => {
-  assert(app.includes('const APPV = "1.0.87";'));
-  assert(sw.includes('const CACHE = "notion-1.0.87";'));
-  assert(html.includes("Notion · version 1.0.87"));
-  assert(html.includes('id="upFrom">1.0.86<'));
-  assert(html.includes('id="upTo">1.0.87<'));
+test("versions 1.0.88 alignées", () => {
+  assert(app.includes('const APPV = "1.0.88";'));
+  assert(sw.includes('const CACHE = "notion-1.0.88";'));
+  assert(html.includes("Notion · version 1.0.88"));
+  assert(html.includes('id="upFrom">1.0.87<'));
+  assert(html.includes('id="upTo">1.0.88<'));
   assert(html.includes('<script src="js/pilotage.js"></script>'));
   assert(sw.includes('"./js/pilotage.js"'));
 });
 test("README limité aux deux dernières versions", () => {
   const versions = Array.from(readme.matchAll(/^- (\d+\.\d+\.\d+) :/gm)).map(m => m[1]);
-  assert.deepStrictEqual(versions, ["1.0.87", "1.0.86"]);
+  assert.deepStrictEqual(versions, ["1.0.88", "1.0.87"]);
 });
 test("identifiants HTML uniques et boutons de sécurité présents", () => {
   const ids = Array.from(html.matchAll(/\bid="([^"]+)"/g)).map(m => m[1]);
@@ -51,6 +51,48 @@ test("références JS : identifiants présents dans le HTML", () => {
   for (const m of sources.matchAll(/getElementById\("([A-Za-z0-9_-]+)"\)/g)) refs.add(m[1]);
   const manquants = Array.from(refs).filter(id => !ids.has(id));
   assert.deepStrictEqual(manquants, [], "Identifiants JS absents du HTML : " + manquants.join(", "));
+});
+test("tuiles CI, Masterplan et conseil IA présentes", () => {
+  assert(html.includes('class="ci-actions-corps"'));
+  assert(html.includes('id="conseil-ia-generer"'));
+  assert(html.includes('id="conseil-ia-sortie"'));
+  assert(pilotage.includes('class="acc-tete"><div class="stats-mini"'));
+  assert(pilotage.includes('carteKpiSite("Projets"'));
+  assert(app.includes("function conseilIaPrompt"));
+  assert(app.includes("function genererConseilIa"));
+});
+test("conseil IA : consigne et contexte transmis", () => {
+  const source = entre(app, "function conseilIaPrompt()", "\nasync function genererConseilIa") +
+    "\n;globalThis.__test = { conseilIaPrompt };";
+  const context = { iaContexte: () => "Contexte test" };
+  vm.createContext(context);
+  vm.runInContext(source, context);
+  const prompt = context.__test.conseilIaPrompt();
+  assert(prompt.includes("amélioration continue"));
+  assert(prompt.includes("management"));
+  assert(prompt.includes("pilotage industriel"));
+  assert(prompt.includes("Contexte test"));
+});
+test("conseil IA : génération manuelle et affichage de la réponse", async () => {
+  const source = entre(app, "async function genererConseilIa()", "\n\n/* ---------- Navigation") +
+    "\n;globalThis.__test = { genererConseilIa };";
+  const elements = {
+    "conseil-ia-generer": { disabled: false, textContent: "" },
+    "conseil-ia-sortie": { textContent: "", innerHTML: "" }
+  };
+  const context = {
+    $: id => elements[id] || null,
+    iaConfig: () => ({ key: "cle" }),
+    iaAppel: async () => "Conseil test",
+    conseilIaPrompt: () => "Prompt test",
+    toast: () => {}
+  };
+  vm.createContext(context);
+  vm.runInContext(source, context);
+  await context.__test.genererConseilIa();
+  assert.strictEqual(elements["conseil-ia-sortie"].textContent, "Conseil test");
+  assert.strictEqual(elements["conseil-ia-generer"].textContent, "Actualiser le conseil");
+  assert.strictEqual(elements["conseil-ia-generer"].disabled, false);
 });
 test("clés localStorage existantes conservées", () => {
   for (const cle of ['const DATA_KEY = "notion-v1";', 'const THEME_KEY = "notion-theme";', 'const GH_KEY = "notion-gh";', 'const IA_KEY = "notion-ia";', 'const SYNC_BACKUP_KEY = "notion-sync-backup";']) {
@@ -546,6 +588,25 @@ test("pilotage : synthèse Masterplan totalisée par unité", () => {
   assert.strictEqual(euros.potentiel, 150.5);
   assert.strictEqual(euros.realise, 50);
   assert.strictEqual(kilos.potentiel, 2);
+});
+test("pilotage : Masterplan utilise les KPI compacts d'Aujourd'hui", () => {
+  const c = contextePilotage();
+  const elements = {
+    "mp-synthese": { innerHTML: "" },
+    "mp-f-site": { value: "" }
+  };
+  c.document.getElementById = id => elements[id] || null;
+  c.state.masterplan = [
+    { id: "p1", site: "Site A", statut: "a-faire", unite: "€", savingPot: "100" },
+    { id: "p2", site: "Site A", statut: "fait", unite: "€", savingReal: "40" }
+  ];
+  c.window.notionRendreVue("masterplan");
+  const h = elements["mp-synthese"].innerHTML;
+  assert(h.includes('class="acc-tete"'));
+  assert(h.includes("stats-mini"));
+  assert(h.includes("kpi-modern"));
+  assert(h.includes("Taux de réalisation"));
+  assert(!h.includes("pilotage-kpis"));
 });
 test("pilotage : contexte de revue hebdomadaire calculé localement", () => {
   const c = contextePilotage();

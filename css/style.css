@@ -2799,23 +2799,31 @@ button:disabled { opacity: .55; cursor: not-allowed; }
   }
 }
 
-/* v1.0.84 : conversion et suivi des actions issues des outils CI. */
+/* v1.0.84 : conversion et suivi des actions issues des outils CI.
+   v1.0.88 : corps de panneau avec marges pour supprimer les debordements. */
 .ci-actions-panel { margin-top: 16px; }
+.ci-actions-panel .card-modern-head > div { min-width: 0; }
+.ci-actions-panel .card-modern-head p,
+.ci-actions-panel .aide { overflow-wrap: anywhere; }
+.ci-actions-corps { min-width: 0; padding: 0 19px 18px; }
 .ci-actions-reglages { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; margin: 12px 0; }
+.ci-actions-reglages > div { min-width: 0; }
 .ci-actions-reglages label { display: block; margin-bottom: 5px; }
-.ci-actions-reglages input, .ci-actions-reglages select { width: 100%; }
-.ci-actions-liste { display: grid; gap: 8px; margin-top: 12px; }
+.ci-actions-reglages input, .ci-actions-reglages select { width: 100%; min-width: 0; max-width: 100%; }
+.ci-actions-liste { display: grid; gap: 8px; margin-top: 12px; min-width: 0; }
 .ci-source, .ci-action-liee { display: flex; align-items: center; gap: 10px; padding: 10px; border: var(--bl); border-radius: 10px; background: var(--card); }
 .ci-source-titre, .ci-action-liee > span:first-child { flex: 1; min-width: 0; }
-.ci-source-titre b, .ci-action-liee b { display: block; font-size: 13px; }
-.ci-source-titre .aide, .ci-action-liee .aide { display: block; margin-top: 3px; }
-.ci-source > .btn-sec, .ci-action-liee > .btn-sec { flex: none; }
+.ci-source-titre b, .ci-action-liee b { display: block; font-size: 13px; overflow-wrap: anywhere; }
+.ci-source-titre .aide, .ci-action-liee .aide { display: block; margin-top: 3px; overflow-wrap: anywhere; }
+.ci-source > .btn-sec, .ci-action-liee > .btn-sec { flex: none; max-width: 45%; overflow-wrap: anywhere; }
 .ci-actions-suivi-titre { margin: 14px 0 4px; font-size: 14px; }
 .badge.ci-source { color: var(--accenttx); border-color: var(--accent); }
 @media (max-width: 620px) {
+  .ci-actions-corps { padding: 0 16px 16px; }
   .ci-actions-reglages { grid-template-columns: 1fr; }
   .ci-source, .ci-action-liee { align-items: flex-start; flex-wrap: wrap; }
   .ci-source-titre, .ci-action-liee > span:first-child { flex-basis: 100%; }
+  .ci-source > .btn-sec, .ci-action-liee > .btn-sec { max-width: 100%; }
 }
 
 /* v1.0.85 : navigation Multi-sites et panneaux de détail. */
@@ -2932,5 +2940,22 @@ button:disabled { opacity: .55; cursor: not-allowed; }
 @media (max-width: 620px) {
   .reunion-action-liee { align-items: flex-start; flex-direction: column; }
   .reunion-action-liee .btn-sec { max-width: 100%; }
+}
+
+/* v1.0.88 : tuiles Masterplan alignées sur Aujourd'hui et conseil IA. */
+#mp-synthese .acc-tete { margin: 0 0 12px; }
+#mp-synthese .mp-synthese-saving-list { margin-top: 0; }
+.conseil-ia-corps { min-width: 0; padding: 0 19px 18px; }
+.conseil-ia-corps .btn-sec { width: 100%; }
+.conseil-ia-sortie {
+  margin-top: 10px;
+  color: var(--fg);
+  line-height: 1.55;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.conseil-ia-sortie .aide { margin: 0; }
+@media (max-width: 620px) {
+  .conseil-ia-corps { padding: 0 16px 16px; }
 }
 

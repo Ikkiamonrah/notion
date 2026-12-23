@@ -1,5 +1,5 @@
-const CACHE = "notion-1.0.87";
-const NOTES = "Filtres mémorisés entre les vues, charge à 7 et 30 jours par site, et actions liées aux décisions avec lien inverse dans les comptes rendus.";
+const CACHE = "notion-1.0.88";
+const NOTES = "Tuiles Outils CI et Masterplan revues, et conseil IA dans Aujourd'hui sur l'amélioration continue, le management et le pilotage industriel.";
 const ASSETS = ["./", "./index.html", "./css/style.css", "./js/app.js", "./js/pilotage.js", "./sw.js", "./manifest.webmanifest", "./icon.svg", "./icon-192.png", "./icon-512.png"];
 const CDN = /(^|\.)(cdn\.jsdelivr\.net|unpkg\.com|tessdata\.projectnaptha\.com)$/;
 

@@ -86,6 +86,14 @@
                       <div class="card-modern-head"><div><h3>Charge de la semaine</h3><p id="acc-charge-total">0 action planifiée</p></div></div>
                       <div id="acc-charge"></div>
                     </section>
+                    <!-- v1.0.88 : conseil IA entre la charge de la semaine et les prochaines échéances. -->
+                    <section class="card-modern conseil-modern" aria-labelledby="conseil-ia-titre">
+                      <div class="card-modern-head"><div><h3 id="conseil-ia-titre">Conseil IA</h3><p>Amélioration continue, management et pilotage industriel</p></div></div>
+                      <div class="conseil-ia-corps">
+                        <button type="button" id="conseil-ia-generer" class="btn-sec">Générer un conseil</button>
+                        <div id="conseil-ia-sortie" class="conseil-ia-sortie" aria-live="polite"><p class="aide">Un conseil actionnable à partir de vos actions, indicateurs et projets CI.</p></div>
+                      </div>
+                    </section>
                     <!-- v1.0.60 : section « Prochaines échéances » : les actions actives
                          à venir dans les trente prochains jours, pour anticiper la charge
                          au-delà des échéances immédiates. -->
@@ -352,18 +360,20 @@
       </div>
       <section class="card-modern ci-actions-panel" aria-labelledby="ci-actions-titre">
         <div class="card-modern-head"><div><h3 id="ci-actions-titre">Actions issues des outils CI</h3><p>Créez une action par ligne de plan, rattachez-la à un site ou à un projet, puis suivez son statut ici.</p></div></div>
-        <div class="ci-actions-reglages">
-          <div>
-            <label for="ci-actions-site">Site par défaut</label>
-            <input type="text" id="ci-actions-site" list="dl-sites" placeholder="Site des nouvelles actions" spellcheck="false" autocomplete="off" />
+        <div class="ci-actions-corps">
+          <div class="ci-actions-reglages">
+            <div>
+              <label for="ci-actions-site">Site par défaut</label>
+              <input type="text" id="ci-actions-site" list="dl-sites" placeholder="Site des nouvelles actions" spellcheck="false" autocomplete="off" />
+            </div>
+            <div>
+              <label for="ci-actions-projet">Projet Masterplan facultatif</label>
+              <select id="ci-actions-projet"><option value="">Aucun projet</option></select>
+            </div>
           </div>
-          <div>
-            <label for="ci-actions-projet">Projet Masterplan facultatif</label>
-            <select id="ci-actions-projet"><option value="">Aucun projet</option></select>
-          </div>
+          <p class="aide">Formats reconnus : action ; pilote ; échéance. Pour Gemba Walk et l'audit 5S : description ; action ; pilote ; échéance. Les dates JJ/MM/AAAA et AAAA-MM-JJ sont converties. Le SWOT ne contient pas de plan d'actions structuré.</p>
+          <div id="ci-actions-liste" class="ci-actions-liste" aria-live="polite"></div>
         </div>
-        <p class="aide">Formats reconnus : action ; pilote ; échéance. Pour Gemba Walk et l'audit 5S : description ; action ; pilote ; échéance. Les dates JJ/MM/AAAA et AAAA-MM-JJ sont converties. Le SWOT ne contient pas de plan d'actions structuré.</p>
-        <div id="ci-actions-liste" class="ci-actions-liste" aria-live="polite"></div>
       </section>
     </section>
 
@@ -396,7 +406,7 @@
     </section>
   </main>
 
-  <footer id="pied">Notion · version 1.0.87<span id="pied-connexion"> · hors ligne</span></footer>
+  <footer id="pied">Notion · version 1.0.88<span id="pied-connexion"> · hors ligne</span></footer>
   <nav>
     <div class="nav-brand"><img src="icon.svg" alt="" width="40" height="40" /><div><b>Notion</b><span>Pilotage opérationnel</span></div></div>
     <!-- v1.0.73 : icône Accueil (maison) pour le menu Aujourd'hui. -->
@@ -1320,7 +1330,7 @@
   <!-- Carte « Mise à jour effectuée » (standard commun) -->
   <div class="upCard" id="upCard" role="status" aria-live="polite">
     <div class="upHead"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="var(--mod)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg><strong>Mise à jour effectuée</strong></div>
-    <div class="upJump"><span class="upOld" id="upFrom">1.0.86</span><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg><span class="upNew" id="upTo">1.0.87</span></div>
+    <div class="upJump"><span class="upOld" id="upFrom">1.0.87</span><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg><span class="upNew" id="upTo">1.0.88</span></div>
     <p class="upNotes">Nouveautés : <span id="upNotes"></span></p>
     <div class="upBtns"><button class="btn sec" id="upLater">Plus tard</button><button class="btn main" id="upBtn">Recharger</button></div>
   </div>

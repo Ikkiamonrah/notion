@@ -401,7 +401,8 @@ le format A4 Latin-1 du compte rendu ; garde sur feuille vide. */
    active et à faire avec l'échéance décalée de la période, ses
    sous-tâches rendues à faire et la récurrence propagée. */
 const APP = "Notion";
-const APPV = "1.0.87";
+/* v1.0.88 : tuiles CI et Masterplan revues, conseil IA dans Aujourd'hui. */
+const APPV = "1.0.88";
 const DATA_KEY = "notion-v1";
 const NAV_KEY = "notion-navigation";
 const THEME_KEY = "notion-theme";
@@ -1202,6 +1203,41 @@ async function iaEnvoyer() {
     rep.textContent = "Échec : " + (e && e.message ? e.message : "connexion impossible") + ".";
   }
   chat.scrollTop = chat.scrollHeight;
+}
+
+/* v1.0.88 : tuile Conseil IA d'Aujourd'hui. La génération reste manuelle
+   pour ne déclencher aucun appel API sans action de l'utilisateur. */
+function conseilIaPrompt() {
+  return "Vous êtes un conseiller en amélioration continue, management et pilotage industriel. " +
+    "À partir du contexte fourni, proposez un conseil court et actionnable en français : " +
+    "une priorité concrète, une action à lancer et un indicateur de suivi. " +
+    "Ne inventez aucun chiffre et signalez les données manquantes.\n\nContexte :\n" + iaContexte();
+}
+
+async function genererConseilIa() {
+  const bouton = $("conseil-ia-generer");
+  const sortie = $("conseil-ia-sortie");
+  if (!bouton || !sortie) return;
+  const c = iaConfig();
+  if (!c.key) {
+    bouton.textContent = "Générer un conseil";
+    sortie.innerHTML = '<p class="aide">Renseignez la clé API dans les Réglages pour obtenir un conseil.</p>';
+    toast("Renseignez la clé API dans les Réglages.");
+    return;
+  }
+  bouton.disabled = true;
+  bouton.textContent = "Génération…";
+  sortie.textContent = "Analyse de vos données…";
+  try {
+    const texte = await iaAppel(conseilIaPrompt());
+    sortie.textContent = texte;
+    bouton.textContent = "Actualiser le conseil";
+  } catch (e) {
+    sortie.textContent = "Échec : " + (e && e.message ? e.message : "connexion impossible") + ".";
+    bouton.textContent = "Générer un conseil";
+  } finally {
+    bouton.disabled = false;
+  }
 }
 
 /* ---------- Navigation entre vues ---------- */
@@ -5038,6 +5074,7 @@ function brancherEvenements() {
   $("kanban-f-ech").addEventListener("change", e => { kanbanFiltreEch = e.target.value; rendreKanban(); });
 
   $("ia-envoyer").onclick = iaEnvoyer;
+  $("conseil-ia-generer").onclick = genererConseilIa;
   $("ia-input").addEventListener("keydown", e => { if (e.key === "Enter") iaEnvoyer(); });
   $("ia-sugg").innerHTML = IA_SUGGESTIONS.map(s => "<button>" + esc(s) + "</button>").join("");
   for (const b of document.querySelectorAll("#ia-sugg button")) b.onclick = () => { $("ia-input").value = b.textContent; iaEnvoyer(); };
