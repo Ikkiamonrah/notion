@@ -17,16 +17,24 @@
     return a && a.statut !== "fait" && a.statut !== "annule" && !a.archivee;
   }
   function cleSite(nom) { return texte(nom).trim() || "Non renseigné"; }
+  function borneJours(iso, jours) {
+    if (typeof dateISOPlusJours === "function") return dateISOPlusJours(iso, jours);
+    const d = new Date(iso + "T12:00:00");
+    d.setDate(d.getDate() + jours);
+    return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0");
+  }
 
   /* Agrégation pure des données par site. Les projets sans site sont regroupés
      dans « Non renseigné » plutôt que d'être perdus dans la vue globale. */
   function agregationSites(actions, reunions, masterplan, jour, sitesConnus) {
     const t = jour || todayISO();
+    const borne7 = borneJours(t, 7), borne30 = borneJours(t, 30);
     const rows = new Map();
     function row(nom) {
       const cle = cleSite(nom);
       if (!rows.has(cle)) rows.set(cle, {
         nom: cle, actions: 0, retards: 0, priorites: 0,
+        echeances7: 0, echeances30: 0,
         reunions: 0, projets: 0, prochaineEcheance: ""
       });
       return rows.get(cle);
@@ -38,6 +46,8 @@
       r.actions += 1;
       if (a.prio) r.priorites += 1;
       if (a.ech && a.ech < t) r.retards += 1;
+      if (a.ech && a.ech >= t && a.ech <= borne7) r.echeances7 += 1;
+      if (a.ech && a.ech >= t && a.ech <= borne30) r.echeances30 += 1;
       if (a.ech && a.ech >= t && (!r.prochaineEcheance || a.ech < r.prochaineEcheance)) r.prochaineEcheance = a.ech;
     }
     for (const r of (reunions || [])) row(r.site).reunions += 1;
@@ -90,7 +100,8 @@
     actions: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="9 11 12 14 22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>',
     retards: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>',
     priorites: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 22c4 0 7-2.8 7-6.5 0-3-2-5.5-4.5-7.5.2 2-1 3.5-2.5 4.5.5-3.5-1.5-6.5-4-8 .5 4-3 6.5-3 11C5 19.2 8 22 12 22Z"/></svg>',
-    projets: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m3 17 6-6 4 4 8-8"/><path d="M15 7h6v6"/></svg>'
+    projets: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m3 17 6-6 4 4 8-8"/><path d="M15 7h6v6"/></svg>',
+    echeances: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 11h18"/></svg>'
   };
 
   function carteKpiSite(label, value, color, icone, tendance, cible) {
@@ -143,11 +154,15 @@
     const total = selection.reduce((n, r) => n + r.actions, 0);
     const retards = selection.reduce((n, r) => n + r.retards, 0);
     const priorites = selection.reduce((n, r) => n + r.priorites, 0);
+    const echeances7 = selection.reduce((n, r) => n + r.echeances7, 0);
+    const echeances30 = selection.reduce((n, r) => n + r.echeances30, 0);
     const projets = selection.reduce((n, r) => n + r.projets, 0);
     $("sites-kpis").innerHTML = [
       carteKpiSite("Actions actives", total, "#8b5cf6", iconesKpiSites.actions, "Portefeuille actif", "actions"),
       carteKpiSite("En retard", retards, "#fb7185", iconesKpiSites.retards, "À résorber", "retards"),
       carteKpiSite("Priorités", priorites, "#fbbf24", iconesKpiSites.priorites, "Focus du jour", "priorites"),
+      carteKpiSite("Échéances 7 j", echeances7, "#60a5fa", iconesKpiSites.echeances, "À anticiper", "echeances7"),
+      carteKpiSite("Échéances 30 j", echeances30, "#a78bfa", iconesKpiSites.echeances, "Charge à venir", "echeances30"),
       carteKpiSite("Projets CI", projets, "#34d399", iconesKpiSites.projets, "Masterplan", "projets")
     ].join("");
     $("sites-liste").innerHTML = selection.length ? selection.map(r => {
@@ -171,6 +186,8 @@
         metrique('data-site-reunions="' + esc(r.nom) + '"', r.reunions + ' compte(s) rendu(s)'),
         metrique('data-site-projets="' + esc(r.nom) + '"', r.projets + ' projet(s)')
       ];
+      autres.push(metrique('data-site-actions="' + esc(r.nom) + '"', r.echeances7 + ' échéance(s) à 7 j', "echeances7"));
+      autres.push(metrique('data-site-actions="' + esc(r.nom) + '"', r.echeances30 + ' échéance(s) à 30 j', "echeances30"));
       if (r.prochaineEcheance) {
         const label = "échéance " + fmtDate(r.prochaineEcheance);
         autres.push(interactif
@@ -337,19 +354,19 @@
     if (statut) statut.value = focus || "ouvertes";
     if (resp) resp.value = "";
     if (texte) texte.value = "";
-    showVue("actions");
+    showVue("actions", { restaurer: false });
   }
 
   function ouvrirReunionsSite(nom) {
     const filtre = $("reu-f-site");
     if (filtre) filtre.value = nom || "";
-    showVue("reunions");
+    showVue("reunions", { restaurer: false });
   }
 
   function ouvrirProjetsSite(nom) {
     const filtre = $("mp-f-site");
     if (filtre) filtre.value = nom || "";
-    showVue("masterplan");
+    showVue("masterplan", { restaurer: false });
   }
 
   function ouvrirEcheanceSite(nom, date) {
@@ -362,12 +379,16 @@
   function naviguerKpiSite(cible) {
     const nom = siteCourant();
     if (cible === "projets") { ouvrirProjetsSite(nom); return; }
+    if (cible === "echeances7" || cible === "echeances30") { ouvrirActionsSite(nom, cible); return; }
     ouvrirActionsSite(nom, cible === "retards" ? "retards" : cible === "priorites" ? "priorites" : "ouvertes");
   }
 
   function brancherPilotage() {
     const select = $("sites-f-site");
-    if (select) select.addEventListener("change", renduSites);
+    if (select) select.addEventListener("change", () => {
+      renduSites();
+      if (typeof memoriserFiltresVue === "function") memoriserFiltresVue("sites");
+    });
     const kpis = $("sites-kpis");
     if (kpis) kpis.addEventListener("click", e => {
       const b = e.target.closest ? e.target.closest("[data-site-kpi]") : null;
@@ -378,7 +399,11 @@
       const selection = e.target.closest ? e.target.closest("[data-site-select]") : null;
       if (selection) {
         const filtre = $("sites-f-site");
-        if (filtre) { filtre.value = selection.getAttribute("data-site-select"); renduSites(); }
+        if (filtre) {
+          filtre.value = selection.getAttribute("data-site-select");
+          renduSites();
+          if (typeof memoriserFiltresVue === "function") memoriserFiltresVue("sites");
+        }
         return;
       }
       const reunions = e.target.closest ? e.target.closest("[data-site-reunions]") : null;

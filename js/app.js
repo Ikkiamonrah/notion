@@ -96,6 +96,10 @@
    « Fait » est archivée : elle rejoint l'Archive (date du jour),
    quitte les vues actives et s'y rouvre par « Rouvrir » ; les actions
    soldées d'avant le chantier sont rattrapées au chargement. */
+/* v1.0.87 : navigation et traçabilité : les filtres des vues Actions,
+   Réunions, Masterplan et Multi-sites sont mémorisés entre les visites,
+   la charge à 7 et 30 jours est suivie par site, et chaque action créée
+   depuis une décision conserve son lien avec le compte rendu d'origine. */
 /* v1.0.86 : correction de la mise en page Multi-sites : les quatre panneaux
    sont répartis dans deux colonnes indépendantes de largeurs égales, sans
    rangée de détail commune ni trou vertical. Les données et interactions
@@ -397,8 +401,9 @@ le format A4 Latin-1 du compte rendu ; garde sur feuille vide. */
    active et à faire avec l'échéance décalée de la période, ses
    sous-tâches rendues à faire et la récurrence propagée. */
 const APP = "Notion";
-const APPV = "1.0.86";
+const APPV = "1.0.87";
 const DATA_KEY = "notion-v1";
+const NAV_KEY = "notion-navigation";
 const THEME_KEY = "notion-theme";
 const GH_KEY = "notion-gh";
 const IA_KEY = "notion-ia";
@@ -1211,8 +1216,57 @@ const VUES = ["accueil", "actions", "gantt", "kanban", "reunions", "kpis", "mast
    l'affichage ; la liste reste explicite pour les futures vues. */
 const VUES_PLEINE_LARGEUR = ["accueil", "actions", "gantt", "kanban", "reunions", "kpis", "masterplan", "sites", "ci", "archives", "revue", "ia"];
 
-function showVue(v) {
+/* v1.0.87 : les filtres sont des préférences de navigation, conservées
+   séparément des données métier dans une clé localStorage dédiée. */
+function lireContexteNavigation() {
+  try {
+    const c = JSON.parse(localStorage.getItem(NAV_KEY) || "{}");
+    return c && typeof c === "object" && !Array.isArray(c) ? c : {};
+  } catch (e) { return {}; }
+}
+function ecrireContexteNavigation(c) {
+  try { localStorage.setItem(NAV_KEY, JSON.stringify(c)); } catch (e) { /* stockage indisponible */ }
+}
+function filtresVue(v) {
+  if (v === "actions") return {
+    statut: val("act-f-statut"), site: val("act-f-site"),
+    resp: val("act-f-resp"), texte: val("act-f-texte")
+  };
+  if (v === "reunions") return { site: val("reu-f-site") };
+  if (v === "masterplan") return { site: val("mp-f-site") };
+  if (v === "sites") return { site: val("sites-f-site") };
+  return null;
+}
+function memoriserFiltresVue(v) {
+  const f = filtresVue(v);
+  if (!f) return;
+  const c = lireContexteNavigation();
+  c[v] = f;
+  ecrireContexteNavigation(c);
+}
+function restaurerFiltresVue(v) {
+  const c = lireContexteNavigation();
+  const f = c && c[v];
+  if (!f || typeof f !== "object") return;
+  if (v === "actions") {
+    const statuts = ["tous", "ouvertes", "a-faire", "encours", "attente", "retards", "priorites", "echeances7", "echeances30"];
+    const statut = $("act-f-statut");
+    const site = $("act-f-site"), resp = $("act-f-resp"), texte = $("act-f-texte");
+    if (statut) statut.value = statuts.indexOf(f.statut) !== -1 ? f.statut : "ouvertes";
+    if (site && typeof f.site === "string") site.value = f.site;
+    if (resp && typeof f.resp === "string") resp.value = f.resp;
+    if (texte && typeof f.texte === "string") texte.value = f.texte;
+    return;
+  }
+  const id = v === "reunions" ? "reu-f-site" : v === "masterplan" ? "mp-f-site" : v === "sites" ? "sites-f-site" : "";
+  const select = id ? $(id) : null;
+  if (select && typeof f.site === "string") select.value = f.site;
+}
+
+function showVue(v, options) {
   if (VUES.indexOf(v) === -1) v = "accueil";
+  const precedent = vueActive;
+  if (precedent && precedent !== v) memoriserFiltresVue(precedent);
   vueActive = v;
   const m = document.querySelector("main");
   if (m) m.classList.toggle("vue-large", VUES_PLEINE_LARGEUR.indexOf(v) !== -1);
@@ -1223,9 +1277,14 @@ function showVue(v) {
     if (actif) b.setAttribute("aria-current", "page");
     else b.removeAttribute("aria-current");
   }
+  /* Un raccourci qui vient de régler explicitement les filtres ne doit pas
+     les remplacer par l'ancienne sélection de la vue de destination. */
+  const restaurer = !options || options.restaurer !== false;
+  if (restaurer && precedent !== v) restaurerFiltresVue(v);
   /* v1.0.82 : la vue active est rendue à sa sélection, sans rendre les
      vues masquées à chaque modification des données. */
   rendreVue(v);
+  memoriserFiltresVue(v);
   ameliorerAccessibilite();
 }
 
@@ -1385,7 +1444,7 @@ function carteAction(a, compacte, archive) {
   h += '<div><span class="badge ' + esc(a.statut || "a-faire") + '">' + esc(STATUTS[a.statut] || a.statut || "À faire") + "</span>";
   if (a.ech) h += ' <span class="ech' + (retard ? " retard" : "") + '"> · ' + (retard ? "En retard : " : "Échéance : ") + esc(fmtDate(a.ech)) + "</span>";
   /* v1.0.19 : badge de récurrence après l'échéance, actif et Archive. */
-  h += " " + badgeRecurrence(a) + (a.sourceCi ? " " + badgeSourceCi(a) : "");
+  h += " " + badgeRecurrence(a) + (a.sourceCi ? " " + badgeSourceCi(a) : "") + (a.sourceReunion ? " " + badgeSourceReunion(a) : "");
   /* v1.0.42 : la date d'archivage rejoint la ligne du statut (v1.0.9 :
      portée par la fiche, elle vivait sur une ligne propre) pour que la
      fiche archivée garde ligne pour ligne la hauteur de la fiche
@@ -1557,9 +1616,10 @@ function dateISOPlusJours(iso, jours) {
 /* ---------- Rendu : vue Actions ---------- */
 
 function remplirFiltres() {
-  const sites = [], resps = [];
+  /* Les sites des comptes rendus et du Masterplan restent sélectionnables,
+     même lorsqu'ils ne portent pas encore d'action. */
+  const sites = listeSites(), resps = [];
   for (const a of state.actions) {
-    if (a.site && sites.indexOf(a.site) === -1) sites.push(a.site);
     if (a.resp && resps.indexOf(a.resp) === -1) resps.push(a.resp);
   }
   sites.sort(); resps.sort();
@@ -1579,9 +1639,14 @@ function renduActions() {
   const texte = $("act-f-texte").value.trim().toLowerCase();
   const t = todayISO();
   const raccourci = statut === "retards" || statut === "priorites";
+  const borne7 = dateISOPlusJours(t, 7), borne30 = dateISOPlusJours(t, 30);
   let liste = state.actions.filter(a => {
     if (a.archivee) return false;
-    if (raccourci) {
+    if (statut === "echeances7" || statut === "echeances30") {
+      if (a.statut === "fait" || a.statut === "annule") return false;
+      const borne = statut === "echeances7" ? borne7 : borne30;
+      if (!a.ech || a.ech < t || a.ech > borne) return false;
+    } else if (raccourci) {
       if (a.statut === "fait" || a.statut === "annule") return false;
       if (statut === "retards" && (!a.ech || a.ech >= t)) return false;
       if (statut === "priorites" && !a.prio) return false;
@@ -2016,8 +2081,10 @@ function renduReunions() {
     let h = '<div class="carte reu-carte cliquable" data-id="' + esc(r.id) + '">';
     h += '<div class="reu-entete"><b class="titre">' + esc(r.titre || "Compte rendu") + '</b><span class="ech">' + esc(fmtDate(r.date)) + "</span></div>";
     const participants = (r.participants || "").trim();
-    const meta = [r.site || "Site non renseigné", participants].filter(Boolean).join(" · ");
-    if (meta) h += '<div class="meta">' + esc(meta) + "</div>";
+    const meta = [r.site || "Site non renseigné", participants].filter(Boolean);
+    const liees = actionsLieesReunion(r.id).length;
+    if (liees) meta.push(liees + " action(s) liée(s)");
+    if (meta.length) h += '<div class="meta">' + esc(meta.join(" · ")) + "</div>";
     h += "</div>";
     return h;
   }).join("") : '<div class="vue-vide"><b>Aucun compte rendu</b>' + (site ? "Aucun compte rendu ne correspond à ce site." : "Consignez chaque réunion : points abordés et décisions prises.") + '</div>';
@@ -2315,10 +2382,81 @@ function renduComplet() {
 /* ---------- Fenêtres Action ---------- */
 
 let actionId = null;
+let actionSourceReunion = null;
+
+/* v1.0.87 : une décision est identifiée par son rang dans le compte rendu.
+   L'instantané conserve le libellé et la date même si le compte rendu est
+   ensuite modifié ou supprimé. */
+function decisionsReunion(texte) {
+  return String(texte || "").split(/\r?\n/).map(l => l.trim()).filter(Boolean);
+}
+function sourceReunionDepuis(r, index) {
+  const lignes = decisionsReunion(r && r.decisions);
+  if (!r || !r.id || !lignes.length) return null;
+  const brut = Number(index);
+  const i = Math.max(0, Math.min(Number.isFinite(brut) ? Math.trunc(brut) : 0, lignes.length - 1));
+  return { id: r.id, decisionIndex: i, decision: lignes[i], date: r.date || "", titre: r.titre || "" };
+}
+function notesDepuisReunion(r, index) {
+  const lignes = decisionsReunion(r.decisions);
+  const autres = lignes.filter((l, i) => i !== index);
+  return "Issue du compte rendu du " + fmtDate(r.date) + (r.titre ? " (« " + r.titre + " »)" : "") + (autres.length ? "\n" + autres.join("\n") : "");
+}
+function normaliserSourceReunion(source) {
+  if (!source || typeof source !== "object" || !source.id) return null;
+  const index = Number(source.decisionIndex);
+  return {
+    id: String(source.id),
+    decisionIndex: Number.isFinite(index) && index >= 0 ? Math.trunc(index) : 0,
+    decision: String(source.decision || ""), date: String(source.date || ""), titre: String(source.titre || "")
+  };
+}
+function actionsLieesReunion(id) {
+  return (state.actions || []).filter(a => a && a.sourceReunion && a.sourceReunion.id === id);
+}
+function renduActionsLieesReunion(id) {
+  const cont = $("f-r-actions-liees");
+  if (!cont) return;
+  const actions = id ? actionsLieesReunion(id) : [];
+  cont.innerHTML = actions.length ? actions.map(a => {
+    const source = a.sourceReunion;
+    const decision = source.decision || "Décision " + (source.decisionIndex + 1);
+    return '<div class="reunion-action-liee"><button type="button" class="btn-sec" data-action-liee="' + esc(a.id) + '">' + esc(a.titre || "Action sans titre") + '</button><span class="aide">Décision ' + (source.decisionIndex + 1) + ' · ' + esc(decision) + '</span></div>';
+  }).join("") : '<p class="aide">Aucune action liée. Utilisez « Créer une action » depuis une décision.</p>';
+}
+function rendreSourceActionReunion() {
+  const bloc = $("f-a-source-reunion-bloc"), select = $("f-a-source-decision");
+  const titre = $("f-a-source-reunion-titre"), bouton = $("f-a-ouvrir-reunion");
+  if (!bloc || !select) return;
+  if (!actionSourceReunion) {
+    bloc.classList.add("cachee");
+    select.innerHTML = "";
+    if (titre) titre.textContent = "";
+    return;
+  }
+  bloc.classList.remove("cachee");
+  const r = state.reunions.find(x => x.id === actionSourceReunion.id);
+  const lignes = r ? decisionsReunion(r.decisions) : (actionSourceReunion.decision ? [actionSourceReunion.decision] : []);
+  if (!lignes.length) lignes.push(actionSourceReunion.decision || "Décision d'origine");
+  let index = actionSourceReunion.decisionIndex;
+  if (index < 0 || index >= lignes.length) index = 0;
+  select.innerHTML = lignes.map((l, i) => '<option value="' + i + '">' + esc((i + 1) + ". " + l) + '</option>').join("");
+  select.value = String(index);
+  if (titre) titre.textContent = r ? (r.titre || "Compte rendu du " + fmtDate(r.date)) : (actionSourceReunion.titre || "Compte rendu d'origine");
+  if (bouton) bouton.disabled = !r;
+}
+function badgeSourceReunion(a) {
+  if (!a || !a.sourceReunion) return "";
+  const source = a.sourceReunion;
+  const r = state.reunions.find(x => x.id === source.id);
+  const origine = r ? (r.titre || fmtDate(r.date)) : source.titre;
+  return '<span class="badge reunion-source" title="' + esc("Issue du compte rendu : " + origine) + '">CR · décision ' + (source.decisionIndex + 1) + '</span>';
+}
 
 function ouvrirAction(id) {
   actionId = id || null;
   const a = id ? state.actions.find(x => x.id === id) : null;
+  actionSourceReunion = a ? normaliserSourceReunion(a.sourceReunion) : null;
   $("f-a-titre-fen").textContent = a ? "Modifier l'action" : "Nouvelle action";
   $("f-a-titre").value = a ? a.titre || "" : "";
   $("f-a-site").value = a ? a.site || "" : "";
@@ -2335,11 +2473,13 @@ function ouvrirAction(id) {
   /* v1.0.15 : sous-tâches de l'action dans la fenêtre, une par ligne. */
   $("f-a-soustaches").value = a ? ecrireSousTaches(a.sousTaches) : "";
   $("f-a-supprimer").classList.toggle("cachee", !a);
+  rendreSourceActionReunion();
   $("modal-action").classList.add("open");
 }
 function fermerAction() {
   $("modal-action").classList.remove("open");
   actionId = null;
+  actionSourceReunion = null;
 }
 
 /* ---------- Centre de notifications ---------- */
@@ -2442,12 +2582,23 @@ function enregistrerAction() {
   /* v1.0.15 : sous-tâches lues « une par ligne », standard de Gestion des
      tâches ; une liste vidée dans la fenêtre retire les sous-tâches. */
   a.sousTaches = lireSousTaches(val("f-a-soustaches"));
+  /* v1.0.87 : le rang choisi dans la fenêtre fixe la décision d'origine.
+     L'instantané reste lisible même si le compte rendu disparaît. */
+  if (actionSourceReunion) {
+    const r = state.reunions.find(x => x.id === actionSourceReunion.id);
+    const source = r ? sourceReunionDepuis(r, Number(val("f-a-source-decision"))) : null;
+    actionSourceReunion = source || normaliserSourceReunion(actionSourceReunion);
+    a.sourceReunion = actionSourceReunion;
+  } else if (a.sourceReunion) {
+    a.sourceReunion = normaliserSourceReunion(a.sourceReunion);
+  }
   /* v1.0.19 : solder une action récurrente crée l'occurrence suivante
      avant la sauvegarde et le rendu. */
   const occurrence = a.statut === "fait" && !etaitFait && a.recurrence ? creerOccurrenceSuivante(a) : null;
   fermerAction();
   sauvegarder();
   renduComplet();
+  if (reunionId) renduActionsLieesReunion(reunionId);
   if (!occurrence) toast("Action enregistrée.");
 }
 async function supprimerAction(id) {
@@ -2457,6 +2608,7 @@ async function supprimerAction(id) {
   state.actions = state.actions.filter(x => x.id !== id);
   sauvegarder();
   renduComplet();
+  if (reunionId) renduActionsLieesReunion(reunionId);
   toast("Action supprimée.");
 }
 /* v1.0.19 : occurrence suivante d'une action récurrente soldée, au
@@ -2599,6 +2751,7 @@ function ouvrirReunion(id) {
   $("f-r-notes").value = r ? r.notes || "" : "";
   $("f-r-decisions").value = r ? r.decisions || "" : "";
   $("f-r-supprimer").classList.toggle("cachee", !r);
+  rendreActionsLieesReunion(id || "");
   $("modal-reunion").classList.add("open");
   /* v1.0.27 : les champs prennent la hauteur de leur texte (la fenêtre
      étant ouverte, la mesure est possible). */
@@ -2609,19 +2762,32 @@ function fermerReunion() {
   $("modal-reunion").classList.remove("open");
   reunionId = null;
 }
-function enregistrerReunion() {
-  const titre = val("f-r-titre").trim();
-  if (!titre) { toast("Renseignez le titre du compte rendu."); return; }
-  let r;
-  if (reunionId) r = state.reunions.find(x => x.id === reunionId);
-  else { r = { id: uid() }; state.reunions.push(r); }
-  r.date = val("f-r-date") || todayISO();
+/* Met à jour le compte rendu sans le refermer. Cette fonction est aussi
+   utilisée avant de créer une action depuis les champs en cours : le lien
+   vers une décision existe donc même pour un compte rendu nouvellement
+   saisi, sans perdre la saisie en cours. */
+function majReunionCourante(autoriserDefaut) {
+  let r = reunionId ? state.reunions.find(x => x.id === reunionId) : null;
+  const date = val("f-r-date") || todayISO();
+  const titre = val("f-r-titre").trim() || (r && r.titre) || (autoriserDefaut ? "Compte rendu du " + fmtDate(date) : "");
+  if (!titre) return null;
+  if (!r) {
+    r = { id: uid() };
+    state.reunions.push(r);
+    reunionId = r.id;
+  }
+  r.date = date;
   r.titre = titre;
   r.site = val("f-r-site").trim();
   /* v1.0.24 : participants de la réunion, texte libre. */
   r.participants = val("f-r-participants").trim();
   r.notes = val("f-r-notes");
   r.decisions = val("f-r-decisions");
+  return r;
+}
+function enregistrerReunion() {
+  const r = majReunionCourante(false);
+  if (!r) { toast("Renseignez le titre du compte rendu."); return; }
   fermerReunion();
   sauvegarder();
   renduComplet();
@@ -2970,13 +3136,15 @@ function exporterCiPdf(cle) {
 function actionDepuisReunion(id) {
   const r = state.reunions.find(x => x.id === id);
   if (!r) return;
-  const lignes = (r.decisions || "").split("\n").map(l => l.trim()).filter(Boolean);
+  const lignes = decisionsReunion(r.decisions);
   if (!lignes.length) { toast("Le compte rendu ne porte aucune décision : consignez la décision puis créez l'action."); return; }
   ouvrirAction(null);
+  actionSourceReunion = sourceReunionDesde(r, 0);
+  rendreSourceActionReunion();
   $("f-a-titre").value = lignes[0].slice(0, 120);
   $("f-a-site").value = r.site || "";
-  $("f-a-notes").value = "Issue du compte rendu du " + fmtDate(r.date) + (r.titre ? " (« " + r.titre + " »)" : "") + (lignes.length > 1 ? "\n" + lignes.slice(1).join("\n") : "");
-  toast("Action préremplie depuis la décision : complétez puis enregistrez.");
+  $("f-a-notes").value = notesDepuisReunion(r, 0);
+  toast("Action préremplie et liée à la décision : complétez puis enregistrez.");
 }
 /* v1.0.47 : création d'action depuis la fenêtre du compte rendu OUVERTE
    (saisie ou modification) : contrairement à actionDepuisReunion, qui
@@ -2986,15 +3154,21 @@ function actionDepuisReunion(id) {
    fenêtre de réunion par le bloc css v1.0.47, la saisie du compte
    rendu reste dessous, intacte. */
 function actionDepuisFenetreReunion() {
-  const lignes = val("f-r-decisions").split("\n").map(l => l.trim()).filter(Boolean);
+  const lignes = decisionsReunion(val("f-r-decisions"));
   if (!lignes.length) { toast("Le compte rendu ne porte aucune décision : consignez la décision puis créez l'action."); return; }
+  /* Enregistrer les champs en cours permet de lier aussi un compte rendu
+     nouveau ou encore non enregistré, sans refermer sa fenêtre. */
+  const r = majReunionCourante(true);
+  if (!r) { toast("Renseignez le titre du compte rendu avant de créer l'action."); return; }
+  sauvegarder();
+  rendreActionsLieesReunion(r.id);
   ouvrirAction(null);
+  actionSourceReunion = sourceReunionDepuis(r, 0);
+  rendreSourceActionReunion();
   $("f-a-titre").value = lignes[0].slice(0, 120);
-  $("f-a-site").value = val("f-r-site").trim();
-  const date = val("f-r-date") || todayISO();
-  const titre = val("f-r-titre").trim();
-  $("f-a-notes").value = "Issue du compte rendu du " + fmtDate(date) + (titre ? " (\u00ab " + titre + " \u00bb)" : "") + (lignes.length > 1 ? "\n" + lignes.slice(1).join("\n") : "");
-  toast("Action préremplie depuis la décision : complétez puis enregistrez.");
+  $("f-a-site").value = r.site || "";
+  $("f-a-notes").value = notesDepuisReunion(r, 0);
+  toast("Action préremplie et liée à la décision : complétez puis enregistrez.");
 }
 
 /* ---------- Fenêtres Indicateur ---------- */
@@ -4375,7 +4549,7 @@ function brancherEvenements() {
     if ($("modal-notifications").classList.contains("open")) { fermerNotifications(); return; }
     for (const id of ["modal-action", "modal-reunion", "modal-kpi", "modal-mp", "modal-ci-5p", "modal-ci-swot", "modal-ci-gw", "modal-ci-6m", "modal-ci-bs", "modal-ci-qq", "modal-ci-a5s", "modal-ci-qr", "modal-ci-pareto", "modal-ci-a3"]) {
       const m = $(id);
-      if (m.classList.contains("open")) { if (id === "modal-action") actionId = null; if (id === "modal-reunion") reunionId = null; if (id === "modal-kpi") { kpiId = null; kpiMesureOrig = null; } if (id === "modal-mp") mpId = null; m.classList.remove("open"); return; }
+      if (m.classList.contains("open")) { if (id === "modal-action") { actionId = null; actionSourceReunion = null; } if (id === "modal-reunion") reunionId = null; if (id === "modal-kpi") { kpiId = null; kpiMesureOrig = null; } if (id === "modal-mp") mpId = null; m.classList.remove("open"); return; }
     }
     if ($("modal-reglages").classList.contains("open")) fermerReglages();
   });
@@ -4432,6 +4606,7 @@ function brancherEvenements() {
   $("btn-raz").onclick = async () => {
     if (!(await confirmer("Effacer toutes les données", "Toutes les données et réglages de cet appareil seront définitivement effacés. Continuer ?"))) return;
     localStorage.removeItem(DATA_KEY);
+    localStorage.removeItem(NAV_KEY);
     localStorage.removeItem(GH_KEY);
     localStorage.removeItem(SYNC_BACKUP_KEY);
     etatDepuis(null);
@@ -4466,7 +4641,7 @@ function brancherEvenements() {
     e.preventDefault();
     $("act-f-texte").value = e.target.value;
     renduActions();
-    showVue("actions");
+    showVue("actions", { restaurer: false });
   });
 
   $("acc-ajout").onclick = () => ouvrirAction(null);
@@ -4596,6 +4771,29 @@ function brancherEvenements() {
   $("f-a-enregistrer").onclick = enregistrerAction;
   $("f-a-annuler").onclick = fermerAction;
   $("f-a-supprimer").onclick = () => { const id = actionId; fermerAction(); supprimerAction(id); };
+  /* v1.0.87 : choix de la décision d'origine et lien inverse dans le
+     compte rendu. */
+  $("f-a-source-decision").addEventListener("change", e => {
+    if (!actionSourceReunion) return;
+    const r = state.reunions.find(x => x.id === actionSourceReunion.id);
+    if (!r) return;
+    const source = sourceReunionDepuis(r, Number(e.target.value));
+    if (!source) return;
+    actionSourceReunion = source;
+    $("f-a-titre").value = (source.decision || "").slice(0, 120);
+    $("f-a-notes").value = notesDepuisReunion(r, source.decisionIndex);
+  });
+  $("f-a-ouvrir-reunion").onclick = () => {
+    const id = actionSourceReunion && actionSourceReunion.id;
+    if (!id) return;
+    if (!state.reunions.some(r => r.id === id)) { toast("Le compte rendu d'origine n'est plus disponible."); return; }
+    fermerAction();
+    ouvrirReunion(id);
+  };
+  $("f-r-actions-liees").addEventListener("click", e => {
+    const b = e.target.closest ? e.target.closest("[data-action-liee]") : null;
+    if (b) ouvrirAction(b.getAttribute("data-action-liee"));
+  });
   $("f-r-enregistrer").onclick = enregistrerReunion;
   $("f-r-annuler").onclick = fermerReunion;
   $("f-r-supprimer").onclick = () => { const id = reunionId; fermerReunion(); supprimerReunion(id); };
@@ -4818,10 +5016,22 @@ function brancherEvenements() {
     else if (b.dataset.op === "ouvrir-action-ci") ouvrirAction(b.dataset.id);
   });
 
-  for (const id of ["act-f-statut", "act-f-site", "act-f-resp"]) $(id).addEventListener("change", renduActions);
-  $("act-f-texte").addEventListener("input", renduActions);
-  $("reu-f-site").addEventListener("change", renduReunions);
-  $("mp-f-site").addEventListener("change", () => rendreVue("masterplan"));
+  for (const id of ["act-f-statut", "act-f-site", "act-f-resp"]) $(id).addEventListener("change", () => {
+    renduActions();
+    memoriserFiltresVue("actions");
+  });
+  $("act-f-texte").addEventListener("input", () => {
+    renduActions();
+    memoriserFiltresVue("actions");
+  });
+  $("reu-f-site").addEventListener("change", () => {
+    renduReunions();
+    memoriserFiltresVue("reunions");
+  });
+  $("mp-f-site").addEventListener("change", () => {
+    rendreVue("masterplan");
+    memoriserFiltresVue("masterplan");
+  });
 
   /* v1.0.10 : filtres rapides du Kanban, à la manière de Gestion des tâches. */
   $("kanban-f-prio").addEventListener("change", e => { kanbanFiltrePrio = e.target.value; rendreKanban(); });

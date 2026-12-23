@@ -112,6 +112,8 @@
           <option value="attente">En attente</option>
           <option value="retards">En retard</option>
           <option value="priorites">Priorités du jour</option>
+          <option value="echeances7">Échéances sous 7 jours</option>
+          <option value="echeances30">Échéances sous 30 jours</option>
         </select>
         <select id="act-f-site"><option value="">Tous les sites</option></select>
         <select id="act-f-resp"><option value="">Tous les responsables</option></select>
@@ -394,7 +396,7 @@
     </section>
   </main>
 
-  <footer id="pied">Notion · version 1.0.86<span id="pied-connexion"> · hors ligne</span></footer>
+  <footer id="pied">Notion · version 1.0.87<span id="pied-connexion"> · hors ligne</span></footer>
   <nav>
     <div class="nav-brand"><img src="icon.svg" alt="" width="40" height="40" /><div><b>Notion</b><span>Pilotage opérationnel</span></div></div>
     <!-- v1.0.73 : icône Accueil (maison) pour le menu Aujourd'hui. -->
@@ -572,6 +574,15 @@
           <label for="f-a-notes">Notes (facultatif)</label>
           <textarea id="f-a-notes" placeholder="Contexte, avancement…"></textarea>
         </div>
+        <!-- v1.0.87 : traçabilité d'une action créée depuis un compte rendu. -->
+        <div class="plein cachee" id="f-a-source-reunion-bloc">
+          <label for="f-a-source-decision">Décision d'origine</label>
+          <select id="f-a-source-decision"></select>
+          <p class="aide" id="f-a-source-reunion-titre"></p>
+          <div class="ligne-boutons">
+            <button type="button" id="f-a-ouvrir-reunion" class="btn-sec">Ouvrir le compte rendu</button>
+          </div>
+        </div>
         <div class="plein">
           <label for="f-a-soustaches">Sous-tâches</label>
           <textarea id="f-a-soustaches" rows="3" placeholder="Sous-tâches (une par ligne ; [x] devant une étape faite)"></textarea>
@@ -627,6 +638,11 @@
         <div class="plein">
           <label for="f-r-decisions">Décisions</label>
           <textarea id="f-r-decisions" rows="4" placeholder="Décisions prises, une par ligne…"></textarea>
+        </div>
+        <!-- v1.0.87 : lien inverse entre les décisions et les actions créées. -->
+        <div class="plein">
+          <label>Actions liées aux décisions</label>
+          <div id="f-r-actions-liees" class="reunion-actions-liees" aria-live="polite"></div>
         </div>
       </div>
       <!-- v1.0.24 : retranscription automatique des notes brutes par l'IA
@@ -1304,7 +1320,7 @@
   <!-- Carte « Mise à jour effectuée » (standard commun) -->
   <div class="upCard" id="upCard" role="status" aria-live="polite">
     <div class="upHead"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="var(--mod)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg><strong>Mise à jour effectuée</strong></div>
-    <div class="upJump"><span class="upOld" id="upFrom">1.0.85</span><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg><span class="upNew" id="upTo">1.0.86</span></div>
+    <div class="upJump"><span class="upOld" id="upFrom">1.0.86</span><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg><span class="upNew" id="upTo">1.0.87</span></div>
     <p class="upNotes">Nouveautés : <span id="upNotes"></span></p>
     <div class="upBtns"><button class="btn sec" id="upLater">Plus tard</button><button class="btn main" id="upBtn">Recharger</button></div>
   </div>

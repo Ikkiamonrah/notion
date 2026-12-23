@@ -2911,3 +2911,26 @@ button:disabled { opacity: .55; cursor: not-allowed; }
   .filtres-masterplan { grid-template-columns: 1fr; }
 }
 
+/* v1.0.87 : charge à venir, traçabilité des décisions et liens inverses. */
+#sites-kpis { flex-wrap: wrap; }
+#sites-kpis .kpi-modern { flex: 1 1 150px; }
+.badge.reunion-source { color: var(--accenttx); border-color: var(--accent); }
+#f-a-source-reunion-bloc select { width: 100%; }
+#f-a-source-reunion-bloc .ligne-boutons { margin-top: 8px; }
+.reunion-actions-liees { display: grid; gap: 8px; }
+.reunion-action-liee {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 9px 10px;
+  border: var(--bl);
+  border-radius: 10px;
+  background: var(--card);
+}
+.reunion-action-liee .btn-sec { flex: none; max-width: 45%; overflow-wrap: anywhere; }
+.reunion-action-liee .aide { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+@media (max-width: 620px) {
+  .reunion-action-liee { align-items: flex-start; flex-direction: column; }
+  .reunion-action-liee .btn-sec { max-width: 100%; }
+}
+

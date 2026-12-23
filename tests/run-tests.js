@@ -23,18 +23,18 @@ function base64(texte) { return Buffer.from(texte, "utf8").toString("base64"); }
 function depuisBase64(texte) { return Buffer.from(texte, "base64").toString("utf8"); }
 
 /* Contrôles statiques */
-test("versions 1.0.86 alignées", () => {
-  assert(app.includes('const APPV = "1.0.86";'));
-  assert(sw.includes('const CACHE = "notion-1.0.86";'));
-  assert(html.includes("Notion · version 1.0.86"));
-  assert(html.includes('id="upFrom">1.0.85<'));
-  assert(html.includes('id="upTo">1.0.86<'));
+test("versions 1.0.87 alignées", () => {
+  assert(app.includes('const APPV = "1.0.87";'));
+  assert(sw.includes('const CACHE = "notion-1.0.87";'));
+  assert(html.includes("Notion · version 1.0.87"));
+  assert(html.includes('id="upFrom">1.0.86<'));
+  assert(html.includes('id="upTo">1.0.87<'));
   assert(html.includes('<script src="js/pilotage.js"></script>'));
   assert(sw.includes('"./js/pilotage.js"'));
 });
 test("README limité aux deux dernières versions", () => {
   const versions = Array.from(readme.matchAll(/^- (\d+\.\d+\.\d+) :/gm)).map(m => m[1]);
-  assert.deepStrictEqual(versions, ["1.0.86", "1.0.85"]);
+  assert.deepStrictEqual(versions, ["1.0.87", "1.0.86"]);
 });
 test("identifiants HTML uniques et boutons de sécurité présents", () => {
   const ids = Array.from(html.matchAll(/\bid="([^"]+)"/g)).map(m => m[1]);
@@ -42,6 +42,15 @@ test("identifiants HTML uniques et boutons de sécurité présents", () => {
   for (const id of ["btn-sync-backup", "btn-sync-restore", "sync-backup-info", "gh-statut"]) {
     assert(ids.includes(id), "Identifiant absent : " + id);
   }
+});
+test("références JS : identifiants présents dans le HTML", () => {
+  const ids = new Set(Array.from(html.matchAll(/\bid="([^"]+)"/g)).map(m => m[1]));
+  const sources = app + "\n" + pilotage;
+  const refs = new Set();
+  for (const m of sources.matchAll(/\$\("([A-Za-z0-9_-]+)"\)/g)) refs.add(m[1]);
+  for (const m of sources.matchAll(/getElementById\("([A-Za-z0-9_-]+)"\)/g)) refs.add(m[1]);
+  const manquants = Array.from(refs).filter(id => !ids.has(id));
+  assert.deepStrictEqual(manquants, [], "Identifiants JS absents du HTML : " + manquants.join(", "));
 });
 test("clés localStorage existantes conservées", () => {
   for (const cle of ['const DATA_KEY = "notion-v1";', 'const THEME_KEY = "notion-theme";', 'const GH_KEY = "notion-gh";', 'const IA_KEY = "notion-ia";', 'const SYNC_BACKUP_KEY = "notion-sync-backup";']) {
@@ -142,7 +151,7 @@ function contexteSync() {
   }
   const context = {
     console, localStorage, TextEncoder, TextDecoder, btoa, atob,
-    APP: "Notion", APPV: "1.0.86", GH_KEY: "notion-gh", SYNC_BACKUP_KEY: "notion-sync-backup",
+    APP: "Notion", APPV: "1.0.87", GH_KEY: "notion-gh", SYNC_BACKUP_KEY: "notion-sync-backup",
     state: { actions: [{ titre: "local" }] },
     $: element,
     fetch: async () => { throw new Error("fetch non configuré"); },
@@ -624,7 +633,7 @@ function contexteImportExport() {
     "\n;globalThis.__test = { exporterSauvegarde, importerSauvegarde, setConfirm(fn) { confirmer = fn; } };";
   const calls = { blobs: [], clicks: 0, normalisees: 0, sauvegardes: 0, rendus: 0, toasts: [] };
   const context = {
-    APP: "Notion", APPV: "1.0.86", state: { actions: [{ titre: "local" }] },
+    APP: "Notion", APPV: "1.0.87", state: { actions: [{ titre: "local" }] },
     Blob: class { constructor(parts, options) { this.parts = parts; this.options = options; calls.blobs.push(this); } },
     URL: { createObjectURL: () => "blob:test", revokeObjectURL: () => {} },
     document: { createElement: () => ({ click() { calls.clicks += 1; } }) },
@@ -644,7 +653,7 @@ test("import/export JSON : enveloppe, restauration et confirmation", async () =>
   assert.strictEqual(calls.clicks, 1);
   const exporte = JSON.parse(calls.blobs[0].parts[0]);
   assert.strictEqual(exporte.app, "Notion");
-  assert.strictEqual(exporte.version, "1.0.86");
+  assert.strictEqual(exporte.version, "1.0.87");
   assert.strictEqual(exporte.donnees.actions[0].titre, "local");
   context.__test.setConfirm(async () => true);
   await context.__test.importerSauvegarde(JSON.stringify({ donnees: { actions: [{ titre: "import" }] } }));
@@ -710,6 +719,167 @@ test("CI : parsing des lignes et conversion sans doublon", async () => {
   context.__test.rendreCiActions();
   assert(elements["ci-actions-liste"].innerHTML.includes("Suivi des actions CI"));
   assert(elements["ci-actions-liste"].innerHTML.includes('data-action-ci="ci-1"'));
+});
+
+/* Contrôles spécifiques à la version 1.0.87 */
+test("navigation : filtres mémorisés puis restaurés", () => {
+  const source = entre(app, "function lireContexteNavigation()", "\nfunction showVue") +
+    "\n;globalThis.__nav = { memoriserFiltresVue, restaurerFiltresVue };";
+  const store = new Map();
+  const elements = {};
+  for (const id of ["act-f-statut", "act-f-site", "act-f-resp", "act-f-texte", "reu-f-site", "sites-f-site"]) elements[id] = { value: "" };
+  const context = {
+    NAV_KEY: "notion-navigation",
+    localStorage: {
+      getItem: k => store.has(k) ? store.get(k) : null,
+      setItem: (k, v) => store.set(k, String(v))
+    },
+    $: id => elements[id] || null,
+    val: id => elements[id] ? String(elements[id].value || "") : ""
+  };
+  vm.createContext(context);
+  vm.runInContext(source, context);
+  elements["act-f-statut"].value = "echeances7";
+  elements["act-f-site"].value = "Site A";
+  elements["act-f-resp"].value = "Responsable A";
+  elements["act-f-texte"].value = "recherche";
+  context.__nav.memoriserFiltresVue("actions");
+  elements["act-f-statut"].value = "tous";
+  elements["act-f-site"].value = "";
+  elements["act-f-resp"].value = "";
+  elements["act-f-texte"].value = "";
+  context.__nav.restaurerFiltresVue("actions");
+  assert.strictEqual(elements["act-f-statut"].value, "echeances7");
+  assert.strictEqual(elements["act-f-site"].value, "Site A");
+  assert.strictEqual(elements["act-f-resp"].value, "Responsable A");
+  assert.strictEqual(elements["act-f-texte"].value, "recherche");
+  elements["reu-f-site"].value = "Site B";
+  context.__nav.memoriserFiltresVue("reunions");
+  elements["reu-f-site"].value = "";
+  context.__nav.restaurerFiltresVue("reunions");
+  assert.strictEqual(elements["reu-f-site"].value, "Site B");
+  assert(pilotage.includes('showVue("actions", { restaurer: false })'));
+});
+
+test("actions : filtres d'échéances à 7 et 30 jours", () => {
+  const source = entre(app, "function renduActions() {", "\n/* ---------- Rendu : vue Archive") +
+    "\n;globalThis.__test = { renduActions };";
+  const elements = {};
+  for (const id of ["act-f-statut", "act-f-site", "act-f-resp", "act-f-texte", "act-liste"]) elements[id] = { value: "", innerHTML: "" };
+  const datePlus = (iso, jours) => {
+    const d = new Date(iso + "T12:00:00Z");
+    d.setUTCDate(d.getUTCDate() + jours);
+    return d.toISOString().slice(0, 10);
+  };
+  const context = {
+    state: { actions: [
+      { titre: "today", ech: "2026-12-22", statut: "a-faire", archivee: false },
+      { titre: "day7", ech: "2026-12-29", statut: "a-faire", archivee: false },
+      { titre: "day8", ech: "2026-12-30", statut: "a-faire", archivee: false },
+      { titre: "day30", ech: "2027-01-21", statut: "a-faire", archivee: false },
+      { titre: "day31", ech: "2027-01-22", statut: "a-faire", archivee: false },
+      { titre: "retard", ech: "2026-12-21", statut: "a-faire", archivee: false }
+    ] },
+    $: id => elements[id] || null,
+    remplirFiltres: () => {},
+    actionsTriees: liste => liste,
+    carteAction: a => a.titre,
+    todayISO: () => "2026-12-22",
+    dateISOPlusJours: datePlus
+  };
+  vm.createContext(context);
+  vm.runInContext(source, context);
+  elements["act-f-statut"].value = "echeances7";
+  context.__test.renduActions();
+  assert(elements["act-liste"].innerHTML.includes("today"));
+  assert(elements["act-liste"].innerHTML.includes("day7"));
+  assert(!elements["act-liste"].innerHTML.includes("day8"));
+  assert(!elements["act-liste"].innerHTML.includes("retard"));
+  elements["act-f-statut"].value = "echeances30";
+  context.__test.renduActions();
+  for (const titre of ["today", "day7", "day8", "day30"]) assert(elements["act-liste"].innerHTML.includes(titre));
+  assert(!elements["act-liste"].innerHTML.includes("day31"));
+});
+
+test("pilotage : charge à 7 et 30 jours par site", () => {
+  const c = contextePilotage();
+  const rows = c.window.notionPilotage.agregationSites([
+    { site: "Site A", statut: "a-faire", ech: "2026-12-22" },
+    { site: "Site A", statut: "a-faire", ech: "2026-12-29" },
+    { site: "Site A", statut: "a-faire", ech: "2026-12-30" },
+    { site: "Site A", statut: "a-faire", ech: "2027-01-21" },
+    { site: "Site A", statut: "a-faire", ech: "2027-01-22" },
+    { site: "Site A", statut: "a-faire", ech: "2026-12-21" },
+    { site: "Site A", statut: "a-faire", ech: "" },
+    { site: "Site A", statut: "fait", ech: "2026-12-22" }
+  ], [], [], "2026-12-22", ["Site A"]);
+  const a = rows.find(r => r.nom === "Site A");
+  assert.strictEqual(a.echeances7, 2);
+  assert.strictEqual(a.echeances30, 4);
+  assert.strictEqual(a.retards, 1);
+});
+
+test("traçabilité : décision d'origine et lien inverse", () => {
+  const source = entre(app, "let actionId = null;", "\nfunction ouvrirAction") +
+    "\n;globalThis.__test = { decisionsReunion, sourceReunionDepuis, normaliserSourceReunion, actionsLieesReunion, renduActionsLieesReunion, rendreSourceActionReunion, badgeSourceReunion, setSource(s) { actionSourceReunion = s; } };";
+  const elements = {};
+  function element(id) {
+    if (!elements[id]) elements[id] = {
+      value: "", innerHTML: "", textContent: "", disabled: false,
+      classList: { add() {}, remove() {}, toggle() {} }
+    };
+    return elements[id];
+  }
+  const context = {
+    state: {
+      actions: [],
+      reunions: [{ id: "r1", date: "2026-12-20", titre: "Revue", decisions: "Décision un\nDécision deux" }]
+    },
+    $: element,
+    esc: v => String(v),
+    fmtDate: iso => iso
+  };
+  vm.createContext(context);
+  vm.runInContext(source, context);
+  const r = context.state.reunions[0];
+  const src = context.__test.sourceReunionDepuis(r, 1);
+  assert.strictEqual(src.id, "r1");
+  assert.strictEqual(src.decisionIndex, 1);
+  assert.strictEqual(src.decision, "Décision deux");
+  context.state.actions = [{ id: "a1", titre: "Action liée", sourceReunion: src }];
+  context.__test.renduActionsLieesReunion("r1");
+  assert(element("f-r-actions-liees").innerHTML.includes('data-action-liee="a1"'));
+  assert(element("f-r-actions-liees").innerHTML.includes("Décision 2"));
+  context.__test.setSource(src);
+  context.__test.rendreSourceActionReunion();
+  assert(element("f-a-source-decision").innerHTML.includes("Décision un"));
+  assert(element("f-a-source-decision").innerHTML.includes("Décision deux"));
+  assert.strictEqual(element("f-a-source-decision").value, "1");
+  assert(context.__test.badgeSourceReunion({ sourceReunion: src }).includes("décision 2"));
+});
+
+test("traçabilité : les champs en cours sont enregistrés avant le lien", () => {
+  const source = entre(app, "function majReunionCourante", "\nfunction enregistrerReunion") +
+    "\n;globalThis.__test = { majReunionCourante };";
+  const valeurs = {
+    "f-r-date": "2026-12-22", "f-r-titre": "", "f-r-site": "Site A",
+    "f-r-participants": "", "f-r-notes": "Notes", "f-r-decisions": "Décision un"
+  };
+  const context = {
+    reunionId: null,
+    state: { reunions: [] },
+    val: id => valeurs[id] || "",
+    uid: () => "r-nouveau",
+    todayISO: () => "2026-12-22",
+    fmtDate: iso => iso
+  };
+  vm.createContext(context);
+  vm.runInContext(source, context);
+  const r = context.__test.majReunionCourante(true);
+  assert.strictEqual(r.id, "r-nouveau");
+  assert.strictEqual(r.titre, "Compte rendu du 2026-12-22");
+  assert.strictEqual(context.state.reunions.length, 1);
+  assert.strictEqual(context.reunionId, "r-nouveau");
 });
 
 (async () => {
