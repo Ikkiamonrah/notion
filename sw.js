@@ -1,5 +1,5 @@
-const CACHE = "notion-1.0.85";
-const NOTES = "Multi-sites enrichi : panneaux de comptes rendus et de projets CI, compteurs et échéances cliquables, filtres de site dans les vues Actions, Réunions et Masterplan.";
+const CACHE = "notion-1.0.86";
+const NOTES = "Multi-sites corrigé : quatre panneaux répartis dans deux colonnes indépendantes de largeurs égales, sans trou vertical, avec les raccourcis et filtres de site conservés.";
 const ASSETS = ["./", "./index.html", "./css/style.css", "./js/app.js", "./js/pilotage.js", "./sw.js", "./manifest.webmanifest", "./icon.svg", "./icon-192.png", "./icon-512.png"];
 const CDN = /(^|\.)(cdn\.jsdelivr\.net|unpkg\.com|tessdata\.projectnaptha\.com)$/;
 

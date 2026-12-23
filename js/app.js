@@ -96,6 +96,10 @@
    « Fait » est archivée : elle rejoint l'Archive (date du jour),
    quitte les vues actives et s'y rouvre par « Rouvrir » ; les actions
    soldées d'avant le chantier sont rattrapées au chargement. */
+/* v1.0.86 : correction de la mise en page Multi-sites : les quatre panneaux
+   sont répartis dans deux colonnes indépendantes de largeurs égales, sans
+   rangée de détail commune ni trou vertical. Les données et interactions
+   sont conservées. */
 /* v1.0.85 : vue Multi-sites enrichie : espace de détail utilisé pour les
    comptes rendus et les projets CI, compteurs et échéances cliquables,
    filtres de site dans les vues Actions, Réunions et Masterplan. Données,
@@ -393,7 +397,7 @@ le format A4 Latin-1 du compte rendu ; garde sur feuille vide. */
    active et à faire avec l'échéance décalée de la période, ses
    sous-tâches rendues à faire et la récurrence propagée. */
 const APP = "Notion";
-const APPV = "1.0.85";
+const APPV = "1.0.86";
 const DATA_KEY = "notion-v1";
 const THEME_KEY = "notion-theme";
 const GH_KEY = "notion-gh";

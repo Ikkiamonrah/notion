@@ -23,18 +23,18 @@ function base64(texte) { return Buffer.from(texte, "utf8").toString("base64"); }
 function depuisBase64(texte) { return Buffer.from(texte, "base64").toString("utf8"); }
 
 /* Contrôles statiques */
-test("versions 1.0.85 alignées", () => {
-  assert(app.includes('const APPV = "1.0.85";'));
-  assert(sw.includes('const CACHE = "notion-1.0.85";'));
-  assert(html.includes("Notion · version 1.0.85"));
-  assert(html.includes('id="upFrom">1.0.84<'));
-  assert(html.includes('id="upTo">1.0.85<'));
+test("versions 1.0.86 alignées", () => {
+  assert(app.includes('const APPV = "1.0.86";'));
+  assert(sw.includes('const CACHE = "notion-1.0.86";'));
+  assert(html.includes("Notion · version 1.0.86"));
+  assert(html.includes('id="upFrom">1.0.85<'));
+  assert(html.includes('id="upTo">1.0.86<'));
   assert(html.includes('<script src="js/pilotage.js"></script>'));
   assert(sw.includes('"./js/pilotage.js"'));
 });
 test("README limité aux deux dernières versions", () => {
   const versions = Array.from(readme.matchAll(/^- (\d+\.\d+\.\d+) :/gm)).map(m => m[1]);
-  assert.deepStrictEqual(versions, ["1.0.85", "1.0.84"]);
+  assert.deepStrictEqual(versions, ["1.0.86", "1.0.85"]);
 });
 test("identifiants HTML uniques et boutons de sécurité présents", () => {
   const ids = Array.from(html.matchAll(/\bid="([^"]+)"/g)).map(m => m[1]);
@@ -142,7 +142,7 @@ function contexteSync() {
   }
   const context = {
     console, localStorage, TextEncoder, TextDecoder, btoa, atob,
-    APP: "Notion", APPV: "1.0.85", GH_KEY: "notion-gh", SYNC_BACKUP_KEY: "notion-sync-backup",
+    APP: "Notion", APPV: "1.0.86", GH_KEY: "notion-gh", SYNC_BACKUP_KEY: "notion-sync-backup",
     state: { actions: [{ titre: "local" }] },
     $: element,
     fetch: async () => { throw new Error("fetch non configuré"); },
@@ -384,8 +384,22 @@ test("Multi-sites : raccourcis et filtres de destination présents", () => {
   assert(pilotage.includes('data-reunion-id='));
   assert(pilotage.includes('data-projet-id='));
   const css = fs.readFileSync(path.join(root, "css/style.css"), "utf8");
-  assert(css.includes(".sites-detail-grille"));
+  assert(css.includes(".sites-dashboard"));
+  assert(css.includes(".sites-carte-reunions"));
   assert(css.includes(".pilotage-metrique"));
+});
+test("Multi-sites : quatre panneaux dans deux colonnes indépendantes", () => {
+  const bloc = entre(html, '<div class="dashboard-modern sites-dashboard">', "    <!-- Vue Archive -->");
+  const synthese = bloc.indexOf("sites-carte-synthese");
+  const reunions = bloc.indexOf("sites-carte-reunions");
+  const actions = bloc.indexOf("sites-carte-actions");
+  const projets = bloc.indexOf("sites-carte-projets");
+  assert(synthese >= 0 && reunions > synthese, "Synthèse et comptes rendus doivent être dans la colonne principale");
+  assert(actions > reunions && projets > actions, "Actions et projets doivent être dans la colonne latérale");
+  assert(!bloc.includes("sites-detail-grille"), "Ancienne rangée de détail encore présente");
+  const css = fs.readFileSync(path.join(root, "css/style.css"), "utf8");
+  assert(css.includes(".sites-dashboard {\n  grid-template-columns: repeat(2, minmax(0, 1fr));"));
+  assert(css.includes("display: contents"));
 });
 test("accessibilité : évitement, clavier, aria-current et zones dynamiques", () => {
   assert(html.includes('class="lien-evitement"'));
@@ -610,7 +624,7 @@ function contexteImportExport() {
     "\n;globalThis.__test = { exporterSauvegarde, importerSauvegarde, setConfirm(fn) { confirmer = fn; } };";
   const calls = { blobs: [], clicks: 0, normalisees: 0, sauvegardes: 0, rendus: 0, toasts: [] };
   const context = {
-    APP: "Notion", APPV: "1.0.85", state: { actions: [{ titre: "local" }] },
+    APP: "Notion", APPV: "1.0.86", state: { actions: [{ titre: "local" }] },
     Blob: class { constructor(parts, options) { this.parts = parts; this.options = options; calls.blobs.push(this); } },
     URL: { createObjectURL: () => "blob:test", revokeObjectURL: () => {} },
     document: { createElement: () => ({ click() { calls.clicks += 1; } }) },
@@ -630,7 +644,7 @@ test("import/export JSON : enveloppe, restauration et confirmation", async () =>
   assert.strictEqual(calls.clicks, 1);
   const exporte = JSON.parse(calls.blobs[0].parts[0]);
   assert.strictEqual(exporte.app, "Notion");
-  assert.strictEqual(exporte.version, "1.0.85");
+  assert.strictEqual(exporte.version, "1.0.86");
   assert.strictEqual(exporte.donnees.actions[0].titre, "local");
   context.__test.setConfirm(async () => true);
   await context.__test.importerSauvegarde(JSON.stringify({ donnees: { actions: [{ titre: "import" }] } }));
