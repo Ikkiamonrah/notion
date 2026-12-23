@@ -23,18 +23,18 @@ function base64(texte) { return Buffer.from(texte, "utf8").toString("base64"); }
 function depuisBase64(texte) { return Buffer.from(texte, "base64").toString("utf8"); }
 
 /* Contrôles statiques */
-test("versions 1.0.89 alignées", () => {
-  assert(app.includes('const APPV = "1.0.89";'));
-  assert(sw.includes('const CACHE = "notion-1.0.89";'));
-  assert(html.includes("Notion · version 1.0.89"));
-  assert(html.includes('id="upFrom">1.0.88<'));
-  assert(html.includes('id="upTo">1.0.89<'));
+test("versions 1.0.90 alignées", () => {
+  assert(app.includes('const APPV = "1.0.90";'));
+  assert(sw.includes('const CACHE = "notion-1.0.90";'));
+  assert(html.includes("Notion · version 1.0.90"));
+  assert(html.includes('id="upFrom">1.0.89<'));
+  assert(html.includes('id="upTo">1.0.90<'));
   assert(html.includes('<script src="js/pilotage.js"></script>'));
   assert(sw.includes('"./js/pilotage.js"'));
 });
 test("README limité aux deux dernières versions", () => {
   const versions = Array.from(readme.matchAll(/^- (\d+\.\d+\.\d+) :/gm)).map(m => m[1]);
-  assert.deepStrictEqual(versions, ["1.0.89", "1.0.88"]);
+  assert.deepStrictEqual(versions, ["1.0.90", "1.0.89"]);
 });
 test("identifiants HTML uniques et boutons de sécurité présents", () => {
   const ids = Array.from(html.matchAll(/\bid="([^"]+)"/g)).map(m => m[1]);
@@ -442,6 +442,10 @@ test("Multi-sites : composants visuels communs", () => {
   assert(css.includes("#vue-sites .pilotage-site"));
   assert(css.includes("background: var(--card-hover)"));
   assert(!css.includes(".pilotage-action {"));
+});
+test("Multi-sites : halos décoratifs des tuiles KPI supprimés", () => {
+  const css = fs.readFileSync(path.join(root, "css/style.css"), "utf8");
+  assert(css.includes("#sites-kpis .kpi-modern::after { content: none; }"));
 });
 test("Multi-sites : raccourcis et filtres de destination présents", () => {
   for (const id of ["sites-reunions", "sites-projets", "sites-detail-titre", "reu-f-site", "mp-f-site"]) {

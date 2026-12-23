@@ -27,8 +27,8 @@ Application web progressive (PWA) de pilotage du quotidien professionnel : prior
 
 Seules les deux dernières mises à jour sont conservées ici pour simplifier la lecture.
 
+- 1.0.90 : suppression des halos décoratifs des tuiles KPI de la vue Multi-sites, sans modification des données ni des interactions
 - 1.0.89 : conseil IA quotidien en cache avec actualisation manuelle, alertes d'échéances à J-7, J-1 et en retard, et charge par responsable avec actions ouvertes, retards et priorités
-- 1.0.88 : tuiles Outils CI et Masterplan revues, et tuile Conseil IA dans Aujourd'hui pour l'amélioration continue, le management et le pilotage industriel
 
 ## Installation
 
