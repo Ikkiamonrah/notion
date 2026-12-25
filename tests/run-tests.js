@@ -23,18 +23,18 @@ function base64(texte) { return Buffer.from(texte, "utf8").toString("base64"); }
 function depuisBase64(texte) { return Buffer.from(texte, "base64").toString("utf8"); }
 
 /* Contrôles statiques */
-test("versions 1.0.91 alignées", () => {
-  assert(app.includes('const APPV = "1.0.91";'));
-  assert(sw.includes('const CACHE = "notion-1.0.91";'));
-  assert(html.includes("Notion · version 1.0.91"));
-  assert(html.includes('id="upFrom">1.0.90<'));
-  assert(html.includes('id="upTo">1.0.91<'));
+test("versions 1.0.92 alignées", () => {
+  assert(app.includes('const APPV = "1.0.92";'));
+  assert(sw.includes('const CACHE = "notion-1.0.92";'));
+  assert(html.includes("Notion · version 1.0.92"));
+  assert(html.includes('id="upFrom">1.0.91<'));
+  assert(html.includes('id="upTo">1.0.92<'));
   assert(html.includes('<script src="js/pilotage.js"></script>'));
   assert(sw.includes('"./js/pilotage.js"'));
 });
 test("README limité aux deux dernières versions", () => {
   const versions = Array.from(readme.matchAll(/^- (\d+\.\d+\.\d+) :/gm)).map(m => m[1]);
-  assert.deepStrictEqual(versions, ["1.0.91", "1.0.90"]);
+  assert.deepStrictEqual(versions, ["1.0.92", "1.0.91"]);
 });
 test("identifiants HTML uniques et boutons de sécurité présents", () => {
   const ids = Array.from(html.matchAll(/\bid="([^"]+)"/g)).map(m => m[1]);
@@ -1056,6 +1056,45 @@ test("charge par responsable : ouverts, retards et priorités", () => {
   assert.strictEqual(bob.retards, 0);
   assert.strictEqual(sans.sansResponsable, true);
   assert.strictEqual(rows[0].nom, "Alice");
+});
+
+test("réunions : chaque fiche ouvre son compte rendu sans délégation", () => {
+  const source = entre(app, "function renduReunions()", "\n/* ---------- Rendu : vue Indicateurs ---------- */") +
+    "\n;globalThis.__test = { renduReunions };";
+  const elements = {
+    "reu-liste": { innerHTML: "" },
+    "reu-f-site": { value: "" }
+  };
+  const handlers = [];
+  const ouvertures = [];
+  const carte = {
+    addEventListener(type, fn) { if (type === "click") handlers.push(fn); },
+    getAttribute(name) { return name === "data-id" ? "r1" : null; }
+  };
+  const context = {
+    state: {
+      actions: [],
+      reunions: [{ id: "r1", date: "2026-12-20", titre: "Revue", site: "Site A", participants: "Alice", notes: "", decisions: "" }]
+    },
+    $: id => elements[id] || null,
+    remplirFiltresReunions: () => {},
+    actionsLieesReunion: () => [],
+    esc: v => String(v),
+    fmtDate: iso => iso,
+    ouvrirReunion: id => ouvertures.push(id),
+    document: { querySelectorAll: () => [carte] }
+  };
+  vm.createContext(context);
+  vm.runInContext(source, context);
+  context.__test.renduReunions();
+  assert(elements["reu-liste"].innerHTML.includes('data-id="r1"'));
+  assert.strictEqual(handlers.length, 1, "Un gestionnaire direct doit être attaché à la fiche");
+  let propagationArrete = false;
+  handlers[0]({ target: { closest: () => null }, stopPropagation: () => { propagationArrete = true; } });
+  assert.deepStrictEqual(ouvertures, ["r1"]);
+  assert.strictEqual(propagationArrete, true, "La propagation doit éviter un double traitement par la liste");
+  handlers[0]({ target: { closest: () => ({}) }, stopPropagation: () => { throw new Error("Un bouton ne doit pas être intercepté"); } });
+  assert.deepStrictEqual(ouvertures, ["r1"], "Les boutons de la fiche doivent rester délégués");
 });
 
 (async () => {

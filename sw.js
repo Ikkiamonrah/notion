@@ -1,5 +1,5 @@
-const CACHE = "notion-1.0.91";
-const NOTES = "Enregistrement direct des revues hebdomadaires comme comptes rendus et conseils IA quotidiens sur l'amélioration continue, la gestion industrielle et le management.";
+const CACHE = "notion-1.0.92";
+const NOTES = "Ouverture directe des comptes rendus de réunion depuis chaque fiche de la vue Réunions.";
 const ASSETS = ["./", "./index.html", "./css/style.css", "./js/app.js", "./js/pilotage.js", "./sw.js", "./manifest.webmanifest", "./icon.svg", "./icon-192.png", "./icon-512.png"];
 const CDN = /(^|\.)(cdn\.jsdelivr\.net|unpkg\.com|tessdata\.projectnaptha\.com)$/;
 

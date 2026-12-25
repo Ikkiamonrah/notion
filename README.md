@@ -27,8 +27,8 @@ Application web progressive (PWA) de pilotage du quotidien professionnel : prior
 
 Seules les deux dernières mises à jour sont conservées ici pour simplifier la lecture.
 
+- 1.0.92 : ouverture directe des comptes rendus de réunion depuis chaque fiche de la vue Réunions, sans modification des données ni des autres interactions
 - 1.0.91 : enregistrement direct des revues hebdomadaires comme comptes rendus et conseils IA quotidiens sur l'amélioration continue, la gestion industrielle et le management
-- 1.0.90 : suppression des halos décoratifs des tuiles KPI de la vue Multi-sites, sans modification des données ni des interactions
 
 ## Installation
 

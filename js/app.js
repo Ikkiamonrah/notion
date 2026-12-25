@@ -401,8 +401,8 @@ le format A4 Latin-1 du compte rendu ; garde sur feuille vide. */
    active et à faire avec l'échéance décalée de la période, ses
    sous-tâches rendues à faire et la récurrence propagée. */
 const APP = "Notion";
-/* v1.0.91 : revue hebdomadaire enregistrée directement et conseils IA sur trois domaines. */
-const APPV = "1.0.91";
+/* v1.0.92 : ouverture directe des comptes rendus depuis chaque fiche de la vue Réunions. */
+const APPV = "1.0.92";
 const DATA_KEY = "notion-v1";
 const NAV_KEY = "notion-navigation";
 const THEME_KEY = "notion-theme";
@@ -2233,6 +2233,17 @@ function renduReunions() {
     h += "</div>";
     return h;
   }).join("") : '<div class="vue-vide"><b>Aucun compte rendu</b>' + (site ? "Aucun compte rendu ne correspond à ce site." : "Consignez chaque réunion : points abordés et décisions prises.") + '</div>';
+  /* v1.0.92 : chaque fiche porte son propre gestionnaire d'ouverture.
+     L'appui ne dépend plus de la délégation de #reu-liste ; les boutons
+     éventuels restent exclus et leur traitement reste délégué. */
+  for (const carte of document.querySelectorAll("#reu-liste .reu-carte[data-id]")) {
+    carte.addEventListener("click", e => {
+      const cible = e.target;
+      if (cible && cible.closest && cible.closest("button, select, input, textarea, a, .case")) return;
+      e.stopPropagation();
+      ouvrirReunion(carte.getAttribute("data-id"));
+    });
+  }
 }
 
 /* ---------- Rendu : vue Indicateurs ---------- */
