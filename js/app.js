@@ -401,8 +401,9 @@ le format A4 Latin-1 du compte rendu ; garde sur feuille vide. */
    active et à faire avec l'échéance décalée de la période, ses
    sous-tâches rendues à faire et la récurrence propagée. */
 const APP = "Notion";
-/* v1.0.93 : la carte de mise à jour ne bloque plus les clics sur les fiches. */
-const APPV = "1.0.93";
+/* v1.0.94 : les cartes de comptes rendus portent leur propre gestionnaire
+   inline et les ressources sont versionnées pour éviter tout script en cache. */
+const APPV = "1.0.94";
 const DATA_KEY = "notion-v1";
 const NAV_KEY = "notion-navigation";
 const THEME_KEY = "notion-theme";
@@ -2223,7 +2224,7 @@ function renduReunions() {
      un appui sur la fiche (modification, suppression et création
      d'action y restent accessibles). */
   $("reu-liste").innerHTML = liste.length ? liste.map(r => {
-    let h = '<div class="carte reu-carte cliquable" data-id="' + esc(r.id) + '">';
+    let h = '<div class="carte reu-carte cliquable" data-id="' + esc(r.id) + '" onclick="clicCarteReunion(event, this)">';
     h += '<div class="reu-entete"><b class="titre">' + esc(r.titre || "Compte rendu") + '</b><span class="ech">' + esc(fmtDate(r.date)) + "</span></div>";
     const participants = (r.participants || "").trim();
     const meta = [r.site || "Site non renseigné", participants].filter(Boolean);
@@ -2233,17 +2234,9 @@ function renduReunions() {
     h += "</div>";
     return h;
   }).join("") : '<div class="vue-vide"><b>Aucun compte rendu</b>' + (site ? "Aucun compte rendu ne correspond à ce site." : "Consignez chaque réunion : points abordés et décisions prises.") + '</div>';
-  /* v1.0.92 : chaque fiche porte son propre gestionnaire d'ouverture.
-     L'appui ne dépend plus de la délégation de #reu-liste ; les boutons
-     éventuels restent exclus et leur traitement reste délégué. */
-  for (const carte of document.querySelectorAll("#reu-liste .reu-carte[data-id]")) {
-    carte.addEventListener("click", e => {
-      const cible = e.target;
-      if (cible && cible.closest && cible.closest("button, select, input, textarea, a, .case")) return;
-      e.stopPropagation();
-      ouvrirReunion(carte.getAttribute("data-id"));
-    });
-  }
+  /* v1.0.94 : l'attribut onclick de chaque fiche ouvre directement le compte
+     rendu, y compris après un clonage du HTML. Le délégué de #reu-liste
+     demeure le repli si les gestionnaires inline sont désactivés. */
 }
 
 /* ---------- Rendu : vue Indicateurs ---------- */
@@ -2913,6 +2906,14 @@ function adapterHauteurChamp(ta) {
   if (!ta) return;
   ta.style.height = "auto";
   ta.style.height = ta.scrollHeight + "px";
+}
+
+/* v1.0.94 : gestionnaire inline des fiches de comptes rendus. Les contrôles
+   internes restent exclus pour être traités par le délégué de la liste. */
+function clicCarteReunion(e, carte) {
+  if (e.target && e.target.closest && e.target.closest("button, select, input, textarea, a, .case")) return;
+  e.stopPropagation();
+  ouvrirReunion(carte.getAttribute("data-id"));
 }
 
 function ouvrirReunion(id) {

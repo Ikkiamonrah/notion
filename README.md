@@ -27,8 +27,8 @@ Application web progressive (PWA) de pilotage du quotidien professionnel : prior
 
 Seules les deux dernières mises à jour sont conservées ici pour simplifier la lecture.
 
+- 1.0.94 : chaque fiche de compte rendu porte son propre gestionnaire d'ouverture inline, les scripts et la feuille de style sont versionnés pour éviter tout ancien cache, sans modification des données ni des autres interactions
 - 1.0.93 : la carte de mise à jour ne bloque plus les clics sur les fiches de comptes rendus, sans modification des données ni des autres interactions
-- 1.0.92 : ouverture directe des comptes rendus de réunion depuis chaque fiche de la vue Réunions
 
 ## Installation
 

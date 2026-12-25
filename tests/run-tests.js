@@ -23,18 +23,22 @@ function base64(texte) { return Buffer.from(texte, "utf8").toString("base64"); }
 function depuisBase64(texte) { return Buffer.from(texte, "base64").toString("utf8"); }
 
 /* Contrôles statiques */
-test("versions 1.0.93 alignées", () => {
-  assert(app.includes('const APPV = "1.0.93";'));
-  assert(sw.includes('const CACHE = "notion-1.0.93";'));
-  assert(html.includes("Notion · version 1.0.93"));
-  assert(html.includes('id="upFrom">1.0.92<'));
-  assert(html.includes('id="upTo">1.0.93<'));
-  assert(html.includes('<script src="js/pilotage.js"></script>'));
-  assert(sw.includes('"./js/pilotage.js"'));
+test("versions 1.0.94 alignées", () => {
+  assert(app.includes('const APPV = "1.0.94";'));
+  assert(sw.includes('const CACHE = "notion-1.0.94";'));
+  assert(html.includes("Notion · version 1.0.94"));
+  assert(html.includes('id="upFrom">1.0.93<'));
+  assert(html.includes('id="upTo">1.0.94<'));
+  assert(html.includes('<script src="js/pilotage.js?v=1.0.94"></script>'));
+  assert(html.includes('<script src="js/app.js?v=1.0.94"></script>'));
+  assert(html.includes('href="css/style.css?v=1.0.94"'));
+  assert(sw.includes('"./js/pilotage.js?v=1.0.94"'));
+  assert(sw.includes('"./js/app.js?v=1.0.94"'));
+  assert(sw.includes('"./css/style.css?v=1.0.94"'));
 });
 test("README limité aux deux dernières versions", () => {
   const versions = Array.from(readme.matchAll(/^- (\d+\.\d+\.\d+) :/gm)).map(m => m[1]);
-  assert.deepStrictEqual(versions, ["1.0.93", "1.0.92"]);
+  assert.deepStrictEqual(versions, ["1.0.94", "1.0.93"]);
 });
 test("carte de mise à jour non bloquante pour les fiches", () => {
   const css = fs.readFileSync(path.join(root, "css/style.css"), "utf8");
@@ -1064,19 +1068,16 @@ test("charge par responsable : ouverts, retards et priorités", () => {
   assert.strictEqual(rows[0].nom, "Alice");
 });
 
-test("réunions : chaque fiche ouvre son compte rendu sans délégation", () => {
+test("réunions : chaque fiche porte un gestionnaire inline d'ouverture", () => {
   const source = entre(app, "function renduReunions()", "\n/* ---------- Rendu : vue Indicateurs ---------- */") +
     "\n;globalThis.__test = { renduReunions };";
+  const sourceClic = entre(app, "function clicCarteReunion(e, carte)", "\nfunction ouvrirReunion(id)") +
+    "\n;globalThis.__test.clicCarteReunion = clicCarteReunion;";
   const elements = {
     "reu-liste": { innerHTML: "" },
     "reu-f-site": { value: "" }
   };
-  const handlers = [];
   const ouvertures = [];
-  const carte = {
-    addEventListener(type, fn) { if (type === "click") handlers.push(fn); },
-    getAttribute(name) { return name === "data-id" ? "r1" : null; }
-  };
   const context = {
     state: {
       actions: [],
@@ -1088,18 +1089,21 @@ test("réunions : chaque fiche ouvre son compte rendu sans délégation", () => 
     esc: v => String(v),
     fmtDate: iso => iso,
     ouvrirReunion: id => ouvertures.push(id),
-    document: { querySelectorAll: () => [carte] }
+    document: { querySelectorAll: () => [] }
   };
   vm.createContext(context);
   vm.runInContext(source, context);
+  vm.runInContext(sourceClic, context);
   context.__test.renduReunions();
-  assert(elements["reu-liste"].innerHTML.includes('data-id="r1"'));
-  assert.strictEqual(handlers.length, 1, "Un gestionnaire direct doit être attaché à la fiche");
+  const htmlCartes = elements["reu-liste"].innerHTML;
+  assert(htmlCartes.includes('data-id="r1"'));
+  assert(htmlCartes.includes('onclick="clicCarteReunion(event, this)"'), "La fiche doit porter son gestionnaire inline");
+  const carte = { getAttribute(name) { return name === "data-id" ? "r1" : null; } };
   let propagationArrete = false;
-  handlers[0]({ target: { closest: () => null }, stopPropagation: () => { propagationArrete = true; } });
+  context.__test.clicCarteReunion({ target: { closest: () => null }, stopPropagation: () => { propagationArrete = true; } }, carte);
   assert.deepStrictEqual(ouvertures, ["r1"]);
   assert.strictEqual(propagationArrete, true, "La propagation doit éviter un double traitement par la liste");
-  handlers[0]({ target: { closest: () => ({}) }, stopPropagation: () => { throw new Error("Un bouton ne doit pas être intercepté"); } });
+  context.__test.clicCarteReunion({ target: { closest: () => ({}) }, stopPropagation: () => { throw new Error("Un bouton ne doit pas être intercepté"); } }, carte);
   assert.deepStrictEqual(ouvertures, ["r1"], "Les boutons de la fiche doivent rester délégués");
 });
 
