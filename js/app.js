@@ -401,8 +401,8 @@ le format A4 Latin-1 du compte rendu ; garde sur feuille vide. */
    active et à faire avec l'échéance décalée de la période, ses
    sous-tâches rendues à faire et la récurrence propagée. */
 const APP = "Notion";
-/* v1.0.92 : ouverture directe des comptes rendus depuis chaque fiche de la vue Réunions. */
-const APPV = "1.0.92";
+/* v1.0.93 : la carte de mise à jour ne bloque plus les clics sur les fiches. */
+const APPV = "1.0.93";
 const DATA_KEY = "notion-v1";
 const NAV_KEY = "notion-navigation";
 const THEME_KEY = "notion-theme";

@@ -23,18 +23,24 @@ function base64(texte) { return Buffer.from(texte, "utf8").toString("base64"); }
 function depuisBase64(texte) { return Buffer.from(texte, "base64").toString("utf8"); }
 
 /* Contrôles statiques */
-test("versions 1.0.92 alignées", () => {
-  assert(app.includes('const APPV = "1.0.92";'));
-  assert(sw.includes('const CACHE = "notion-1.0.92";'));
-  assert(html.includes("Notion · version 1.0.92"));
-  assert(html.includes('id="upFrom">1.0.91<'));
-  assert(html.includes('id="upTo">1.0.92<'));
+test("versions 1.0.93 alignées", () => {
+  assert(app.includes('const APPV = "1.0.93";'));
+  assert(sw.includes('const CACHE = "notion-1.0.93";'));
+  assert(html.includes("Notion · version 1.0.93"));
+  assert(html.includes('id="upFrom">1.0.92<'));
+  assert(html.includes('id="upTo">1.0.93<'));
   assert(html.includes('<script src="js/pilotage.js"></script>'));
   assert(sw.includes('"./js/pilotage.js"'));
 });
 test("README limité aux deux dernières versions", () => {
   const versions = Array.from(readme.matchAll(/^- (\d+\.\d+\.\d+) :/gm)).map(m => m[1]);
-  assert.deepStrictEqual(versions, ["1.0.92", "1.0.91"]);
+  assert.deepStrictEqual(versions, ["1.0.93", "1.0.92"]);
+});
+test("carte de mise à jour non bloquante pour les fiches", () => {
+  const css = fs.readFileSync(path.join(root, "css/style.css"), "utf8");
+  const bloc = entre(css, ".upCard {", "\n.upHead");
+  assert(bloc.includes("pointer-events: none;"), "La carte ne doit pas intercepter les clics");
+  assert(css.includes(".upCard .btn { padding: 8px 14px; font-size: 13.5px; border-radius: 12px; border: none; pointer-events: auto; }"), "Les boutons de la carte doivent rester cliquables");
 });
 test("identifiants HTML uniques et boutons de sécurité présents", () => {
   const ids = Array.from(html.matchAll(/\bid="([^"]+)"/g)).map(m => m[1]);

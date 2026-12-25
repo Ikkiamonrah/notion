@@ -1,5 +1,5 @@
-const CACHE = "notion-1.0.92";
-const NOTES = "Ouverture directe des comptes rendus de réunion depuis chaque fiche de la vue Réunions.";
+const CACHE = "notion-1.0.93";
+const NOTES = "La carte de mise à jour ne bloque plus les clics sur les fiches de comptes rendus.";
 const ASSETS = ["./", "./index.html", "./css/style.css", "./js/app.js", "./js/pilotage.js", "./sw.js", "./manifest.webmanifest", "./icon.svg", "./icon-192.png", "./icon-512.png"];
 const CDN = /(^|\.)(cdn\.jsdelivr\.net|unpkg\.com|tessdata\.projectnaptha\.com)$/;
 

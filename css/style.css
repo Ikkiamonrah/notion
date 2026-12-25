@@ -378,6 +378,7 @@ main.vue-large { max-width: none; }
   padding: 16px 18px; z-index: 35; display: none;
   flex-direction: column; gap: 10px;
   box-shadow: 0 8px 30px rgba(0, 0, 0, .35);
+  pointer-events: none;
 }
 .upHead { display: flex; align-items: center; gap: 8px; font-size: 14.5px; font-weight: 600; }
 .upJump { display: flex; align-items: center; gap: 10px; }
@@ -386,7 +387,7 @@ main.vue-large { max-width: none; }
 .upJump svg { opacity: .55; }
 .upNotes { font-size: 14px; line-height: 1.6; margin: 0; }
 .upBtns { display: flex; justify-content: flex-end; gap: 10px; }
-.upCard .btn { padding: 8px 14px; font-size: 13.5px; border-radius: 12px; border: none; }
+.upCard .btn { padding: 8px 14px; font-size: 13.5px; border-radius: 12px; border: none; pointer-events: auto; }
 .upCard .btn.sec { background: var(--btnsec); color: var(--btnsectx); border: var(--bl); font-weight: 500; }
 .upCard .btn.main { background: linear-gradient(135deg, var(--accent), var(--accent2)); color: #fff; font-weight: 600; }
 
