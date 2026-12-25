@@ -1,6 +1,6 @@
-const CACHE = "notion-1.0.94";
-const NOTES = "Les cartes de comptes rendus sont directement cliquables et les scripts sont rechargés à chaque version.";
-const ASSETS = ["./", "./index.html", "./css/style.css?v=1.0.94", "./js/app.js?v=1.0.94", "./js/pilotage.js?v=1.0.94", "./sw.js", "./manifest.webmanifest", "./icon.svg", "./icon-192.png", "./icon-512.png"];
+const CACHE = "notion-1.0.95";
+const NOTES = "Correction de l'ouverture des fenêtres de comptes rendus en création et en modification.";
+const ASSETS = ["./", "./index.html", "./css/style.css?v=1.0.95", "./js/app.js?v=1.0.95", "./js/pilotage.js?v=1.0.95", "./sw.js", "./manifest.webmanifest", "./icon.svg", "./icon-192.png", "./icon-512.png"];
 const CDN = /(^|\.)(cdn\.jsdelivr\.net|unpkg\.com|tessdata\.projectnaptha\.com)$/;
 
 self.addEventListener("install", e => {

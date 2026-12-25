@@ -23,22 +23,24 @@ function base64(texte) { return Buffer.from(texte, "utf8").toString("base64"); }
 function depuisBase64(texte) { return Buffer.from(texte, "base64").toString("utf8"); }
 
 /* Contrôles statiques */
-test("versions 1.0.94 alignées", () => {
-  assert(app.includes('const APPV = "1.0.94";'));
-  assert(sw.includes('const CACHE = "notion-1.0.94";'));
-  assert(html.includes("Notion · version 1.0.94"));
-  assert(html.includes('id="upFrom">1.0.93<'));
-  assert(html.includes('id="upTo">1.0.94<'));
-  assert(html.includes('<script src="js/pilotage.js?v=1.0.94"></script>'));
-  assert(html.includes('<script src="js/app.js?v=1.0.94"></script>'));
-  assert(html.includes('href="css/style.css?v=1.0.94"'));
-  assert(sw.includes('"./js/pilotage.js?v=1.0.94"'));
-  assert(sw.includes('"./js/app.js?v=1.0.94"'));
-  assert(sw.includes('"./css/style.css?v=1.0.94"'));
+test("versions 1.0.95 alignées", () => {
+  assert(app.includes('const APPV = "1.0.95";'));
+  assert(sw.includes('const CACHE = "notion-1.0.95";'));
+  assert(html.includes("Notion · version 1.0.95"));
+  assert(html.includes('id="upFrom">1.0.94<'));
+  assert(html.includes('id="upTo">1.0.95<'));
+  assert(html.includes('<script src="js/pilotage.js?v=1.0.95"></script>'));
+  assert(html.includes('<script src="js/app.js?v=1.0.95"></script>'));
+  assert(html.includes('href="css/style.css?v=1.0.95"'));
+  assert(sw.includes('"./js/pilotage.js?v=1.0.95"'));
+  assert(sw.includes('"./js/app.js?v=1.0.95"'));
+  assert(sw.includes('"./css/style.css?v=1.0.95"'));
+  assert(app.includes('function rendreActionsLieesReunion(id)'));
+  assert(!app.includes('renduActionsLieesReunion'), "Ancien orthographe du nom de fonction encore présente");
 });
 test("README limité aux deux dernières versions", () => {
   const versions = Array.from(readme.matchAll(/^- (\d+\.\d+\.\d+) :/gm)).map(m => m[1]);
-  assert.deepStrictEqual(versions, ["1.0.94", "1.0.93"]);
+  assert.deepStrictEqual(versions, ["1.0.95", "1.0.94"]);
 });
 test("carte de mise à jour non bloquante pour les fiches", () => {
   const css = fs.readFileSync(path.join(root, "css/style.css"), "utf8");
@@ -951,7 +953,7 @@ test("pilotage : charge à 7 et 30 jours par site", () => {
 
 test("traçabilité : décision d'origine et lien inverse", () => {
   const source = entre(app, "let actionId = null;", "\nfunction ouvrirAction") +
-    "\n;globalThis.__test = { decisionsReunion, sourceReunionDepuis, normaliserSourceReunion, actionsLieesReunion, renduActionsLieesReunion, rendreSourceActionReunion, badgeSourceReunion, setSource(s) { actionSourceReunion = s; } };";
+    "\n;globalThis.__test = { decisionsReunion, sourceReunionDepuis, normaliserSourceReunion, actionsLieesReunion, rendreActionsLieesReunion, rendreSourceActionReunion, badgeSourceReunion, setSource(s) { actionSourceReunion = s; } };";
   const elements = {};
   function element(id) {
     if (!elements[id]) elements[id] = {
@@ -977,7 +979,7 @@ test("traçabilité : décision d'origine et lien inverse", () => {
   assert.strictEqual(src.decisionIndex, 1);
   assert.strictEqual(src.decision, "Décision deux");
   context.state.actions = [{ id: "a1", titre: "Action liée", sourceReunion: src }];
-  context.__test.renduActionsLieesReunion("r1");
+  context.__test.rendreActionsLieesReunion("r1");
   assert(element("f-r-actions-liees").innerHTML.includes('data-action-liee="a1"'));
   assert(element("f-r-actions-liees").innerHTML.includes("Décision 2"));
   context.__test.setSource(src);
@@ -1105,6 +1107,41 @@ test("réunions : chaque fiche porte un gestionnaire inline d'ouverture", () => 
   assert.strictEqual(propagationArrete, true, "La propagation doit éviter un double traitement par la liste");
   context.__test.clicCarteReunion({ target: { closest: () => ({}) }, stopPropagation: () => { throw new Error("Un bouton ne doit pas être intercepté"); } }, carte);
   assert.deepStrictEqual(ouvertures, ["r1"], "Les boutons de la fiche doivent rester délégués");
+});
+
+test("réunions : la fenêtre s'ouvre en création et en modification", () => {
+  const sourceLiens = entre(app, "function actionsLieesReunion(id)", "\nfunction rendreSourceActionReunion()");
+  const sourceOuverture = entre(app, "function adapterHauteurChamp(ta)", "\nfunction fermerReunion()") +
+    "\n;globalThis.__test = { ouvrirReunion };";
+  const ids = ["f-r-titre-fen", "f-r-date", "f-r-titre", "f-r-site", "f-r-participants", "f-r-notes", "f-r-decisions", "f-r-supprimer", "f-r-actions-liees", "modal-reunion"];
+  const elements = {};
+  for (const id of ids) {
+    elements[id] = {
+      value: "", textContent: "", innerHTML: "", scrollHeight: 100, style: {},
+      classList: {
+        add(c) { this.added = c; },
+        toggle(c, force) { this.toggled = [c, force]; },
+        remove() {}
+      }
+    };
+  }
+  const context = {
+    state: {
+      actions: [],
+      reunions: [{ id: "r1", date: "2026-12-20", titre: "Revue", site: "Site A", participants: "Alice", notes: "Notes", decisions: "Décision" }]
+    },
+    $: id => elements[id] || null,
+    todayISO: () => "2026-12-25",
+    esc: v => String(v)
+  };
+  vm.createContext(context);
+  vm.runInContext(sourceLiens + "\n" + sourceOuverture, context);
+  context.__test.ouvrirReunion(null);
+  assert.strictEqual(elements["modal-reunion"].classList.added, "open");
+  assert.strictEqual(elements["f-r-titre-fen"].textContent, "Nouveau compte rendu");
+  context.__test.ouvrirReunion("r1");
+  assert.strictEqual(elements["f-r-titre-fen"].textContent, "Modifier le compte rendu");
+  assert.strictEqual(elements["f-r-titre"].value, "Revue");
 });
 
 (async () => {

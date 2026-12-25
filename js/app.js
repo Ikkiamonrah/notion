@@ -401,9 +401,9 @@ le format A4 Latin-1 du compte rendu ; garde sur feuille vide. */
    active et à faire avec l'échéance décalée de la période, ses
    sous-tâches rendues à faire et la récurrence propagée. */
 const APP = "Notion";
-/* v1.0.94 : les cartes de comptes rendus portent leur propre gestionnaire
-   inline et les ressources sont versionnées pour éviter tout script en cache. */
-const APPV = "1.0.94";
+/* v1.0.95 : correction du nom de la fonction de rendu des actions liées,
+   qui empêchait l'ouverture de la fenêtre de compte rendu. */
+const APPV = "1.0.95";
 const DATA_KEY = "notion-v1";
 const NAV_KEY = "notion-navigation";
 const THEME_KEY = "notion-theme";
@@ -2563,7 +2563,7 @@ function normaliserSourceReunion(source) {
 function actionsLieesReunion(id) {
   return (state.actions || []).filter(a => a && a.sourceReunion && a.sourceReunion.id === id);
 }
-function renduActionsLieesReunion(id) {
+function rendreActionsLieesReunion(id) {
   const cont = $("f-r-actions-liees");
   if (!cont) return;
   const actions = id ? actionsLieesReunion(id) : [];
@@ -2766,7 +2766,7 @@ function enregistrerAction() {
   fermerAction();
   sauvegarder();
   renduComplet();
-  if (reunionId) renduActionsLieesReunion(reunionId);
+  if (reunionId) rendreActionsLieesReunion(reunionId);
   if (!occurrence) toast("Action enregistrée.");
 }
 async function supprimerAction(id) {
@@ -2776,7 +2776,7 @@ async function supprimerAction(id) {
   state.actions = state.actions.filter(x => x.id !== id);
   sauvegarder();
   renduComplet();
-  if (reunionId) renduActionsLieesReunion(reunionId);
+  if (reunionId) rendreActionsLieesReunion(reunionId);
   toast("Action supprimée.");
 }
 /* v1.0.19 : occurrence suivante d'une action récurrente soldée, au
